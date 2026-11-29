@@ -15,6 +15,7 @@ export type DocTypeKey =
   | 'refugeecard'
   | 'proofofaccount'
   | 'somalicertificate'
+  | 'niracertificate'
   | 'certificatecard';
 
 export type AdminRole =
@@ -324,6 +325,7 @@ const VALID_DOC_TYPES: DocTypeKey[] = [
   'refugeecard',
   'proofofaccount',
   'somalicertificate',
+  'niracertificate',
   'certificatecard',
 ];
 
@@ -334,6 +336,7 @@ const DOC_TYPE_TO_PRODUCT_KEY: Record<DocTypeKey, UnlockProductKey> = {
   refugeecard: 'proofOfAddress',
   proofofaccount: 'proofOfAccount',
   somalicertificate: 'somaliCertificate',
+  niracertificate: 'niraCertificate',
   certificatecard: 'certificateCard',
 };
 
@@ -379,6 +382,13 @@ export const DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA: Record<DocTypeKey, Preview
     height: '20%',
     heightPercent: 20,
     label: 'Lower Certificate Signatures, Serial & Seal Strip',
+  },
+  niracertificate: {
+    enabled: true,
+    position: 'bottom',
+    height: '20%',
+    heightPercent: 20,
+    label: 'Lower NIRA Registrar Signature, Legal Clause & QR Strip',
   },
   certificatecard: {
     enabled: true,
@@ -488,6 +498,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'poa-revolut-card': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
   'poaPdfContainer': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
   'poaLetterContainer': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
+  'somalia-nira-certificate-card': { enabled: true, position: 'bottom', height: '20%', heightPercent: 20 },
   'certificate-card-specimen': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
 };
 
@@ -566,6 +577,18 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       updatedAt: nowIso,
     },
     {
+      docType: 'niracertificate',
+      productKey: 'niraCertificate',
+      name: 'NIRA Certificate',
+      categoryLabel: 'NIRA Certificate of Identity (Shahaadada Aqoonsiga)',
+      priceUsd: '0.50',
+      description: 'Federal Republic of Somalia NIRA Certificate of Identity (Hay’adda Aqoonsiga iyo Diiwaangelinta Qaranka).',
+      icon: 'fa-solid fa-file-shield',
+      enabled: true,
+      previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.niracertificate },
+      updatedAt: nowIso,
+    },
+    {
       docType: 'certificatecard',
       productKey: 'certificateCard',
       name: 'Certificate Card',
@@ -609,13 +632,13 @@ function createDefaultCountries(nowIso: string): AdminCountryConfig[] {
       key: 'somalia',
       name: 'Somalia',
       flag: '🇸🇴',
-      subtitle: 'National ID, Somali Certificate, Passport & Bank Statement',
+      subtitle: 'Passport, National ID, Somali Certificate, NIRA Certificate & Bank Statement',
       iso3: 'SOM',
       authority: 'Immigration and Citizenship Agency (ICA) & National Identification and Registration Authority (NIRA)',
       portalName: 'Federal Republic of Somalia NIRA / ICA',
       portalUrl: 'https://nira.gov.so',
-      idStandard: 'Somali Biometric e-Passport, National Identity Card, Somali PEFA Certificate, Driving License & Salaam Somali Bank Statement',
-      enabledDocs: ['passport', 'idcard', 'somalicertificate', 'driverlicense', 'proofofaccount'],
+      idStandard: 'Somali Biometric e-Passport, National Identity Card, NIRA Certificate, Somali PEFA Certificate, Driving License & Salaam Somali Bank Statement',
+      enabledDocs: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'proofofaccount'],
     },
     {
       key: 'ethiopia',
@@ -1129,12 +1152,12 @@ export class KycAdminService {
                 };
               }
               if (c.key === 'somalia' && Array.isArray(c.enabledDocs)) {
-                const requiredSomDocs: DocTypeKey[] = ['passport', 'idcard', 'somalicertificate', 'driverlicense', 'proofofaccount'];
+                const requiredSomDocs: DocTypeKey[] = ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'proofofaccount'];
                 const cleanedPrev = c.enabledDocs.filter((d) => d !== 'refugeecard');
                 const mergedSomDocs = Array.from(new Set<DocTypeKey>([...requiredSomDocs, ...cleanedPrev]));
                 return {
                   ...c,
-                  subtitle: 'National ID, Somali Certificate, Passport & Bank Statement',
+                  subtitle: 'Passport, National ID, Somali Certificate, NIRA Certificate & Bank Statement',
                   enabledDocs: mergedSomDocs,
                 };
               }

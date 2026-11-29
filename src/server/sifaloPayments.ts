@@ -18,6 +18,7 @@ export type UnlockProductKey =
   | 'proofOfAddress'
   | 'proofOfAccount'
   | 'somaliCertificate'
+  | 'niraCertificate'
   | 'certificateCard'
   | 'oneTimeAccess'
   | 'monthlyAccess';
@@ -123,6 +124,18 @@ export const AUTHORITATIVE_PRODUCT_PRICING: Record<UnlockProductKey, ProductPric
     sifaloMethodRuleNote:
       'Amount is $0.50 (50 cents <= 51 cents threshold in Sifalo checkout.js), so Sifalo displays Mobile Money.',
   },
+  niraCertificate: {
+    productKey: 'niraCertificate',
+    label: 'NIRA Certificate',
+    amountCents: 50,
+    amountUsdString: '0.50',
+    formattedPrice: '$0.50',
+    currency: 'USD',
+    sifaloHostedMethods: ['mobile_money'],
+    sifaloCardSupported: false,
+    sifaloMethodRuleNote:
+      'Amount is $0.50 (50 cents <= 51 cents threshold in Sifalo checkout.js), so Sifalo displays Mobile Money.',
+  },
   certificateCard: {
     productKey: 'certificateCard',
     label: 'Certificate Card',
@@ -186,6 +199,10 @@ export function normalizeDocTypeToProductKey(rawDocType: unknown): UnlockProduct
     case 'somaliacertificate':
     case 'pefacertificate':
       return 'somaliCertificate';
+    case 'niracertificate':
+    case 'niracert':
+    case 'somalianiracertificate':
+      return 'niraCertificate';
     case 'certificatecard':
     case 'certificate':
       return 'certificateCard';
