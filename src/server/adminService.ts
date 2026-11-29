@@ -379,23 +379,23 @@ export const DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA: Record<DocTypeKey, Preview
   somalicertificate: {
     enabled: true,
     position: 'bottom',
-    height: '48%',
-    heightPercent: 48,
-    label: 'Lower Certificate Grades, Signatures, Serial & Seal Strip',
+    height: '8.2%',
+    heightPercent: 8.2,
+    label: 'Lower Certificate Security Strip',
   },
   niracertificate: {
     enabled: true,
     position: 'bottom',
-    height: '48%',
-    heightPercent: 48,
-    label: 'Lower NIRA Personal Details, Registrar Signature & QR Strip',
+    height: '8.2%',
+    heightPercent: 8.2,
+    label: 'Lower NIRA Security Strip',
   },
   certificatecard: {
     enabled: true,
     position: 'bottom',
-    height: '48%',
-    heightPercent: 48,
-    label: 'Lower Certificate Verification & Seal Strip',
+    height: '8.2%',
+    heightPercent: 8.2,
+    label: 'Lower Certificate Security Strip',
   },
 };
 
@@ -447,7 +447,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   // National Identity Card — Front Side
   'kenya-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'somali-smart-id-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
-  'somalia-card': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+  'somalia-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
   'ethiopia-fayda-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'nigeria-id-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'uganda-refugee-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
@@ -498,12 +498,12 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'poa-revolut-card': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
   'poaPdfContainer': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
   'poaLetterContainer': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
-  'somalia-highschool-cert-card': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+  'somalia-highschool-cert-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
   'somalia-highschool-cert-back-card': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
-  'somalia-nira-certificate-card': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
-  'certcard-highschool-specimen': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+  'somalia-nira-certificate-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
+  'certcard-highschool-specimen': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
   'certcard-highschool-back-specimen': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
-  'certificate-card-specimen': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+  'certificate-card-specimen': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
 };
 
 function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
