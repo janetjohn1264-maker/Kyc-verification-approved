@@ -16,7 +16,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800;900&family=UnifrakturMaguntia&family=Caveat+Brush&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
@@ -1229,20 +1229,20 @@
       },
       somalicertificate: {
         productKey: 'somaliCertificate',
-        label: 'Somali Certificate',
-        price: '$0.50',
+        label: 'Certificates (Front Side)',
+        price: '$5.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       niracertificate: {
         productKey: 'niraCertificate',
-        label: 'NIRA Certificate',
-        price: '$0.50',
+        label: 'Certificates (NIRA Front Side)',
+        price: '$5.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       certificatecard: {
         productKey: 'certificateCard',
-        label: 'Certificate Card',
-        price: '$0.50',
+        label: 'Certificates (Front Side)',
+        price: '$5.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       onetimeaccess: {
@@ -1524,6 +1524,7 @@
           const buttons = wb.querySelectorAll('button[onclick^="download"], #downloadBtn');
           for (let i = 0; i < buttons.length; i++) {
             const btn = buttons[i];
+            if (btn.getAttribute('data-free-back-download') === 'true') continue;
             const btnSpec = getActiveUnlockDocSpec(btn);
             const btnUnlocked = isProductUnlockedInUi(btnSpec.productKey);
             btn.dataset.kycUnlockState = btnUnlocked ? 'unlocked' : 'locked';
@@ -2096,8 +2097,18 @@
         window.__kycLastHtml2CanvasChainPromise = null;
         window.__kycSifaloRenderingInFlight = false;
         _isSifaloExecutingCallback = false;
+        if (
+          productKeyToClear === 'somaliCertificate' ||
+          productKeyToClear === 'niraCertificate' ||
+          productKeyToClear === 'certificateCard'
+        ) {
+          window.__kycUnlockedCertificateFrontInSession = true;
+        }
         if (productKeyToClear) {
           clearSifaloGrantForProduct(productKeyToClear);
+        }
+        if (typeof window.__kycRefreshPreviewProtection === 'function') {
+          window.__kycRefreshPreviewProtection();
         }
         setSavePngButtonState(triggerBtn, 'idle');
       }
@@ -4852,9 +4863,7 @@ var $ = window.$ || (id => document.getElementById(id));
         if (countryKey === 'somalia') {
           docs = docs.map(d => (d === 'refugeecard' ? 'somalicertificate' : d));
           if (!docs.includes('somalicertificate')) docs.push('somalicertificate');
-          if (!docs.includes('niracertificate')) docs.push('niracertificate');
           if (!docs.includes('proofofaccount')) docs.push('proofofaccount');
-          docs = Array.from(new Set(docs));
         }
       } else {
         if ($(countryKey + '-passport-view')) {
@@ -4863,11 +4872,13 @@ var $ = window.$ || (id => document.getElementById(id));
         if ($(countryKey + '-idcard-view') || $(countryKey + '-doc-view')) {
           docs.push('idcard');
         }
-        if (countryKey === 'somalia' || $(countryKey + '-somalicertificate-view')) {
+        if (
+          countryKey === 'somalia' ||
+          $(countryKey + '-somalicertificate-view') ||
+          $(countryKey + '-niracertificate-view') ||
+          $(countryKey + '-certificatecard-view')
+        ) {
           docs.push('somalicertificate');
-        }
-        if (countryKey === 'somalia' || $(countryKey + '-niracertificate-view')) {
-          docs.push('niracertificate');
         }
         if (countryKey === 'bangladesh' || $(countryKey + '-proofofaddress-view')) {
           docs.push('refugeecard');
@@ -4878,10 +4889,17 @@ var $ = window.$ || (id => document.getElementById(id));
         if ((Array.isArray(window.poaConfiguredCountryKeys) && window.poaConfiguredCountryKeys.includes(countryKey)) || $(countryKey + '-proofofaccount-view')) {
           docs.push('proofofaccount');
         }
-        if ($(countryKey + '-certificatecard-view')) {
-          docs.push('certificatecard');
+      }
+
+      // Unify all certificate categories ('somalicertificate', 'niracertificate', 'certificatecard') into one single 'somalicertificate' ("Certificates") entry
+      const unifiedDocs = [];
+      for (let i = 0; i < docs.length; i++) {
+        const d = (docs[i] === 'niracertificate' || docs[i] === 'certificatecard') ? 'somalicertificate' : docs[i];
+        if (!unifiedDocs.includes(d)) {
+          unifiedDocs.push(d);
         }
       }
+      docs = unifiedDocs;
 
       const activeProvider = providerKey ? String(providerKey).toLowerCase().trim() : '';
       if (activeProvider && PROVIDER_SUPPORTED_DOCS[activeProvider]) {
@@ -4896,14 +4914,8 @@ var $ = window.$ || (id => document.getElementById(id));
       if (!countryKey || !docType) return null;
       if (docType === 'passport') return $(`${countryKey}-passport-view`);
       if (docType === 'idcard') return $(`${countryKey}-idcard-view`) || $(`${countryKey}-doc-view`);
-      if (docType === 'somalicertificate') {
+      if (docType === 'somalicertificate' || docType === 'niracertificate' || docType === 'certificatecard') {
         return $(`${countryKey}-somalicertificate-view`) || $('somalia-somalicertificate-view');
-      }
-      if (docType === 'niracertificate') {
-        return $(`${countryKey}-niracertificate-view`) || $('somalia-niracertificate-view');
-      }
-      if (docType === 'certificatecard') {
-        return $(`${countryKey}-certificatecard-view`) || $('certificatecard-doc-view');
       }
       if (docType === 'driverlicense') {
         return $(`${countryKey}-driverlicense-view`) || $('somalia-driverlicense-view');
@@ -4936,8 +4948,11 @@ var $ = window.$ || (id => document.getElementById(id));
       if (viewEl.id === 'somalia-niracertificate-view') {
         return '/assets/aistudio/1791376725231_b552d94d_b552d94d.jpg';
       }
-      if (viewEl.id === 'somalia-somalicertificate-view' || viewEl.id === 'somalia-doc-view' || viewEl.id === 'certificatecard-doc-view') {
-        return '/assets/aistudio/FB_IMG_1794648137510_c954c568.jpg';
+      if (viewEl.id === 'somalia-somalicertificate-view' || viewEl.id === 'somalia-doc-view') {
+        return '/assets/aistudio/1795945603196_ac43b7f3.jpg';
+      }
+      if (viewEl.id === 'certificatecard-doc-view') {
+        return '/assets/aistudio/1795945603196_ac43b7f3.jpg';
       }
       if (viewEl.id === 'somalia-proofofaccount-view') {
         return '/assets/aistudio/1795434897066_940cf0b7.jpg';
@@ -4970,12 +4985,12 @@ var $ = window.$ || (id => document.getElementById(id));
       const categoryLabels = {
         passport: 'Passport',
         idcard: 'National Identity Card',
-        somalicertificate: 'Somali Certificate',
-        niracertificate: 'NIRA Certificate',
+        somalicertificate: 'Certificates',
+        niracertificate: 'Certificates',
         driverlicense: "Government-Issued Identity Document (Driver's License)",
         refugeecard: 'Proof of Address',
         proofofaccount: countryKey === 'somalia' ? 'Bank Statement (Proof of Account)' : 'Proof of Address & Account Confirmation',
-        certificatecard: 'Certificate Card'
+        certificatecard: 'Certificates'
       };
       const iconMap = {
         passport: 'fa-solid fa-passport',
@@ -5108,20 +5123,20 @@ var $ = window.$ || (id => document.getElementById(id));
           description: 'Federal Republic of Somalia · Official Smart Polycarbonate National Identity Card (Waraqadda Aqoonsiga)'
         },
         'somalia-somalicertificate-view': {
-          name: 'Somali Certificate',
-          description: 'The Open Learning Campus · Public Expenditure and Financial Accountability (PEFA) Certificate'
+          name: 'Certificates',
+          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($5.50) & PEFA Certificate ($5.50)'
         },
         'somalia-niracertificate-view': {
-          name: 'NIRA Certificate',
-          description: 'Federal Republic of Somalia · National Identification & Registration Authority (NIRA) Certificate of Identity'
+          name: 'Certificates',
+          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($5.50) & PEFA Certificate ($5.50)'
         },
         'somalia-proofofaccount-view': {
           name: 'Salaam Somali Bank – E Statement (Bank Statement)',
           description: 'Salaam Somali Bank · Statement of Accounts (USD) Official Bank Statement Editor'
         },
         'certificatecard-doc-view': {
-          name: `${countryName} Certificate Card`,
-          description: `${countryName} · Official Verification Certificate Card`
+          name: 'Certificates',
+          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($5.50) & PEFA Certificate ($5.50)'
         }
       };
 
@@ -5131,18 +5146,12 @@ var $ = window.$ || (id => document.getElementById(id));
         let name = categoryLabels[docType] || docType;
         let description = `${countryName} official verification document accepted for ${providerMeta.name} KYC`;
 
-        if (docType === 'somalicertificate') {
-          name = 'Somali Certificate';
-          description = 'The Open Learning Campus · Public Expenditure and Financial Accountability (PEFA) Certificate';
-        } else if (docType === 'niracertificate') {
-          name = 'NIRA Certificate';
-          description = 'Federal Republic of Somalia · National Identification & Registration Authority (NIRA) Certificate of Identity';
+        if (docType === 'somalicertificate' || docType === 'niracertificate' || docType === 'certificatecard') {
+          name = 'Certificates';
+          description = 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($5.50) & PEFA Certificate ($5.50)';
         } else if (countryKey === 'somalia' && docType === 'idcard') {
           name = 'Somali National Identity Card';
           description = 'Federal Republic of Somalia · Official Smart Polycarbonate National Identity Card (Waraqadda Aqoonsiga)';
-        } else if (docType === 'certificatecard') {
-          name = `${countryName} Certificate Card`;
-          description = `${countryName} · Official Verification Certificate Card`;
         } else if (docType === 'proofofaccount' && (!viewEl || viewId === 'proofofaccount-doc-view')) {
           const poaInfo = (typeof poaCountryMap !== 'undefined' && poaCountryMap[countryKey]) ? poaCountryMap[countryKey] : null;
           name = `${countryName} Proof of Account & Address Confirmation`;
@@ -5653,12 +5662,12 @@ var $ = window.$ || (id => document.getElementById(id));
         const displayTitleByType = {
           idcard: 'National Identity Card',
           passport: 'Passport',
-          somalicertificate: 'Somali Certificate',
-          niracertificate: 'NIRA Certificate',
+          somalicertificate: 'Certificates',
+          niracertificate: 'Certificates',
           driverlicense: "Driver's License",
           refugeecard: 'Proof of Address',
           proofofaccount: resolvedCountryKey === 'somalia' ? 'Salaam Somali Bank – E Statement' : 'Proof of Account',
-          certificatecard: 'Certificate Card'
+          certificatecard: 'Certificates'
         };
 
         docsListEl.innerHTML = items.map(item => {
@@ -6334,6 +6343,10 @@ var $ = window.$ || (id => document.getElementById(id));
 
     // Switch Document Type: 'passport' vs 'idcard' vs 'somalicertificate' vs 'niracertificate' vs 'driverlicense' vs 'refugeecard' vs 'proofofaccount' vs 'certificatecard'
     function switchVerificationDoc(docType, silent) {
+      const requestedRawDoc = docType;
+      if (docType === 'niracertificate' || docType === 'certificatecard') {
+        docType = 'somalicertificate';
+      }
       const prevDocType = currentDocType;
       if (prevDocType && prevDocType !== docType) {
         resetDocumentStateOnSwitch(currentCountry, prevDocType, docType);
@@ -6407,11 +6420,12 @@ var $ = window.$ || (id => document.getElementById(id));
           if (typeof updateSomSmartIdPreview === 'function') updateSomSmartIdPreview();
         }
       } else if (docType === 'somalicertificate') {
-        if (typeof updateSomPreview === 'function') updateSomPreview();
-      } else if (docType === 'niracertificate') {
+        if (requestedRawDoc === 'niracertificate' && typeof switchSomCertTemplate === 'function') {
+          switchSomCertTemplate('nira');
+        } else if (typeof updateSomPreview === 'function') {
+          updateSomPreview();
+        }
         if (typeof updateSomNiraCertificatePreview === 'function') updateSomNiraCertificatePreview();
-      } else if (docType === 'certificatecard') {
-        if (typeof updateCertificateCardPreview === 'function') updateCertificateCardPreview(currentCountry);
       } else if (docType === 'driverlicense') {
         if (dlTab) {
           dlTab.className = "doc-type-card text-left p-4 sm:p-5 rounded-2xl border-2 border-sky-600 bg-gradient-to-br from-sky-50/90 via-cyan-50/30 to-white text-slate-900 shadow-md ring-2 ring-sky-500/20 transition-all cursor-pointer relative group";
@@ -6474,22 +6488,22 @@ var $ = window.$ || (id => document.getElementById(id));
       const docTitles = {
         passport: 'Passport Selected',
         idcard: 'National ID Selected',
-        somalicertificate: 'Somali Certificate Selected',
-        niracertificate: 'NIRA Certificate Selected',
+        somalicertificate: 'Certificates Selected',
+        niracertificate: 'Certificates Selected',
         driverlicense: "Driver's License Selected",
         refugeecard: "Proof of Address Selected",
         proofofaccount: currentCountry === 'somalia' ? 'Salaam Somali Bank E-Statement Selected' : "Proof of Address & Account Selected",
-        certificatecard: 'Certificate Card Selected'
+        certificatecard: 'Certificates Selected'
       };
       const docDescs = {
         passport: 'official biometric passport',
         idcard: 'official national ID card',
-        somalicertificate: 'Somali PEFA Certificate',
-        niracertificate: 'Federal Republic of Somalia NIRA Certificate of Identity',
+        somalicertificate: 'Unified Certificates (High School Certificate, NIRA Certificate & PEFA Certificate)',
+        niracertificate: 'Unified Certificates (High School Certificate, NIRA Certificate & PEFA Certificate)',
         driverlicense: "International Driver's License",
         refugeecard: "Proof of Address specimen",
         proofofaccount: currentCountry === 'somalia' ? 'Salaam Somali Bank E-Statement' : "official Proof of Address & Account confirmation PDF",
-        certificatecard: 'official Certificate Card specimen'
+        certificatecard: 'Unified Certificates (High School Certificate, NIRA Certificate & PEFA Certificate)'
       };
       if (!silent) {
         showToast(docTitles[docType] || 'Document Selected', `Switched specimen generator to ${docDescs[docType] || 'official document'}`);
@@ -18294,7 +18308,205 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     }
     window.randomizeSomaliaSmartIdCard = randomizeSomaliaSmartIdCard;
 
+    // ================= UNIFIED CERTIFICATES HUB (HIGH SCHOOL + NIRA + PEFA) CONTROLLER =================
+    let activeSomCertTemplate = 'highschool'; // 'highschool' | 'nira' | 'pefa'
+    let activeHighSchoolSideMode = 'both'; // 'both' | 'front' | 'back'
+    const defaultSlnecbPhoto = '/assets/aistudio/slnecb_student_portrait.jpg';
+
+    function switchSomCertTemplate(tpl) {
+      if (tpl === 'nira') activeSomCertTemplate = 'nira';
+      else if (tpl === 'pefa') activeSomCertTemplate = 'pefa';
+      else activeSomCertTemplate = 'highschool';
+
+      const hsForm = $('somHighSchoolControlsForm');
+      const niraForm = $('somNiraCertificateForm');
+      const pefaForm = $('somPefaCertControlsForm');
+      const hsPreview = $('somHighSchoolCardContainer');
+      const niraPreview = $('somNiraCertCardContainer');
+      const pefaPreview = $('somCardContainer');
+      const btnHs = $('btn-somcert-tpl-highschool');
+      const btnNira = $('btn-somcert-tpl-nira');
+      const btnPefa = $('btn-somcert-tpl-pefa');
+      const activeClass = 'py-2 px-2 rounded-lg font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs';
+      const inactiveClass = 'py-2 px-2 rounded-lg font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs';
+
+      if (hsForm) hsForm.classList.toggle('hidden', activeSomCertTemplate !== 'highschool');
+      if (niraForm) niraForm.classList.toggle('hidden', activeSomCertTemplate !== 'nira');
+      if (pefaForm) pefaForm.classList.toggle('hidden', activeSomCertTemplate !== 'pefa');
+
+      if (hsPreview) hsPreview.classList.toggle('hidden', activeSomCertTemplate !== 'highschool');
+      if (niraPreview) niraPreview.classList.toggle('hidden', activeSomCertTemplate !== 'nira');
+      if (pefaPreview) pefaPreview.classList.toggle('hidden', activeSomCertTemplate !== 'pefa');
+
+      if (btnHs) btnHs.className = activeSomCertTemplate === 'highschool' ? activeClass : inactiveClass;
+      if (btnNira) btnNira.className = activeSomCertTemplate === 'nira' ? 'py-2 px-2 rounded-lg font-bold bg-sky-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs' : inactiveClass;
+      if (btnPefa) btnPefa.className = activeSomCertTemplate === 'pefa' ? 'py-2 px-2 rounded-lg font-bold bg-indigo-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs' : inactiveClass;
+
+      if (activeSomCertTemplate === 'highschool') {
+        updateSomHighSchoolPreview();
+      } else if (activeSomCertTemplate === 'nira') {
+        if (typeof updateSomNiraCertificatePreview === 'function') updateSomNiraCertificatePreview();
+      } else {
+        updateSomPreview();
+      }
+      if (typeof syncActiveProductUnlockUI === 'function') {
+        syncActiveProductUnlockUI();
+      }
+      if (typeof window.__kycRefreshPreviewProtection === 'function') {
+        window.__kycRefreshPreviewProtection();
+      }
+    }
+    window.switchSomCertTemplate = switchSomCertTemplate;
+
+    function switchHighSchoolCertSide(side) {
+      activeHighSchoolSideMode = (side === 'front' || side === 'back') ? side : 'both';
+      const frontWrap = $('somHsFrontPreviewSection');
+      const backWrap = $('somHsBackPreviewSection');
+      const btnBoth = $('btn-hs-side-both');
+      const btnFront = $('btn-hs-side-front');
+      const btnBack = $('btn-hs-side-back');
+
+      if (frontWrap) frontWrap.classList.toggle('hidden', activeHighSchoolSideMode === 'back');
+      if (backWrap) backWrap.classList.toggle('hidden', activeHighSchoolSideMode === 'front');
+
+      const baseInactive = 'py-1.5 px-2.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1';
+      if (btnBoth) btnBoth.className = activeHighSchoolSideMode === 'both'
+        ? 'py-1.5 px-2.5 rounded-lg font-bold bg-slate-900 text-white shadow-xs cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1'
+        : baseInactive;
+      if (btnFront) btnFront.className = activeHighSchoolSideMode === 'front'
+        ? 'py-1.5 px-2.5 rounded-lg font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1'
+        : baseInactive;
+      if (btnBack) btnBack.className = activeHighSchoolSideMode === 'back'
+        ? 'py-1.5 px-2.5 rounded-lg font-bold bg-teal-600 text-white shadow-xs cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1'
+        : baseInactive;
+    }
+    window.switchHighSchoolCertSide = switchHighSchoolCertSide;
+
+    function resetSomHighSchoolPhoto(silent) {
+      if ($('somHsPreviewPhoto')) $('somHsPreviewPhoto').src = defaultSlnecbPhoto;
+      if ($('certCardHsPreviewPhoto')) $('certCardHsPreviewPhoto').src = defaultSlnecbPhoto;
+      if ($('somHsPhotoInput')) $('somHsPhotoInput').value = '';
+      if ($('certCardHsPhotoInput')) $('certCardHsPhotoInput').value = '';
+      if (!silent) {
+        showToast('Photo Reset', 'Restored original High School Certificate student portrait');
+      }
+    }
+    window.resetSomHighSchoolPhoto = resetSomHighSchoolPhoto;
+
+    function updateSomHighSchoolPreview() {
+      const name = $('somHsInputName')?.value || 'Saed Mohamed Omer Maygag';
+      const indexNo = $('somHsInputIndexNo')?.value || '2410643';
+      const year = $('somHsInputYear')?.value || '2014/2015';
+      const school = $('somHsInputSchool')?.value || 'Abu-Hureira, Hargeisa';
+      const overall = $('somHsInputOverall')?.value || 'A-';
+      const gMath = $('somHsInputMath')?.value || 'A';
+      const gBio = $('somHsInputBio')?.value || 'A';
+      const gEng = $('somHsInputEng')?.value || 'C+';
+      const gChem = $('somHsInputChem')?.value || 'A';
+      const gPhy = $('somHsInputPhy')?.value || 'A-';
+      const gAgr = $('somHsInputAgr')?.value || 'A';
+      const gAra = $('somHsInputAra')?.value || 'A';
+      const gIsl = $('somHsInputIsl')?.value || 'A';
+      const date = $('somHsInputDate')?.value || '10/02/2015';
+      const serial = $('somHsInputSerial')?.value || '25953';
+
+      if ($('somHsPreviewName')) $('somHsPreviewName').textContent = name;
+      if ($('somHsPreviewIndexNo')) $('somHsPreviewIndexNo').textContent = indexNo;
+      if ($('somHsPreviewYear')) $('somHsPreviewYear').textContent = year;
+      if ($('somHsPreviewSchool')) $('somHsPreviewSchool').textContent = school;
+      if ($('somHsPreviewOverall')) $('somHsPreviewOverall').textContent = overall;
+      if ($('somHsPreviewMath')) $('somHsPreviewMath').textContent = gMath;
+      if ($('somHsPreviewBio')) $('somHsPreviewBio').textContent = gBio;
+      if ($('somHsPreviewEng')) $('somHsPreviewEng').textContent = gEng;
+      if ($('somHsPreviewChem')) $('somHsPreviewChem').textContent = gChem;
+      if ($('somHsPreviewPhy')) $('somHsPreviewPhy').textContent = gPhy;
+      if ($('somHsPreviewAgr')) $('somHsPreviewAgr').textContent = gAgr;
+      if ($('somHsPreviewAra')) $('somHsPreviewAra').textContent = gAra;
+      if ($('somHsPreviewIsl')) $('somHsPreviewIsl').textContent = gIsl;
+      if ($('somHsPreviewDate')) $('somHsPreviewDate').textContent = date;
+      if ($('somHsPreviewSerial')) $('somHsPreviewSerial').textContent = serial;
+    }
+    window.updateSomHighSchoolPreview = updateSomHighSchoolPreview;
+
+    function resetSomHighSchoolToSample(silent) {
+      const setVal = (id, val) => { if ($(id)) $(id).value = val; };
+      setVal('somHsInputName', 'Saed Mohamed Omer Maygag');
+      setVal('somHsInputIndexNo', '2410643');
+      setVal('somHsInputYear', '2014/2015');
+      setVal('somHsInputSchool', 'Abu-Hureira, Hargeisa');
+      setVal('somHsInputOverall', 'A-');
+      setVal('somHsInputMath', 'A');
+      setVal('somHsInputBio', 'A');
+      setVal('somHsInputEng', 'C+');
+      setVal('somHsInputChem', 'A');
+      setVal('somHsInputPhy', 'A-');
+      setVal('somHsInputAgr', 'A');
+      setVal('somHsInputAra', 'A');
+      setVal('somHsInputIsl', 'A');
+      setVal('somHsInputDate', '10/02/2015');
+      setVal('somHsInputSerial', '25953');
+      resetSomHighSchoolPhoto(true);
+      updateSomHighSchoolPreview();
+      if (!silent) {
+        showToast('Sample Restored', 'High School Certificate reset to reference specimen');
+      }
+    }
+    window.resetSomHighSchoolToSample = resetSomHighSchoolToSample;
+
+    function randomizeSomaliaHighSchoolCertificate() {
+      const students = [
+        { name: 'Saed Mohamed Omer Maygag', school: 'Abu-Hureira, Hargeisa' },
+        { name: 'Mohamed Yusuf Ali', school: 'Quule Aadan, Hargeisa' },
+        { name: 'Ahmed Abdidirir Warsame', school: 'Faarax Oomaar, Hargeisa' },
+        { name: 'Ibrahim Osman Farah', school: 'Gacan-Libaax, Hargeisa' },
+        { name: 'Khadra Hassan Abdullahi', school: '26th June Secondary, Hargeisa' },
+        { name: 'Faduma Omar Elmi', school: 'Sheikh Bashiir, Burco' },
+        { name: 'Mustafe Ismail Guled', school: 'Al-Jazeera Secondary, Borama' }
+      ];
+      const grades = ['A', 'A', 'A-', 'B+', 'A', 'B', 'C+'];
+      const picked = students[Math.floor(Math.random() * students.length)];
+      const idxNo = String(Math.floor(2100000 + Math.random() * 800000));
+      const startYr = Math.floor(2013 + Math.random() * 11);
+      const schYr = `${startYr}/${startYr + 1}`;
+      const overall = ['A', 'A-', 'B+'][Math.floor(Math.random() * 3)];
+      const pickG = () => grades[Math.floor(Math.random() * grades.length)];
+      const dDay = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
+      const dMonth = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
+      const dStr = `${dDay}/${dMonth}/${startYr + 1}`;
+      const serNo = String(Math.floor(10000 + Math.random() * 89999));
+
+      const setVal = (id, val) => { if ($(id)) $(id).value = val; };
+      setVal('somHsInputName', picked.name);
+      setVal('somHsInputIndexNo', idxNo);
+      setVal('somHsInputYear', schYr);
+      setVal('somHsInputSchool', picked.school);
+      setVal('somHsInputOverall', overall);
+      setVal('somHsInputMath', pickG());
+      setVal('somHsInputBio', pickG());
+      setVal('somHsInputEng', pickG());
+      setVal('somHsInputChem', pickG());
+      setVal('somHsInputPhy', pickG());
+      setVal('somHsInputAgr', pickG());
+      setVal('somHsInputAra', 'A');
+      setVal('somHsInputIsl', 'A');
+      setVal('somHsInputDate', dStr);
+      setVal('somHsInputSerial', serNo);
+      updateSomHighSchoolPreview();
+      showToast('Certificate Randomized!', `Generated High School Certificate for ${picked.name}`);
+    }
+    window.randomizeSomaliaHighSchoolCertificate = randomizeSomaliaHighSchoolCertificate;
+
     function randomizeSomaliaCertificate() {
+      if (activeSomCertTemplate === 'highschool') {
+        randomizeSomaliaHighSchoolCertificate();
+        return;
+      }
+      if (activeSomCertTemplate === 'nira') {
+        if (typeof randomizeSomaliaNiraCertificate === 'function') {
+          randomizeSomaliaNiraCertificate();
+        }
+        return;
+      }
       const recipients = [
         'Yahye abdirahman Khaliif',
         'Ahmed Yusuf Ali',
@@ -18381,18 +18593,20 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     }
 
     function resetSomDetailsToSample(silent) {
+      resetSomHighSchoolToSample(true);
       if ($('somInputTracking')) $('somInputTracking').value = '0000075999-0003518832';
       if ($('somInputIssueDate')) $('somInputIssueDate').value = '12 November 2026';
       if ($('somInputCourseTitle')) $('somInputCourseTitle').value = '“Introduction to Public Expenditure and Financial Accountability (PEFA)”';
       if ($('somInputFullName')) $('somInputFullName').value = 'Yahye abdirahman Khaliif';
       updateSomPreview();
       if (!silent) {
-        showToast('Sample Restored', 'Somali Certificate details reset to reference specimen');
+        showToast('Sample Restored', 'Certificate details reset to reference specimen');
       }
     }
 
     // Somalia Certificate Live Preview
     function updateSomPreview() {
+      updateSomHighSchoolPreview();
       const tracking = $('somInputTracking')?.value || '0000075999-0003518832';
       const issueDate = $('somInputIssueDate')?.value || '12 November 2026';
       const courseTitle = $('somInputCourseTitle')?.value || '“Introduction to Public Expenditure and Financial Accountability (PEFA)”';
@@ -18404,32 +18618,76 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       if ($('somPreviewFullName')) $('somPreviewFullName').textContent = fullName;
     }
 
-    // Somalia Certificate PNG Download
-    async function downloadSomPNG() {
+    // Somalia Certificate Front-Side PNG Download (Paid $5.50 via Sifalo)
+    async function downloadSomPNG(targetId, filename) {
+      if (targetId === 'somalia-highschool-cert-back-card' || targetId === 'certcard-highschool-back-specimen') {
+        return exportFreeCertBackPNG(targetId, filename || 'somaliland-high-school-certificate-back.png');
+      }
       triggerWithSifaloPay(async () => {
-        const card = $('somalia-card');
+        const defaultId = activeSomCertTemplate === 'highschool'
+          ? 'somalia-highschool-cert-card'
+          : (activeSomCertTemplate === 'nira' ? 'somalia-nira-certificate-card' : 'somalia-card');
+        const card = $(targetId || defaultId);
         if (!card) return;
-        showToast('Rendering...', 'Generating Somali Certificate PNG');
+        showToast('Rendering...', 'Generating high-resolution Certificate Front Side PNG');
         try {
           const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
           const imgData = canvas.toDataURL('image/png');
           if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
           if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').dataset.freeBackSide = '';
             $('fallbackDownloadLink').href = imgData;
-            $('fallbackDownloadLink').download = 'somali-pefa-certificate.png';
+            $('fallbackDownloadLink').download = filename || (activeSomCertTemplate === 'highschool' ? 'somaliland-high-school-certificate-front.png' : 'somali-pefa-certificate.png');
           }
           const modal = $('imageModal');
           if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
           }
-          showToast('Ready!', 'Somali Certificate PNG generated successfully');
+          showToast('Ready!', 'Certificate Front Side PNG unlocked and generated');
         } catch (err) {
           console.error(err);
-          showToast('Error', 'Failed to generate Somalia Certificate PNG');
+          showToast('Error', 'Failed to generate Certificate PNG');
         }
       });
     }
+
+    // Certificate Back Side PNG Download — 100% FREE (No Sifalo payment required)
+    async function exportFreeCertBackPNG(targetId, filename) {
+      const card = $(targetId || 'somalia-highschool-cert-back-card');
+      if (!card || typeof html2canvas === 'undefined') {
+        showToast('Export Error', 'Rendering engine unavailable');
+        return;
+      }
+      const downloadName = filename || 'somaliland-high-school-certificate-back.png';
+      showToast('Free Back Side Download', 'Rendering high-resolution Certificate Back Side PNG (Free)...');
+      try {
+        const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
+        const imgData = canvas.toDataURL('image/png');
+        const blobHref = (typeof dataUrlToBlobUrl === 'function') ? dataUrlToBlobUrl(imgData) : imgData;
+        if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
+        const fallbackLink = $('fallbackDownloadLink');
+        if (fallbackLink) {
+          fallbackLink.dataset.freeBackSide = 'true';
+          fallbackLink.classList.remove('hidden');
+          fallbackLink.href = blobHref;
+          fallbackLink.download = downloadName;
+        }
+        const modal = $('imageModal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        if (typeof triggerReliablePngDownload === 'function') {
+          triggerReliablePngDownload(blobHref, downloadName);
+        }
+        showToast('Downloaded (FREE)!', 'Certificate Back Side PNG downloaded for free.');
+      } catch (err) {
+        console.error(err);
+        showToast('Error', 'Failed to generate Certificate Back Side PNG');
+      }
+    }
+    window.exportFreeCertBackPNG = exportFreeCertBackPNG;
 
     // ================= SOMALIA NIRA CERTIFICATE OF IDENTITY (STANDALONE DOCUMENT CONTROLLER) =================
     const defaultSomNiraCertPhoto = '/assets/aistudio/images_9bd6b29a.png';
@@ -18632,7 +18890,70 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     window.resetSomBankStatementDefaults = resetSomBankStatementDefaults;
 
     // ================= CERTIFICATE CARD CONTROLLER =================
+    let activeCertCardTemplate = 'highschool'; // 'highschool' | 'pefa'
+
+    function switchCertCardTemplate(tpl) {
+      activeCertCardTemplate = tpl === 'pefa' ? 'pefa' : 'highschool';
+      const hsForm = $('certCardHsControlsForm');
+      const pefaForm = $('certCardControlsForm');
+      const hsPreview = $('certCardHsContainer');
+      const pefaPreview = $('certificateCardContainer');
+      const btnHs = $('btn-certcard-tpl-highschool');
+      const btnPefa = $('btn-certcard-tpl-pefa');
+
+      if (activeCertCardTemplate === 'highschool') {
+        if (hsForm) hsForm.classList.remove('hidden');
+        if (pefaForm) pefaForm.classList.add('hidden');
+        if (hsPreview) hsPreview.classList.remove('hidden');
+        if (pefaPreview) pefaPreview.classList.add('hidden');
+        if (btnHs) btnHs.className = 'py-2 px-2.5 rounded-lg font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs';
+        if (btnPefa) btnPefa.className = 'py-2 px-2.5 rounded-lg font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs';
+        updateCertificateCardPreview();
+      } else {
+        if (hsForm) hsForm.classList.add('hidden');
+        if (pefaForm) pefaForm.classList.remove('hidden');
+        if (hsPreview) hsPreview.classList.add('hidden');
+        if (pefaPreview) pefaPreview.classList.remove('hidden');
+        if (btnPefa) btnPefa.className = 'py-2 px-2.5 rounded-lg font-bold bg-indigo-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs';
+        if (btnHs) btnHs.className = 'py-2 px-2.5 rounded-lg font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs';
+        updateCertificateCardPreview();
+      }
+    }
+    window.switchCertCardTemplate = switchCertCardTemplate;
+
     function updateCertificateCardPreview() {
+      const hsName = $('certCardHsInputName')?.value || 'Saed Mohamed Omer Maygag';
+      const hsIndexNo = $('certCardHsInputIndexNo')?.value || '2410643';
+      const hsYear = $('certCardHsInputYear')?.value || '2014/2015';
+      const hsSchool = $('certCardHsInputSchool')?.value || 'Abu-Hureira, Hargeisa';
+      const hsOverall = $('certCardHsInputOverall')?.value || 'A-';
+      const hsMath = $('certCardHsInputMath')?.value || 'A';
+      const hsBio = $('certCardHsInputBio')?.value || 'A';
+      const hsEng = $('certCardHsInputEng')?.value || 'C+';
+      const hsChem = $('certCardHsInputChem')?.value || 'A';
+      const hsPhy = $('certCardHsInputPhy')?.value || 'A-';
+      const hsAgr = $('certCardHsInputAgr')?.value || 'A';
+      const hsAra = $('certCardHsInputAra')?.value || 'A';
+      const hsIsl = $('certCardHsInputIsl')?.value || 'A';
+      const hsDate = $('certCardHsInputDate')?.value || '10/02/2015';
+      const hsSerial = $('certCardHsInputSerial')?.value || '25953';
+
+      if ($('certCardHsPreviewName')) $('certCardHsPreviewName').textContent = hsName;
+      if ($('certCardHsPreviewIndexNo')) $('certCardHsPreviewIndexNo').textContent = hsIndexNo;
+      if ($('certCardHsPreviewYear')) $('certCardHsPreviewYear').textContent = hsYear;
+      if ($('certCardHsPreviewSchool')) $('certCardHsPreviewSchool').textContent = hsSchool;
+      if ($('certCardHsPreviewOverall')) $('certCardHsPreviewOverall').textContent = hsOverall;
+      if ($('certCardHsPreviewMath')) $('certCardHsPreviewMath').textContent = hsMath;
+      if ($('certCardHsPreviewBio')) $('certCardHsPreviewBio').textContent = hsBio;
+      if ($('certCardHsPreviewEng')) $('certCardHsPreviewEng').textContent = hsEng;
+      if ($('certCardHsPreviewChem')) $('certCardHsPreviewChem').textContent = hsChem;
+      if ($('certCardHsPreviewPhy')) $('certCardHsPreviewPhy').textContent = hsPhy;
+      if ($('certCardHsPreviewAgr')) $('certCardHsPreviewAgr').textContent = hsAgr;
+      if ($('certCardHsPreviewAra')) $('certCardHsPreviewAra').textContent = hsAra;
+      if ($('certCardHsPreviewIsl')) $('certCardHsPreviewIsl').textContent = hsIsl;
+      if ($('certCardHsPreviewDate')) $('certCardHsPreviewDate').textContent = hsDate;
+      if ($('certCardHsPreviewSerial')) $('certCardHsPreviewSerial').textContent = hsSerial;
+
       const fullName = $('certCardInputFullName')?.value || 'Yahye abdirahman Khaliif';
       const courseTitle = $('certCardInputCourseTitle')?.value || '“Introduction to Public Expenditure and Financial Accountability (PEFA)”';
       const issueDate = $('certCardInputIssueDate')?.value || '12 November 2026';
@@ -18646,6 +18967,24 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     window.updateCertificateCardPreview = updateCertificateCardPreview;
 
     function resetCertificateCardSample(silent) {
+      const setVal = (id, val) => { if ($(id)) $(id).value = val; };
+      setVal('certCardHsInputName', 'Saed Mohamed Omer Maygag');
+      setVal('certCardHsInputIndexNo', '2410643');
+      setVal('certCardHsInputYear', '2014/2015');
+      setVal('certCardHsInputSchool', 'Abu-Hureira, Hargeisa');
+      setVal('certCardHsInputOverall', 'A-');
+      setVal('certCardHsInputMath', 'A');
+      setVal('certCardHsInputBio', 'A');
+      setVal('certCardHsInputEng', 'C+');
+      setVal('certCardHsInputChem', 'A');
+      setVal('certCardHsInputPhy', 'A-');
+      setVal('certCardHsInputAgr', 'A');
+      setVal('certCardHsInputAra', 'A');
+      setVal('certCardHsInputIsl', 'A');
+      setVal('certCardHsInputDate', '10/02/2015');
+      setVal('certCardHsInputSerial', '25953');
+      resetSomHighSchoolPhoto(true);
+
       if ($('certCardInputFullName')) $('certCardInputFullName').value = 'Yahye abdirahman Khaliif';
       if ($('certCardInputCourseTitle')) $('certCardInputCourseTitle').value = '“Introduction to Public Expenditure and Financial Accountability (PEFA)”';
       if ($('certCardInputIssueDate')) $('certCardInputIssueDate').value = '12 November 2026';
@@ -18658,6 +18997,46 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     window.resetCertificateCardSample = resetCertificateCardSample;
 
     function randomizeCertificateCard() {
+      if (activeCertCardTemplate === 'highschool') {
+        const students = [
+          { name: 'Saed Mohamed Omer Maygag', school: 'Abu-Hureira, Hargeisa' },
+          { name: 'Mohamed Yusuf Ali', school: 'Quule Aadan, Hargeisa' },
+          { name: 'Ahmed Abdidirir Warsame', school: 'Faarax Oomaar, Hargeisa' },
+          { name: 'Ibrahim Osman Farah', school: 'Gacan-Libaax, Hargeisa' },
+          { name: 'Khadra Hassan Abdullahi', school: '26th June Secondary, Hargeisa' }
+        ];
+        const grades = ['A', 'A', 'A-', 'B+', 'A', 'B', 'C+'];
+        const picked = students[Math.floor(Math.random() * students.length)];
+        const idxNo = String(Math.floor(2100000 + Math.random() * 800000));
+        const startYr = Math.floor(2013 + Math.random() * 11);
+        const schYr = `${startYr}/${startYr + 1}`;
+        const overall = ['A', 'A-', 'B+'][Math.floor(Math.random() * 3)];
+        const pickG = () => grades[Math.floor(Math.random() * grades.length)];
+        const dDay = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
+        const dMonth = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
+        const dStr = `${dDay}/${dMonth}/${startYr + 1}`;
+        const serNo = String(Math.floor(10000 + Math.random() * 89999));
+
+        const setVal = (id, val) => { if ($(id)) $(id).value = val; };
+        setVal('certCardHsInputName', picked.name);
+        setVal('certCardHsInputIndexNo', idxNo);
+        setVal('certCardHsInputYear', schYr);
+        setVal('certCardHsInputSchool', picked.school);
+        setVal('certCardHsInputOverall', overall);
+        setVal('certCardHsInputMath', pickG());
+        setVal('certCardHsInputBio', pickG());
+        setVal('certCardHsInputEng', pickG());
+        setVal('certCardHsInputChem', pickG());
+        setVal('certCardHsInputPhy', pickG());
+        setVal('certCardHsInputAgr', pickG());
+        setVal('certCardHsInputAra', 'A');
+        setVal('certCardHsInputIsl', 'A');
+        setVal('certCardHsInputDate', dStr);
+        setVal('certCardHsInputSerial', serNo);
+        updateCertificateCardPreview();
+        showToast('Certificate Randomized!', `Generated High School Certificate for ${picked.name}`);
+        return;
+      }
       const recipients = [
         'Yahye abdirahman Khaliif',
         'Ahmed Yusuf Ali',
@@ -18691,28 +19070,33 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     }
     window.randomizeCertificateCard = randomizeCertificateCard;
 
-    async function downloadCertificateCardPNG() {
+    async function downloadCertificateCardPNG(targetId, filename) {
+      if (targetId === 'certcard-highschool-back-specimen' || targetId === 'somalia-highschool-cert-back-card') {
+        return exportFreeCertBackPNG(targetId, filename || 'somaliland-high-school-certificate-back.png');
+      }
       triggerWithSifaloPay(async () => {
-        const card = $('certificate-card-specimen');
+        const defaultId = activeCertCardTemplate === 'highschool' ? 'certcard-highschool-specimen' : 'certificate-card-specimen';
+        const card = $(targetId || defaultId);
         if (!card || typeof html2canvas === 'undefined') return;
-        showToast('Rendering...', 'Generating Certificate Card PNG');
+        showToast('Rendering...', 'Generating Certificate Front Side PNG');
         try {
           const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
           const imgData = canvas.toDataURL('image/png');
           if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
           if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').dataset.freeBackSide = '';
             $('fallbackDownloadLink').href = imgData;
-            $('fallbackDownloadLink').download = 'certificate-card.png';
+            $('fallbackDownloadLink').download = filename || (activeCertCardTemplate === 'highschool' ? 'somaliland-high-school-certificate-front.png' : 'certificate-card.png');
           }
           const modal = $('imageModal');
           if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
           }
-          showToast('Ready!', 'Certificate Card PNG generated successfully');
+          showToast('Ready!', 'Certificate Front Side PNG generated successfully');
         } catch (err) {
           console.error(err);
-          showToast('Error', 'Failed to generate Certificate Card PNG');
+          showToast('Error', 'Failed to generate Certificate PNG');
         }
       });
     }
@@ -20476,6 +20860,10 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           const targetHref = fallbackDownloadLink.getAttribute('href') || '';
           const targetName = fallbackDownloadLink.getAttribute('download') || 'document.png';
           if (!targetHref || targetHref === '#') return;
+          if (fallbackDownloadLink.dataset.freeBackSide === 'true') {
+            triggerReliablePngDownload(targetHref, targetName);
+            return;
+          }
           triggerWithSifaloPay(() => {
             triggerReliablePngDownload(targetHref, targetName);
           });
@@ -20506,6 +20894,36 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         });
       }
       initSomNiraCertificateDefaultPhoto();
+
+      // High School Certificate (SLNECB) Photo upload
+      const somHsPhotoInput = $('somHsPhotoInput');
+      if (somHsPhotoInput) {
+        somHsPhotoInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+              if ($('somHsPreviewPhoto')) $('somHsPreviewPhoto').src = ev.target.result;
+              showToast('Photo Updated', 'Custom student portrait photo applied to High School Certificate');
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      }
+      const certCardHsPhotoInput = $('certCardHsPhotoInput');
+      if (certCardHsPhotoInput) {
+        certCardHsPhotoInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+              if ($('certCardHsPreviewPhoto')) $('certCardHsPreviewPhoto').src = ev.target.result;
+              showToast('Photo Updated', 'Custom student portrait photo applied to High School Certificate');
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      }
 
       // Ethiopian Fayda Photo upload
       const ethPhotoInput = $('ethPhotoInput');
@@ -26381,14 +26799,14 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             </button>
 
             <!-- Somalia -->
-            <button type="button" id="country-btn-somalia" data-docs="passport,idcard,somalicertificate,niracertificate,driverlicense,proofofaccount" onclick="switchVerificationCountry('somalia')" class="country-pill-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-sky-50/40 hover:border-sky-300 text-slate-700 text-left shadow-xs transition-all cursor-pointer">
+            <button type="button" id="country-btn-somalia" data-docs="passport,idcard,somalicertificate,driverlicense,proofofaccount" onclick="switchVerificationCountry('somalia')" class="country-pill-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-sky-50/40 hover:border-sky-300 text-slate-700 text-left shadow-xs transition-all cursor-pointer">
               <div class="flex items-center justify-between">
                 <span class="text-2xl drop-shadow-xs">🇸🇴</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
               </div>
               <div class="mt-2.5">
                 <div class="text-xs sm:text-sm font-black text-slate-900 tracking-tight">Somalia</div>
-                <div class="text-[10px] font-medium text-slate-500">Somali Certificate, Bank Statement, National ID &amp; E-Passport</div>
+                <div class="text-[10px] font-medium text-slate-500">Certificates, Bank Statement, National ID &amp; E-Passport</div>
               </div>
             </button>
 
@@ -27738,7 +28156,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         </main>
       </div>
 
-      <!-- ================= STEP 3C-2: SOMALI CERTIFICATE VIEW (SEPARATE DOCUMENT TYPE) ================= -->
+      <!-- ================= STEP 3C-2: UNIFIED CERTIFICATES VIEW (ALL CERTIFICATES IN ONE PLACE) ================= -->
       <div id="somalia-somalicertificate-view" class="hidden">
         <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
           <!-- Controls Form (Left Column) -->
@@ -27746,153 +28164,193 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
                 <h1 class="text-lg font-bold flex items-center gap-2">
-                  <i class="fa-solid fa-certificate text-sky-700"></i>
-                  <span>Somali Certificate</span>
+                  <i class="fa-solid fa-certificate text-emerald-700"></i>
+                  <span>Certificates</span>
                 </h1>
-                <p class="text-xs text-slate-500 mt-0.5">The Open Learning Campus · Public Expenditure and Financial Accountability (PEFA) Certificate.</p>
+                <p class="text-xs text-slate-500 mt-0.5">All Supported Certificates in One Place: High School Certificate, NIRA Certificate &amp; PEFA Certificate.</p>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="randomizeSomaliaCertificate()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Somali Certificate data">
+                <button type="button" onclick="randomizeSomaliaCertificate()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Certificate data">
                   <i class="fa-solid fa-shuffle"></i> Randomize
                 </button>
-                <span class="text-xs bg-sky-50 text-sky-800 font-semibold px-2.5 py-1 rounded-full border border-sky-200">SOMALIA · CERTIFICATE</span>
+                <span class="text-xs bg-emerald-50 text-emerald-800 font-extrabold px-2.5 py-1 rounded-full border border-emerald-200">$5.50 · CERTIFICATES</span>
+              </div>
+            </div>
+
+            <!-- Clear Front Side ($5.50 Paid via Sifalo) vs Back Side (FREE) Pricing Banner -->
+            <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white border border-slate-700 shadow-xs">
+              <div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-white/10">
+                <i class="fa-solid fa-lock text-amber-300 text-xs"></i>
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Front Side Access</div>
+                  <div class="text-xs font-black text-amber-300">$5.50 USD · Sifalo Pay</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30">
+                <i class="fa-solid fa-circle-check text-emerald-300 text-xs"></i>
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-200">Back Side Page</div>
+                  <div class="text-xs font-black text-emerald-300">FREE · No Payment</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Unified 3-Certificate Selector (High School Certificate, NIRA Certificate, PEFA Certificate) -->
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Select Certificate Type:</span>
+                <span class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">3 OFFICIAL CERTIFICATES · $5.50</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-lg border border-slate-200 shadow-2xs">
+                <button type="button" id="btn-somcert-tpl-highschool" onclick="switchSomCertTemplate('highschool')" class="py-2 px-2 rounded-lg font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs">
+                  <i class="fa-solid fa-graduation-cap"></i>
+                  <span>High School</span>
+                </button>
+                <button type="button" id="btn-somcert-tpl-nira" onclick="switchSomCertTemplate('nira')" class="py-2 px-2 rounded-lg font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs">
+                  <i class="fa-solid fa-file-shield"></i>
+                  <span>NIRA Cert</span>
+                </button>
+                <button type="button" id="btn-somcert-tpl-pefa" onclick="switchSomCertTemplate('pefa')" class="py-2 px-2 rounded-lg font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs">
+                  <i class="fa-solid fa-award"></i>
+                  <span>PEFA Cert</span>
+                </button>
               </div>
             </div>
 
             <!-- BIG AND BEAUTIFULLY COLORED RANDOMIZE CERTIFICATE BUTTON -->
             <div class="pt-0.5">
-              <button type="button" onclick="randomizeSomaliaCertificate()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:via-indigo-500 hover:to-purple-500 text-white font-black text-sm tracking-wide shadow-xl shadow-indigo-700/25 hover:shadow-indigo-700/40 border-2 border-indigo-300/40 flex items-center justify-center gap-3.5 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group">
+              <button type="button" onclick="randomizeSomaliaCertificate()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-700 via-teal-700 to-sky-700 hover:from-emerald-600 hover:via-teal-600 hover:to-sky-600 text-white font-black text-sm tracking-wide shadow-xl shadow-emerald-700/25 hover:shadow-emerald-700/40 border-2 border-emerald-300/40 flex items-center justify-center gap-3.5 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group">
                 <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-amber-300 text-lg group-hover:rotate-180 transition-transform duration-500 shadow-inner shrink-0">
                   <i class="fa-solid fa-dice"></i>
                 </div>
                 <div class="text-left">
                   <div class="leading-none text-sm font-extrabold flex items-center gap-2">
-                    <span>Randomize Certificate</span>
+                    <span>Randomize Active Certificate</span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase tracking-wider shadow-xs">INSTANT FILL</span>
                   </div>
-                  <div class="text-[11px] font-normal text-indigo-100 opacity-90 mt-0.5">Generate Somali PEFA Certificate recipient, course, date &amp; serial ID</div>
+                  <div class="text-[11px] font-normal text-emerald-100 opacity-90 mt-0.5">Auto-fill realistic details for the selected certificate template</div>
                 </div>
               </button>
             </div>
 
-            <!-- Somali PEFA / Open Learning Campus Certificate Form -->
-            <form id="somPefaCertControlsForm" class="space-y-3 text-xs" onsubmit="event.preventDefault();">
-              <!-- Recipient Full Name (AWARDED TO) -->
-              <div>
-                <label for="somInputFullName" class="block font-bold uppercase text-slate-600 mb-1">Recipient Full Name (AWARDED TO)</label>
-                <input id="somInputFullName" type="text" value="Yahye abdirahman Khaliif" oninput="updateSomPreview()" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold text-sm text-slate-900">
+            <!-- 1. HIGH SCHOOL CERTIFICATE (SLNECB SECONDARY EDUCATION) CONTROLS FORM -->
+            <form id="somHighSchoolControlsForm" class="space-y-3 text-xs" onsubmit="event.preventDefault();">
+              <!-- Student Portrait Photo Upload -->
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <label class="block font-bold text-slate-700 mb-1.5">Student Portrait Photo (Top-Right Frame)</label>
+                <div class="flex items-center gap-2">
+                  <input type="file" id="somHsPhotoInput" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800 cursor-pointer">
+                  <button type="button" onclick="resetSomHighSchoolPhoto()" class="px-2.5 py-1.5 text-[11px] bg-white border border-slate-300 rounded-lg hover:bg-slate-100 text-slate-600 shrink-0 cursor-pointer">Default</button>
+                </div>
               </div>
 
-              <!-- Course Title -->
+              <!-- Student Name (Mr/Ms) -->
               <div>
-                <label for="somInputCourseTitle" class="block font-bold uppercase text-slate-600 mb-1">Completed Course Title</label>
-                <input id="somInputCourseTitle" type="text" value="“Introduction to Public Expenditure and Financial Accountability (PEFA)”" oninput="updateSomPreview()" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold text-xs text-slate-900">
+                <label for="somHsInputName" class="block font-bold uppercase text-slate-600 mb-1">Student Full Name (Mr/Ms)</label>
+                <input id="somHsInputName" type="text" value="Saed Mohamed Omer Maygag" oninput="updateSomHighSchoolPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-bold text-sm text-slate-900">
               </div>
 
-              <!-- Award Date & Certificate Serial Number -->
+              <!-- Index No & Scholastic Year -->
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label for="somInputIssueDate" class="block font-bold uppercase text-slate-600 mb-1">Award Date</label>
-                  <input id="somInputIssueDate" type="text" value="12 November 2026" oninput="updateSomPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-bold text-xs text-slate-900">
+                  <label for="somHsInputIndexNo" class="block font-bold uppercase text-slate-600 mb-1">Index No.</label>
+                  <input id="somHsInputIndexNo" type="text" value="2410643" oninput="updateSomHighSchoolPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-slate-900">
                 </div>
                 <div>
-                  <label for="somInputTracking" class="block font-bold uppercase text-slate-600 mb-1">Certificate Serial / Reference ID</label>
-                  <input id="somInputTracking" type="text" value="0000075999-0003518832" oninput="updateSomPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-slate-900">
+                  <label for="somHsInputYear" class="block font-bold uppercase text-slate-600 mb-1">Scholastic Year</label>
+                  <input id="somHsInputYear" type="text" value="2014/2015" oninput="updateSomHighSchoolPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-slate-900">
                 </div>
               </div>
 
-              <!-- Action Buttons -->
-              <div class="pt-3 border-t grid grid-cols-2 gap-2">
-                <button type="button" onclick="downloadSomPNG()" class="py-2.5 px-3 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save High-Res PNG</button>
-                <button type="button" onclick="window.print()" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-print"></i>Print Certificate</button>
+              <!-- Secondary School & Overall Grade -->
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="col-span-2">
+                  <label for="somHsInputSchool" class="block font-bold uppercase text-slate-600 mb-1">Secondary School Attended</label>
+                  <input id="somHsInputSchool" type="text" value="Abu-Hureira, Hargeisa" oninput="updateSomHighSchoolPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-bold text-xs text-slate-900">
+                </div>
+                <div>
+                  <label for="somHsInputOverall" class="block font-bold uppercase text-slate-600 mb-1">Overall Grade</label>
+                  <input id="somHsInputOverall" type="text" value="A-" oninput="updateSomHighSchoolPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-black text-xs text-slate-900 text-center">
+                </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="randomizeSomaliaCertificate()" class="py-2 px-3 bg-sky-50 text-sky-800 hover:bg-sky-100 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors border border-sky-200 cursor-pointer">
+              <!-- Subject Grades (Science Stream) -->
+              <div class="p-2.5 bg-emerald-50/50 rounded-xl border border-emerald-200/80 space-y-2">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">Subject Grades (Science Stream)</div>
+                <div class="grid grid-cols-4 gap-2">
+                  <div>
+                    <label for="somHsInputMath" class="block text-[10px] font-bold text-slate-600 mb-0.5">Mathematics</label>
+                    <input id="somHsInputMath" type="text" value="A" oninput="updateSomHighSchoolPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="somHsInputBio" class="block text-[10px] font-bold text-slate-600 mb-0.5">Biology</label>
+                    <input id="somHsInputBio" type="text" value="A" oninput="updateSomHighSchoolPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="somHsInputEng" class="block text-[10px] font-bold text-slate-600 mb-0.5">English</label>
+                    <input id="somHsInputEng" type="text" value="C+" oninput="updateSomHighSchoolPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="somHsInputChem" class="block text-[10px] font-bold text-slate-600 mb-0.5">Chemistry</label>
+                    <input id="somHsInputChem" type="text" value="A" oninput="updateSomHighSchoolPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="somHsInputPhy" class="block text-[10px] font-bold text-slate-600 mb-0.5">Physics</label>
+                    <input id="somHsInputPhy" type="text" value="A-" oninput="updateSomHighSchoolPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="somHsInputAgr" class="block text-[10px] font-bold text-slate-600 mb-0.5">Agriculture</label>
+                    <input id="somHsInputAgr" type="text" value="A" oninput="updateSomHighSchoolPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="somHsInputAra" class="block text-[10px] font-bold text-slate-600 mb-0.5">Arabic</label>
+                    <input id="somHsInputAra" type="text" value="A" oninput="updateSomHighSchoolPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="somHsInputIsl" class="block text-[10px] font-bold text-slate-600 mb-0.5">Islamic Study</label>
+                    <input id="somHsInputIsl" type="text" value="A" oninput="updateSomHighSchoolPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Issue Date & Serial Number -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="somHsInputDate" class="block font-bold uppercase text-slate-600 mb-1">Issue Date</label>
+                  <input id="somHsInputDate" type="text" value="10/02/2015" oninput="updateSomHighSchoolPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-slate-900">
+                </div>
+                <div>
+                  <label for="somHsInputSerial" class="block font-bold uppercase text-slate-600 mb-1">Serial Number (B + Digits)</label>
+                  <input id="somHsInputSerial" type="text" value="25953" oninput="updateSomHighSchoolPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-rose-700">
+                </div>
+              </div>
+
+              <!-- Action Buttons: Front Side ($5.50 Paid via Sifalo) vs Back Side (FREE Direct Download) -->
+              <div class="pt-3 border-t space-y-2">
+                <button type="button" onclick="downloadSomPNG('somalia-highschool-cert-card', 'somaliland-high-school-certificate-front.png')" class="w-full py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save Front Side PNG</button>
+                <button type="button" data-free-back-download="true" onclick="exportFreeCertBackPNG('somalia-highschool-cert-back-card', 'somaliland-high-school-certificate-back.png')" class="w-full py-2.5 px-3 bg-teal-600 hover:bg-teal-700 text-white font-extrabold rounded-xl shadow-sm flex items-center justify-between gap-2 cursor-pointer transition-all border border-teal-400/40">
+                  <span class="inline-flex items-center gap-2"><i class="fa-solid fa-download"></i><span>Download Back Side PNG</span></span>
+                  <span class="px-2 py-0.5 rounded-md bg-white text-teal-900 text-[10px] font-black uppercase tracking-wider">FREE · No Payment</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="randomizeSomaliaHighSchoolCertificate()" class="py-2 px-3 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors border border-emerald-200 cursor-pointer">
                   <i class="fa-solid fa-dice text-xs"></i>
                   <span>Randomize</span>
                 </button>
-                <button type="button" onclick="resetSomDetailsToSample()" class="py-2 px-3 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                <button type="button" onclick="resetSomHighSchoolToSample()" class="py-2 px-3 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
                   <i class="fa-solid fa-arrows-rotate text-slate-500 text-xs"></i>
                   <span>Reset Sample</span>
                 </button>
+                <button type="button" onclick="window.print()" class="py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                  <i class="fa-solid fa-print text-xs"></i>
+                  <span>Print</span>
+                </button>
               </div>
             </form>
-          </section>
 
-          <!-- Document Preview Area (Right Column) -->
-          <section class="lg:col-span-7 flex justify-center items-start min-w-0">
-            <div class="w-full max-w-[780px] space-y-4">
-              <!-- ================= SOMALI CERTIFICATE (THE OPEN LEARNING CAMPUS / PEFA EXACT REFERENCE SPECIMEN) ================= -->
-              <div id="somCardContainer" class="w-full">
-                <article id="somalia-card" class="kyc-protected-surface relative w-full max-w-[780px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 text-[#181818] select-none overflow-hidden" style="aspect-ratio: 961 / 659; container-type: inline-size;">
-                  <!-- 1:1 Clean Reference Base Plate (961x659) with spirograph guilloche border, partner logos, headings, rules, PEFA/OLC emblems & signatures -->
-                  <img src="/assets/aistudio/som_pefa_certificate_clean_bg.png" alt="The Open Learning Campus PEFA Certificate" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
-
-                  <!-- 1. Recipient Name (AWARDED TO) -->
-                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 19.88%; top: 41.27%; width: 56.09%; height: 4.55%;">
-                    <span id="somPreviewFullName" class="block w-full text-center truncate" style="font-family: 'Calibri', 'Carlito', 'Trebuchet MS', 'Segoe UI', sans-serif; font-style: italic; font-weight: 700; font-size: 3.12cqw; color: #181818; letter-spacing: 0.005em; line-height: 1.05;">Yahye abdirahman Khaliif</span>
-                  </div>
-
-                  <!-- 2. Course Title -->
-                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 10.41%; top: 55.08%; width: 78.77%; height: 3.95%;">
-                    <span id="somPreviewCourseTitle" class="block w-full text-center truncate" style="font-family: 'Calibri', 'Carlito', 'Trebuchet MS', 'Segoe UI', sans-serif; font-style: italic; font-weight: 700; font-size: 2.26cqw; color: #181818; letter-spacing: 0.002em; line-height: 1.08;">“Introduction to Public Expenditure and Financial Accountability (PEFA)”</span>
-                  </div>
-
-                  <!-- 3. Award Date -->
-                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 30.80%; top: 65.25%; width: 36.52%; height: 3.64%;">
-                    <span id="somPreviewIssueDate" class="block w-full text-center truncate" style="font-family: 'Calibri', 'Carlito', 'Trebuchet MS', 'Segoe UI', sans-serif; font-style: italic; font-weight: 700; font-size: 2.48cqw; color: #181818; letter-spacing: 0.005em; line-height: 1.05;">12 November 2026</span>
-                  </div>
-
-                  <!-- 4. Bottom-Left Certificate Serial / Reference ID under PEFA Logo -->
-                  <div class="absolute z-10 pointer-events-none" style="left: 6.56%; top: 88.92%;">
-                    <span id="somPreviewTracking" class="block whitespace-nowrap" style="font-family: Arial, Helvetica, sans-serif; font-weight: 600; font-size: 0.86cqw; color: #9aa0a6; letter-spacing: 0.01em; line-height: 1;">0000075999-0003518832</span>
-                  </div>
-                </article>
-              </div>
-            </div>
-          </section>
-        </main>
-      </div>
-
-      <!-- ================= STEP 3C-3: SOMALIA NIRA CERTIFICATE OF IDENTITY VIEW (SEPARATE DOCUMENT TYPE) ================= -->
-      <div id="somalia-niracertificate-view" class="hidden">
-        <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <!-- Controls Form (Left Column) -->
-          <section class="lg:col-span-5 bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4">
-            <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
-              <div>
-                <h1 class="text-lg font-bold flex items-center gap-2">
-                  <i class="fa-solid fa-file-shield text-sky-700"></i>
-                  <span>NIRA Certificate</span>
-                </h1>
-                <p class="text-xs text-slate-500 mt-0.5">National Identification &amp; Registration Authority (NIRA) · Shahaadada Aqoonsiga / Certificate of Identity.</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="randomizeSomaliaNiraCertificate()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Somali NIRA Certificate data">
-                  <i class="fa-solid fa-shuffle"></i> Randomize
-                </button>
-                <span class="text-xs bg-sky-50 text-sky-800 font-semibold px-2.5 py-1 rounded-full border border-sky-200">SOMALIA · NIRA CERT</span>
-              </div>
-            </div>
-
-            <!-- BIG AND BEAUTIFULLY COLORED RANDOMIZE NIRA CERTIFICATE BUTTON -->
-            <div class="pt-0.5">
-              <button type="button" onclick="randomizeSomaliaNiraCertificate()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-700 via-blue-700 to-indigo-700 hover:from-sky-600 hover:via-blue-600 hover:to-indigo-600 text-white font-black text-sm tracking-wide shadow-xl shadow-sky-700/25 hover:shadow-sky-700/40 border-2 border-sky-300/40 flex items-center justify-center gap-3.5 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group">
-                <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-amber-300 text-lg group-hover:rotate-180 transition-transform duration-500 shadow-inner shrink-0">
-                  <i class="fa-solid fa-dice"></i>
-                </div>
-                <div class="text-left">
-                  <div class="leading-none text-sm font-extrabold flex items-center gap-2">
-                    <span>Randomize NIRA Certificate</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase tracking-wider shadow-xs">INSTANT FILL</span>
-                  </div>
-                  <div class="text-[11px] font-normal text-sky-100 opacity-90 mt-0.5">Generate Somali NIRA identity number, tracking number, names &amp; particulars</div>
-                </div>
-              </button>
-            </div>
-
-            <form id="somNiraCertificateForm" class="space-y-3 text-xs" onsubmit="event.preventDefault();">
+            <!-- 2. NIRA CERTIFICATE OF IDENTITY FORM (INSIDE UNIFIED CERTIFICATES HUB) -->
+            <form id="somNiraCertificateForm" class="hidden space-y-3 text-xs" onsubmit="event.preventDefault();">
               <!-- Photo Upload -->
               <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
                 <label class="block font-bold text-slate-700 mb-1.5">Sawirka / Holder Portrait Photo</label>
@@ -27971,7 +28429,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
 
               <!-- Action Buttons -->
               <div class="pt-3 border-t grid grid-cols-2 gap-2">
-                <button type="button" onclick="downloadSomNiraCertificatePNG()" class="py-2.5 px-3 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save High-Res PNG</button>
+                <button type="button" onclick="downloadSomNiraCertificatePNG()" class="py-2.5 px-3 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save Front Side PNG</button>
                 <button type="button" onclick="window.print()" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-print"></i>Print Certificate</button>
               </div>
 
@@ -27986,13 +28444,185 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 </button>
               </div>
             </form>
+
+            <!-- 3. Somali PEFA / Open Learning Campus Certificate Form -->
+            <form id="somPefaCertControlsForm" class="hidden space-y-3 text-xs" onsubmit="event.preventDefault();">
+              <!-- Recipient Full Name (AWARDED TO) -->
+              <div>
+                <label for="somInputFullName" class="block font-bold uppercase text-slate-600 mb-1">Recipient Full Name (AWARDED TO)</label>
+                <input id="somInputFullName" type="text" value="Yahye abdirahman Khaliif" oninput="updateSomPreview()" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold text-sm text-slate-900">
+              </div>
+
+              <!-- Course Title -->
+              <div>
+                <label for="somInputCourseTitle" class="block font-bold uppercase text-slate-600 mb-1">Completed Course Title</label>
+                <input id="somInputCourseTitle" type="text" value="“Introduction to Public Expenditure and Financial Accountability (PEFA)”" oninput="updateSomPreview()" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold text-xs text-slate-900">
+              </div>
+
+              <!-- Award Date & Certificate Serial Number -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="somInputIssueDate" class="block font-bold uppercase text-slate-600 mb-1">Award Date</label>
+                  <input id="somInputIssueDate" type="text" value="12 November 2026" oninput="updateSomPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-bold text-xs text-slate-900">
+                </div>
+                <div>
+                  <label for="somInputTracking" class="block font-bold uppercase text-slate-600 mb-1">Certificate Serial / Reference ID</label>
+                  <input id="somInputTracking" type="text" value="0000075999-0003518832" oninput="updateSomPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-slate-900">
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="pt-3 border-t grid grid-cols-2 gap-2">
+                <button type="button" onclick="downloadSomPNG('somalia-card', 'somali-pefa-certificate.png')" class="py-2.5 px-3 bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save Front Side PNG</button>
+                <button type="button" onclick="window.print()" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-print"></i>Print Certificate</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="randomizeSomaliaCertificate()" class="py-2 px-3 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors border border-indigo-200 cursor-pointer">
+                  <i class="fa-solid fa-dice text-xs"></i>
+                  <span>Randomize</span>
+                </button>
+                <button type="button" onclick="resetSomDetailsToSample()" class="py-2 px-3 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                  <i class="fa-solid fa-arrows-rotate text-slate-500 text-xs"></i>
+                  <span>Reset Sample</span>
+                </button>
+              </div>
+            </form>
           </section>
 
           <!-- Document Preview Area (Right Column) -->
           <section class="lg:col-span-7 flex justify-center items-start min-w-0">
-            <div class="w-full max-w-[680px] space-y-4">
-              <div id="somNiraCertCardContainer" class="w-full">
-                <!-- ================= SOMALI NIRA CERTIFICATE OF IDENTITY (1:1 EXACT REFERENCE SPECIMEN) ================= -->
+            <div class="w-full max-w-[780px] space-y-6">
+              <!-- ================= 1. HIGH SCHOOL CERTIFICATE (SLNECB SECONDARY EDUCATION FRONT + BACK CERTIFICATION) ================= -->
+              <div id="somHighSchoolCardContainer" class="w-full space-y-5">
+                <!-- Front Side ($5.50) vs Back Side (FREE) Switcher Bar -->
+                <div class="w-full max-w-[660px] mx-auto bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" id="btn-hs-side-both" onclick="switchHighSchoolCertSide('both')" class="py-1.5 px-2.5 rounded-lg font-bold bg-slate-900 text-white shadow-xs cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1">
+                      <i class="fa-solid fa-layer-group"></i>
+                      <span>Front &amp; Back</span>
+                    </button>
+                    <button type="button" id="btn-hs-side-front" onclick="switchHighSchoolCertSide('front')" class="py-1.5 px-2.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1">
+                      <i class="fa-solid fa-lock text-[10px]"></i>
+                      <span>Front Side ($5.50)</span>
+                    </button>
+                    <button type="button" id="btn-hs-side-back" onclick="switchHighSchoolCertSide('back')" class="py-1.5 px-2.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1">
+                      <i class="fa-solid fa-circle-check text-teal-600 text-[10px]"></i>
+                      <span>Back Side (FREE)</span>
+                    </button>
+                  </div>
+                  <button type="button" data-free-back-download="true" onclick="exportFreeCertBackPNG('somalia-highschool-cert-back-card', 'somaliland-high-school-certificate-back.png')" class="py-1.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-[11px] flex items-center gap-1.5 shadow-xs cursor-pointer transition-all">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Download Back Side (FREE)</span>
+                  </button>
+                </div>
+
+                <!-- Front Certificate Wrapper (Paid $5.50 via Sifalo · Protected Preview Before Payment) -->
+                <div id="somHsFrontPreviewSection" class="space-y-2">
+                  <div class="w-full max-w-[660px] mx-auto flex items-center justify-between px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-bold">
+                    <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-amber-600"></i><span>Front Side Preview (Protected Before Payment)</span></span>
+                    <span class="px-2 py-0.5 rounded bg-amber-200/70 text-amber-950 font-black">$5.50 USD · Sifalo Pay</span>
+                  </div>
+                  <!-- Front Certificate (720 x 943) -->
+                  <article id="somalia-highschool-cert-card" class="kyc-protected-surface relative w-full max-w-[660px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 text-[#222625] select-none overflow-hidden" style="aspect-ratio: 720 / 943; container-type: inline-size;">
+                    <!-- 1:1 Clean Reference Base Plate (720x943) with green geometric border, SLSH 20,000 stamp, Coat of Arms, watermark, subject table, blue circular stamp & signature -->
+                    <img src="/assets/aistudio/slnecb_highschool_cert_clean_bg.png" alt="Somaliland High School Certificate of Secondary Education" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
+
+                    <!-- Student Portrait Photo inside white top-right frame (x=538..631, y=132..232 in 720x943) -->
+                    <div class="absolute z-10 overflow-hidden bg-white" style="left: 74.72%; top: 14.00%; width: 13.06%; height: 10.71%;">
+                      <img id="somHsPreviewPhoto" src="/assets/aistudio/slnecb_student_portrait.jpg" alt="Student Portrait" class="w-full h-full object-cover">
+                    </div>
+
+                    <!-- 1. Student Full Name (Mr/Ms Saed Mohamed Omer Maygag) in Blackletter / Old English style above underline y=269 -->
+                    <div class="absolute z-10 flex items-end justify-start pointer-events-none" style="left: 20.14%; top: 24.71%; width: 57.50%; height: 3.71%;">
+                      <span id="somHsPreviewName" class="block w-full text-left truncate" style="font-family: 'UnifrakturMaguntia', 'Old English Text MT', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 3.55cqw; color: #2b302e; letter-spacing: 0.02em; line-height: 1.05;">Saed Mohamed Omer Maygag</span>
+                    </div>
+
+                    <!-- 2. Index No. (2410643) above underline y=300 -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 23.89%; top: 29.48%; width: 16.11%; height: 2.23%;">
+                      <span id="somHsPreviewIndexNo" class="block w-full text-center truncate" style="font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', 'Inter', sans-serif; font-weight: 800; font-size: 2.38cqw; color: #2e3331; letter-spacing: 0.03em; line-height: 1;">2410643</span>
+                    </div>
+
+                    <!-- 3. Scholastic Year (2014/2015) above underline y=339 -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 35.00%; top: 33.62%; width: 25.83%; height: 2.23%;">
+                      <span id="somHsPreviewYear" class="block w-full text-center truncate" style="font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif; font-weight: 700; font-size: 2.65cqw; color: #2a2f2d; letter-spacing: 0.04em; line-height: 1;">2014/2015</span>
+                    </div>
+
+                    <!-- 4. Secondary School Attended (Abu-Hureira, Hargeisa) above underline y=369 -->
+                    <div class="absolute z-10 flex items-end justify-start pointer-events-none" style="left: 55.14%; top: 36.37%; width: 33.06%; height: 2.55%;">
+                      <span id="somHsPreviewSchool" class="block w-full text-left truncate" style="font-family: 'UnifrakturMaguntia', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 2.22cqw; color: #2e3331; letter-spacing: 0.015em; line-height: 1.05;">Abu-Hureira, Hargeisa</span>
+                    </div>
+
+                    <!-- 5. Overall Grade (A-) above underline y=422 -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 48.61%; top: 41.25%; width: 13.19%; height: 3.39%;">
+                      <span id="somHsPreviewOverall" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Comic Sans MS', cursive, sans-serif; font-weight: 700; font-size: 3.95cqw; color: #282c2b; letter-spacing: 0.02em; line-height: 1;">A-</span>
+                    </div>
+
+                    <!-- 6. Subject Grades (Science Stream Column x=358..411) -->
+                    <!-- Mathematics (underline y=493) -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 49.73%; width: 7.36%; height: 2.33%;">
+                      <span id="somHsPreviewMath" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                    </div>
+                    <!-- Biology (underline y=520) -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 52.60%; width: 7.36%; height: 2.33%;">
+                      <span id="somHsPreviewBio" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                    </div>
+                    <!-- English (underline y=548) -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 55.57%; width: 7.36%; height: 2.33%;">
+                      <span id="somHsPreviewEng" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.55cqw; color: #2c312f; line-height: 1;">C+</span>
+                    </div>
+                    <!-- Chemistry (underline y=575) -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 58.43%; width: 7.36%; height: 2.33%;">
+                      <span id="somHsPreviewChem" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                    </div>
+                    <!-- Physics (underline y=631) -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 64.37%; width: 7.36%; height: 2.33%;">
+                      <span id="somHsPreviewPhy" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A-</span>
+                    </div>
+                    <!-- Agriculture (underline y=714) -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 73.17%; width: 7.36%; height: 2.33%;">
+                      <span id="somHsPreviewAgr" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                    </div>
+                    <!-- Arabic (underline y=769) -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 78.90%; width: 7.36%; height: 2.33%;">
+                      <span id="somHsPreviewAra" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                    </div>
+                    <!-- Islamic Study (underline y=796) -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 81.87%; width: 7.36%; height: 2.33%;">
+                      <span id="somHsPreviewIsl" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                    </div>
+
+                    <!-- 7. Date (10/02/2015) above underline y=843 -->
+                    <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 45.14%; top: 86.74%; width: 15.00%; height: 2.33%;">
+                      <span id="somHsPreviewDate" class="block w-full text-center truncate" style="font-family: 'Courier New', 'JetBrains Mono', monospace; font-weight: 700; font-size: 2.22cqw; color: #2c312f; letter-spacing: 0.01em; line-height: 1;">10/02/2015</span>
+                    </div>
+
+                    <!-- 8. Serial Number Digits (25953) in pink/red ink next to green "Serial Number B" -->
+                    <div class="absolute z-10 flex items-center justify-start pointer-events-none" style="left: 78.75%; top: 88.87%; width: 9.50%; height: 2.12%;">
+                      <span id="somHsPreviewSerial" class="block w-full text-left truncate" style="font-family: 'Courier New', 'JetBrains Mono', monospace; font-weight: 700; font-size: 2.45cqw; color: #b66682; letter-spacing: 0.06em; line-height: 1;">25953</span>
+                    </div>
+                  </article>
+                </div>
+
+                <!-- Back Certification Page Wrapper (100% FREE — Unmasked & Direct Download) -->
+                <div id="somHsBackPreviewSection" class="space-y-2">
+                  <div class="w-full max-w-[660px] mx-auto flex items-center justify-between px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-950 text-[11px] font-bold">
+                    <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-teal-600"></i><span>Back Side Certification (Unprotected · 100% Free)</span></span>
+                    <button type="button" data-free-back-download="true" onclick="exportFreeCertBackPNG('somalia-highschool-cert-back-card', 'somaliland-high-school-certificate-back.png')" class="px-2.5 py-0.5 rounded bg-teal-600 hover:bg-teal-700 text-white font-black cursor-pointer transition-colors">FREE DOWNLOAD</button>
+                  </div>
+                  <!-- Back Certification Page (Ministry of Education & Higher Education Director General Certification, 720 x 989) -->
+                  <article id="somalia-highschool-cert-back-card" class="relative w-full max-w-[660px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 select-none overflow-hidden" style="aspect-ratio: 720 / 989; container-type: inline-size;">
+                    <img src="/assets/aistudio/1795945627196_eeb17457.jpg" alt="Ministry of Education and Higher Education Director General Certification" class="w-full h-full object-fill pointer-events-none select-none">
+                  </article>
+                </div>
+              </div>
+
+              <!-- ================= 2. SOMALI NIRA CERTIFICATE OF IDENTITY (INSIDE UNIFIED CERTIFICATES HUB) ================= -->
+              <div id="somNiraCertCardContainer" class="hidden w-full space-y-2">
+                <div class="w-full max-w-[650px] mx-auto flex items-center justify-between px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-amber-600"></i><span>NIRA Certificate Front Side (Protected Before Payment)</span></span>
+                  <span class="px-2 py-0.5 rounded bg-amber-200/70 text-amber-950 font-black">$5.50 USD · Sifalo Pay</span>
+                </div>
                 <article id="somalia-nira-certificate-card" class="kyc-protected-surface relative w-full max-w-[650px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 text-[#222222] select-none overflow-hidden" style="aspect-ratio: 720 / 1041; container-type: inline-size;">
                   <!-- 1:1 Clean Reference Base Plate (720x1041) with official trilingual header, blue seal, coat of arms, cream & mint sections, watermark, signature, legal text & QR code -->
                   <img src="/assets/aistudio/som_nira_certificate_clean_bg.png" alt="Somali NIRA Certificate of Identity" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
@@ -28059,10 +28689,45 @@ KISMAYO</span>
                   </div>
                 </article>
               </div>
+
+              <!-- ================= 3. SOMALI CERTIFICATE (THE OPEN LEARNING CAMPUS / PEFA EXACT REFERENCE SPECIMEN) ================= -->
+              <div id="somCardContainer" class="hidden w-full space-y-2">
+                <div class="w-full max-w-[780px] mx-auto flex items-center justify-between px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-amber-600"></i><span>PEFA Certificate Front Side (Protected Before Payment)</span></span>
+                  <span class="px-2 py-0.5 rounded bg-amber-200/70 text-amber-950 font-black">$5.50 USD · Sifalo Pay</span>
+                </div>
+                <article id="somalia-card" class="kyc-protected-surface relative w-full max-w-[780px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 text-[#181818] select-none overflow-hidden" style="aspect-ratio: 961 / 659; container-type: inline-size;">
+                  <!-- 1:1 Clean Reference Base Plate (961x659) with spirograph guilloche border, partner logos, headings, rules, PEFA/OLC emblems & signatures -->
+                  <img src="/assets/aistudio/som_pefa_certificate_clean_bg.png" alt="The Open Learning Campus PEFA Certificate" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
+
+                  <!-- 1. Recipient Name (AWARDED TO) -->
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 19.88%; top: 41.27%; width: 56.09%; height: 4.55%;">
+                    <span id="somPreviewFullName" class="block w-full text-center truncate" style="font-family: 'Calibri', 'Carlito', 'Trebuchet MS', 'Segoe UI', sans-serif; font-style: italic; font-weight: 700; font-size: 3.12cqw; color: #181818; letter-spacing: 0.005em; line-height: 1.05;">Yahye abdirahman Khaliif</span>
+                  </div>
+
+                  <!-- 2. Course Title -->
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 10.41%; top: 55.08%; width: 78.77%; height: 3.95%;">
+                    <span id="somPreviewCourseTitle" class="block w-full text-center truncate" style="font-family: 'Calibri', 'Carlito', 'Trebuchet MS', 'Segoe UI', sans-serif; font-style: italic; font-weight: 700; font-size: 2.26cqw; color: #181818; letter-spacing: 0.002em; line-height: 1.08;">“Introduction to Public Expenditure and Financial Accountability (PEFA)”</span>
+                  </div>
+
+                  <!-- 3. Award Date -->
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 30.80%; top: 65.25%; width: 36.52%; height: 3.64%;">
+                    <span id="somPreviewIssueDate" class="block w-full text-center truncate" style="font-family: 'Calibri', 'Carlito', 'Trebuchet MS', 'Segoe UI', sans-serif; font-style: italic; font-weight: 700; font-size: 2.48cqw; color: #181818; letter-spacing: 0.005em; line-height: 1.05;">12 November 2026</span>
+                  </div>
+
+                  <!-- 4. Bottom-Left Certificate Serial / Reference ID under PEFA Logo -->
+                  <div class="absolute z-10 pointer-events-none" style="left: 6.56%; top: 88.92%;">
+                    <span id="somPreviewTracking" class="block whitespace-nowrap" style="font-family: Arial, Helvetica, sans-serif; font-weight: 600; font-size: 0.86cqw; color: #9aa0a6; letter-spacing: 0.01em; line-height: 1;">0000075999-0003518832</span>
+                  </div>
+                </article>
+              </div>
             </div>
           </section>
         </main>
       </div>
+
+      <!-- Legacy NIRA view placeholder (consolidated into unified #somalia-somalicertificate-view) -->
+      <div id="somalia-niracertificate-view" class="hidden"></div>
 
       <!-- ================= STEP 3C-3: CERTIFICATE CARD VIEW (SEPARATE DOCUMENT TYPE) ================= -->
       <div id="certificatecard-doc-view" class="hidden">
@@ -28072,21 +28737,39 @@ KISMAYO</span>
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
                 <h1 class="text-lg font-bold flex items-center gap-2">
-                  <i class="fa-solid fa-award text-indigo-700"></i>
+                  <i class="fa-solid fa-award text-emerald-700"></i>
                   <span>Certificate Card</span>
                 </h1>
-                <p class="text-xs text-slate-500 mt-0.5">Official Verification Certificate Card · Live Specimen Editor.</p>
+                <p class="text-xs text-slate-500 mt-0.5">High School Certificate (SLNECB Secondary Education) &amp; Official Certificate Card Editor.</p>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="randomizeCertificateCard()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Certificate Card data">
                   <i class="fa-solid fa-shuffle"></i> Randomize
                 </button>
-                <span class="text-xs bg-indigo-50 text-indigo-800 font-semibold px-2.5 py-1 rounded-full border border-indigo-200">CERTIFICATE CARD</span>
+                <span class="text-xs bg-emerald-50 text-emerald-800 font-semibold px-2.5 py-1 rounded-full border border-emerald-200">CERTIFICATE CARD</span>
+              </div>
+            </div>
+
+            <!-- Certificate Template Selector -->
+            <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Select Certificate Template:</span>
+                <span class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">2 OFFICIAL TEMPLATES</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-lg border border-slate-200 shadow-2xs">
+                <button type="button" id="btn-certcard-tpl-highschool" onclick="switchCertCardTemplate('highschool')" class="py-2 px-2.5 rounded-lg font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs">
+                  <i class="fa-solid fa-graduation-cap"></i>
+                  <span>High School Certificate</span>
+                </button>
+                <button type="button" id="btn-certcard-tpl-pefa" onclick="switchCertCardTemplate('pefa')" class="py-2 px-2.5 rounded-lg font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs">
+                  <i class="fa-solid fa-award"></i>
+                  <span>PEFA Certificate</span>
+                </button>
               </div>
             </div>
 
             <div class="pt-0.5">
-              <button type="button" onclick="randomizeCertificateCard()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-600 hover:from-indigo-500 hover:via-blue-500 hover:to-sky-500 text-white font-black text-sm tracking-wide shadow-xl shadow-indigo-700/25 hover:shadow-indigo-700/40 border-2 border-indigo-300/40 flex items-center justify-center gap-3.5 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group">
+              <button type="button" onclick="randomizeCertificateCard()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-700 via-teal-700 to-indigo-700 hover:from-emerald-600 hover:via-teal-600 hover:to-indigo-600 text-white font-black text-sm tracking-wide shadow-xl shadow-emerald-700/25 hover:shadow-emerald-700/40 border-2 border-emerald-300/40 flex items-center justify-center gap-3.5 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group">
                 <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-amber-300 text-lg group-hover:rotate-180 transition-transform duration-500 shadow-inner shrink-0">
                   <i class="fa-solid fa-dice"></i>
                 </div>
@@ -28095,12 +28778,122 @@ KISMAYO</span>
                     <span>Randomize Certificate Card</span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase tracking-wider shadow-xs">INSTANT FILL</span>
                   </div>
-                  <div class="text-[11px] font-normal text-indigo-100 opacity-90 mt-0.5">Generate Certificate Card recipient name, course title, date &amp; serial ID</div>
+                  <div class="text-[11px] font-normal text-emerald-100 opacity-90 mt-0.5">Generate student name, index number, school, subject grades &amp; serial ID</div>
                 </div>
               </button>
             </div>
 
-            <form id="certCardControlsForm" class="space-y-3 text-xs" onsubmit="event.preventDefault();">
+            <!-- 1. High School Certificate Form inside Certificate Card section -->
+            <form id="certCardHsControlsForm" class="space-y-3 text-xs" onsubmit="event.preventDefault();">
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <label class="block font-bold text-slate-700 mb-1.5">Student Portrait Photo (Top-Right Frame)</label>
+                <div class="flex items-center gap-2">
+                  <input type="file" id="certCardHsPhotoInput" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800 cursor-pointer">
+                  <button type="button" onclick="resetSomHighSchoolPhoto()" class="px-2.5 py-1.5 text-[11px] bg-white border border-slate-300 rounded-lg hover:bg-slate-100 text-slate-600 shrink-0 cursor-pointer">Default</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="certCardHsInputName" class="block font-bold uppercase text-slate-600 mb-1">Student Full Name (Mr/Ms)</label>
+                <input id="certCardHsInputName" type="text" value="Saed Mohamed Omer Maygag" oninput="updateCertificateCardPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-bold text-sm text-slate-900">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="certCardHsInputIndexNo" class="block font-bold uppercase text-slate-600 mb-1">Index No.</label>
+                  <input id="certCardHsInputIndexNo" type="text" value="2410643" oninput="updateCertificateCardPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-slate-900">
+                </div>
+                <div>
+                  <label for="certCardHsInputYear" class="block font-bold uppercase text-slate-600 mb-1">Scholastic Year</label>
+                  <input id="certCardHsInputYear" type="text" value="2014/2015" oninput="updateCertificateCardPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-slate-900">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="col-span-2">
+                  <label for="certCardHsInputSchool" class="block font-bold uppercase text-slate-600 mb-1">Secondary School Attended</label>
+                  <input id="certCardHsInputSchool" type="text" value="Abu-Hureira, Hargeisa" oninput="updateCertificateCardPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-bold text-xs text-slate-900">
+                </div>
+                <div>
+                  <label for="certCardHsInputOverall" class="block font-bold uppercase text-slate-600 mb-1">Overall Grade</label>
+                  <input id="certCardHsInputOverall" type="text" value="A-" oninput="updateCertificateCardPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-black text-xs text-slate-900 text-center">
+                </div>
+              </div>
+
+              <div class="p-2.5 bg-emerald-50/50 rounded-xl border border-emerald-200/80 space-y-2">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">Subject Grades (Science Stream)</div>
+                <div class="grid grid-cols-4 gap-2">
+                  <div>
+                    <label for="certCardHsInputMath" class="block text-[10px] font-bold text-slate-600 mb-0.5">Mathematics</label>
+                    <input id="certCardHsInputMath" type="text" value="A" oninput="updateCertificateCardPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="certCardHsInputBio" class="block text-[10px] font-bold text-slate-600 mb-0.5">Biology</label>
+                    <input id="certCardHsInputBio" type="text" value="A" oninput="updateCertificateCardPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="certCardHsInputEng" class="block text-[10px] font-bold text-slate-600 mb-0.5">English</label>
+                    <input id="certCardHsInputEng" type="text" value="C+" oninput="updateCertificateCardPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="certCardHsInputChem" class="block text-[10px] font-bold text-slate-600 mb-0.5">Chemistry</label>
+                    <input id="certCardHsInputChem" type="text" value="A" oninput="updateCertificateCardPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="certCardHsInputPhy" class="block text-[10px] font-bold text-slate-600 mb-0.5">Physics</label>
+                    <input id="certCardHsInputPhy" type="text" value="A-" oninput="updateCertificateCardPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="certCardHsInputAgr" class="block text-[10px] font-bold text-slate-600 mb-0.5">Agriculture</label>
+                    <input id="certCardHsInputAgr" type="text" value="A" oninput="updateCertificateCardPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="certCardHsInputAra" class="block text-[10px] font-bold text-slate-600 mb-0.5">Arabic</label>
+                    <input id="certCardHsInputAra" type="text" value="A" oninput="updateCertificateCardPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                  <div>
+                    <label for="certCardHsInputIsl" class="block text-[10px] font-bold text-slate-600 mb-0.5">Islamic Study</label>
+                    <input id="certCardHsInputIsl" type="text" value="A" oninput="updateCertificateCardPreview()" class="w-full px-2 py-1 border border-slate-300 rounded bg-white font-bold text-center">
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="certCardHsInputDate" class="block font-bold uppercase text-slate-600 mb-1">Issue Date</label>
+                  <input id="certCardHsInputDate" type="text" value="10/02/2015" oninput="updateCertificateCardPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-slate-900">
+                </div>
+                <div>
+                  <label for="certCardHsInputSerial" class="block font-bold uppercase text-slate-600 mb-1">Serial Number (B + Digits)</label>
+                  <input id="certCardHsInputSerial" type="text" value="25953" oninput="updateCertificateCardPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono-code font-bold text-xs text-rose-700">
+                </div>
+              </div>
+
+              <div class="pt-3 border-t space-y-2">
+                <button type="button" onclick="downloadCertificateCardPNG('certcard-highschool-specimen', 'somaliland-high-school-certificate-front.png')" class="w-full py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save Front Side PNG</button>
+                <button type="button" data-free-back-download="true" onclick="exportFreeCertBackPNG('certcard-highschool-back-specimen', 'somaliland-high-school-certificate-back.png')" class="w-full py-2.5 px-3 bg-teal-600 hover:bg-teal-700 text-white font-extrabold rounded-xl shadow-sm flex items-center justify-between gap-2 cursor-pointer transition-all">
+                  <span class="inline-flex items-center gap-2"><i class="fa-solid fa-download"></i><span>Download Back Side PNG</span></span>
+                  <span class="px-2 py-0.5 rounded-md bg-white text-teal-900 text-[10px] font-black uppercase tracking-wider">FREE · No Payment</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="randomizeCertificateCard()" class="py-2 px-3 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors border border-emerald-200 cursor-pointer">
+                  <i class="fa-solid fa-dice text-xs"></i>
+                  <span>Randomize</span>
+                </button>
+                <button type="button" onclick="resetCertificateCardSample()" class="py-2 px-3 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                  <i class="fa-solid fa-arrows-rotate text-slate-500 text-xs"></i>
+                  <span>Reset Sample</span>
+                </button>
+                <button type="button" onclick="window.print()" class="py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                  <i class="fa-solid fa-print text-xs"></i>
+                  <span>Print</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- 2. PEFA Certificate Card Form -->
+            <form id="certCardControlsForm" class="hidden space-y-3 text-xs" onsubmit="event.preventDefault();">
               <div>
                 <label for="certCardInputFullName" class="block font-bold uppercase text-slate-600 mb-1">Recipient Full Name (AWARDED TO)</label>
                 <input id="certCardInputFullName" type="text" value="Yahye abdirahman Khaliif" oninput="updateCertificateCardPreview()" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg font-bold text-sm text-slate-900">
@@ -28120,7 +28913,7 @@ KISMAYO</span>
                 </div>
               </div>
               <div class="pt-3 border-t grid grid-cols-2 gap-2">
-                <button type="button" onclick="downloadCertificateCardPNG()" class="py-2.5 px-3 bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save High-Res PNG</button>
+                <button type="button" onclick="downloadCertificateCardPNG('certificate-card-specimen', 'certificate-card.png')" class="py-2.5 px-3 bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save High-Res PNG</button>
                 <button type="button" onclick="window.print()" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-print"></i>Print Certificate Card</button>
               </div>
               <div class="grid grid-cols-2 gap-2">
@@ -28138,8 +28931,77 @@ KISMAYO</span>
 
           <!-- Document Preview Area (Right Column) -->
           <section class="lg:col-span-7 flex justify-center items-start min-w-0">
-            <div class="w-full max-w-[780px] space-y-4">
-              <div id="certificateCardContainer" class="w-full">
+            <div class="w-full max-w-[780px] space-y-6">
+              <!-- 1. High School Certificate Preview (Front + Back) -->
+              <div id="certCardHsContainer" class="w-full space-y-6">
+                <article id="certcard-highschool-specimen" class="kyc-protected-surface relative w-full max-w-[660px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 text-[#222625] select-none overflow-hidden" style="aspect-ratio: 720 / 943; container-type: inline-size;">
+                  <img src="/assets/aistudio/slnecb_highschool_cert_clean_bg.png" alt="Somaliland High School Certificate of Secondary Education" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
+
+                  <div class="absolute z-10 overflow-hidden bg-white" style="left: 74.72%; top: 14.00%; width: 13.06%; height: 10.71%;">
+                    <img id="certCardHsPreviewPhoto" src="/assets/aistudio/slnecb_student_portrait.jpg" alt="Student Portrait" class="w-full h-full object-cover">
+                  </div>
+
+                  <div class="absolute z-10 flex items-end justify-start pointer-events-none" style="left: 20.14%; top: 24.71%; width: 57.50%; height: 3.71%;">
+                    <span id="certCardHsPreviewName" class="block w-full text-left truncate" style="font-family: 'UnifrakturMaguntia', 'Old English Text MT', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 3.55cqw; color: #2b302e; letter-spacing: 0.02em; line-height: 1.05;">Saed Mohamed Omer Maygag</span>
+                  </div>
+
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 23.89%; top: 29.48%; width: 16.11%; height: 2.23%;">
+                    <span id="certCardHsPreviewIndexNo" class="block w-full text-center truncate" style="font-family: 'Arial Rounded MT Bold', 'Trebuchet MS', 'Inter', sans-serif; font-weight: 800; font-size: 2.38cqw; color: #2e3331; letter-spacing: 0.03em; line-height: 1;">2410643</span>
+                  </div>
+
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 35.00%; top: 33.62%; width: 25.83%; height: 2.23%;">
+                    <span id="certCardHsPreviewYear" class="block w-full text-center truncate" style="font-family: 'Cormorant Garamond', 'Times New Roman', Georgia, serif; font-weight: 700; font-size: 2.65cqw; color: #2a2f2d; letter-spacing: 0.04em; line-height: 1;">2014/2015</span>
+                  </div>
+
+                  <div class="absolute z-10 flex items-end justify-start pointer-events-none" style="left: 55.14%; top: 36.37%; width: 33.06%; height: 2.55%;">
+                    <span id="certCardHsPreviewSchool" class="block w-full text-left truncate" style="font-family: 'UnifrakturMaguntia', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 2.22cqw; color: #2e3331; letter-spacing: 0.015em; line-height: 1.05;">Abu-Hureira, Hargeisa</span>
+                  </div>
+
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 48.61%; top: 41.25%; width: 13.19%; height: 3.39%;">
+                    <span id="certCardHsPreviewOverall" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Comic Sans MS', cursive, sans-serif; font-weight: 700; font-size: 3.95cqw; color: #282c2b; letter-spacing: 0.02em; line-height: 1;">A-</span>
+                  </div>
+
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 49.73%; width: 7.36%; height: 2.33%;">
+                    <span id="certCardHsPreviewMath" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                  </div>
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 52.60%; width: 7.36%; height: 2.33%;">
+                    <span id="certCardHsPreviewBio" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                  </div>
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 55.57%; width: 7.36%; height: 2.33%;">
+                    <span id="certCardHsPreviewEng" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.55cqw; color: #2c312f; line-height: 1;">C+</span>
+                  </div>
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 58.43%; width: 7.36%; height: 2.33%;">
+                    <span id="certCardHsPreviewChem" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                  </div>
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 64.37%; width: 7.36%; height: 2.33%;">
+                    <span id="certCardHsPreviewPhy" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A-</span>
+                  </div>
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 73.17%; width: 7.36%; height: 2.33%;">
+                    <span id="certCardHsPreviewAgr" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                  </div>
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 78.90%; width: 7.36%; height: 2.33%;">
+                    <span id="certCardHsPreviewAra" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                  </div>
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 49.72%; top: 81.87%; width: 7.36%; height: 2.33%;">
+                    <span id="certCardHsPreviewIsl" class="block w-full text-center truncate" style="font-family: 'Caveat Brush', 'Trebuchet MS', cursive, sans-serif; font-weight: 700; font-size: 2.65cqw; color: #2c312f; line-height: 1;">A</span>
+                  </div>
+
+                  <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 45.14%; top: 86.74%; width: 15.00%; height: 2.33%;">
+                    <span id="certCardHsPreviewDate" class="block w-full text-center truncate" style="font-family: 'Courier New', 'JetBrains Mono', monospace; font-weight: 700; font-size: 2.22cqw; color: #2c312f; letter-spacing: 0.01em; line-height: 1;">10/02/2015</span>
+                  </div>
+
+                  <div class="absolute z-10 flex items-center justify-start pointer-events-none" style="left: 78.75%; top: 88.87%; width: 9.50%; height: 2.12%;">
+                    <span id="certCardHsPreviewSerial" class="block w-full text-left truncate" style="font-family: 'Courier New', 'JetBrains Mono', monospace; font-weight: 700; font-size: 2.45cqw; color: #b66682; letter-spacing: 0.06em; line-height: 1;">25953</span>
+                  </div>
+                </article>
+
+                <article id="certcard-highschool-back-specimen" class="relative w-full max-w-[660px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 select-none overflow-hidden" style="aspect-ratio: 720 / 989; container-type: inline-size;">
+                  <img src="/assets/aistudio/1795945627196_eeb17457.jpg" alt="Ministry of Education and Higher Education Director General Certification" class="w-full h-full object-fill pointer-events-none select-none">
+                </article>
+              </div>
+
+              <!-- 2. PEFA Certificate Card Preview -->
+              <div id="certificateCardContainer" class="hidden w-full">
                 <article id="certificate-card-specimen" class="kyc-protected-surface relative w-full max-w-[780px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 text-[#181818] select-none overflow-hidden" style="aspect-ratio: 961 / 659; container-type: inline-size;">
                   <img src="/assets/aistudio/som_pefa_certificate_clean_bg.png" alt="Certificate Card Specimen" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
                   <div class="absolute z-10 flex items-center justify-center pointer-events-none" style="left: 19.88%; top: 41.27%; width: 56.09%; height: 4.55%;">
@@ -42068,6 +42930,24 @@ EPSOM</div>
         font-size: 10px;
       }
     }
+
+    /* Certificate Front-Side Screenshot Protection: obscure upper-half key verification numbers/grades until $5.50 Sifalo payment completes */
+    #somalia-highschool-cert-card[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #somHsPreviewIndexNo,
+    #somalia-highschool-cert-card[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #somHsPreviewOverall,
+    #somalia-highschool-cert-card[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #somHsPreviewSerial,
+    #certcard-highschool-specimen[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #certCardHsPreviewIndexNo,
+    #certcard-highschool-specimen[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #certCardHsPreviewOverall,
+    #certcard-highschool-specimen[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #certCardHsPreviewSerial,
+    #somalia-nira-certificate-card[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #somNiraCertPreviewTracking,
+    #somalia-nira-certificate-card[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #somNiraCertPreviewIdNo,
+    #somalia-card[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #somPreviewCourseTitle,
+    #certificate-card-specimen[data-kyc-preview-mode="PROTECTED_PREVIEW_ONLY"] #certCardPreviewCourseTitle {
+      filter: blur(4.5px);
+      opacity: 0.72;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
   </style>
 
   <script>
@@ -42119,9 +42999,13 @@ EPSOM</div>
 
         'kenya-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
         'somali-smart-id-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
-        'somalia-card': { enabled: true, position: 'bottom', height: '20%', heightPercent: 20 },
-        'somalia-nira-certificate-card': { enabled: true, position: 'bottom', height: '20%', heightPercent: 20 },
-        'certificate-card-specimen': { enabled: true, position: 'bottom', height: '20%', heightPercent: 20 },
+        'somalia-card': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+        'somalia-highschool-cert-card': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+        'somalia-highschool-cert-back-card': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'somalia-nira-certificate-card': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+        'certcard-highschool-specimen': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+        'certcard-highschool-back-specimen': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'certificate-card-specimen': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
         'ethiopia-fayda-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
         'nigeria-id-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
         'uganda-refugee-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
@@ -42174,12 +43058,12 @@ EPSOM</div>
       const _docTypeDefaultAreas = {
         passport: { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
         idcard: { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
-        somalicertificate: { enabled: true, position: 'bottom', height: '20%', heightPercent: 20 },
-        niracertificate: { enabled: true, position: 'bottom', height: '20%', heightPercent: 20 },
+        somalicertificate: { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+        niracertificate: { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
         driverlicense: { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
         refugeecard: { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
         proofofaccount: { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
-        certificatecard: { enabled: true, position: 'bottom', height: '20%', heightPercent: 20 }
+        certificatecard: { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 }
       };
 
       const _serverVerifiedAccessByProduct = {
@@ -42200,9 +43084,9 @@ EPSOM</div>
       function resolveCardProductKey(cardEl) {
         const id = (cardEl && cardEl.id) ? String(cardEl.id) : '';
         const lower = id.toLowerCase();
-        if (lower === 'somalia-card') return 'somaliCertificate';
+        if (lower === 'somalia-card' || lower === 'somalia-highschool-cert-card') return 'somaliCertificate';
         if (lower === 'somalia-nira-certificate-card') return 'niraCertificate';
-        if (lower === 'certificate-card-specimen') return 'certificateCard';
+        if (lower === 'certificate-card-specimen' || lower === 'certcard-highschool-specimen') return 'certificateCard';
         if (lower.includes('driverlicense')) return 'driverLicense';
         if (lower.includes('proof-of-address')) return 'proofOfAddress';
         if (lower.includes('proof-of-account') || lower.startsWith('poa')) return 'proofOfAccount';
@@ -42263,31 +43147,42 @@ EPSOM</div>
           return true;
         }
         const productKey = resolveCardProductKey(cardEl);
-        if (
-          typeof window.__kycIsCustomerPaidAccessVerifiedActive === 'function' &&
-          window.__kycIsCustomerPaidAccessVerifiedActive(productKey)
-        ) {
+        const isCertProduct = (productKey === 'somaliCertificate' || productKey === 'niraCertificate' || productKey === 'certificateCard');
+        if (isCertProduct && window.__kycUnlockedCertificateFrontInSession === true) {
           return true;
         }
-        const serverEntry = _serverVerifiedAccessByProduct[productKey];
-        if (
-          serverEntry &&
-          serverEntry.authorized === true &&
-          (serverEntry.expiresAt === 0 || serverEntry.expiresAt > Date.now())
-        ) {
-          return true;
-        }
-        if (typeof isProductUnlockedInUi === 'function' && isProductUnlockedInUi(productKey)) {
-          const grant = window.__kycVerifiedUnlockState && window.__kycVerifiedUnlockState[productKey];
+        const candidateKeys = isCertProduct
+          ? ['somaliCertificate', 'niraCertificate', 'certificateCard']
+          : [productKey];
+
+        for (let i = 0; i < candidateKeys.length; i++) {
+          const checkKey = candidateKeys[i];
           if (
-            grant &&
-            (grant.unlocked === true || grant.authorized === true) &&
-            typeof grant.unlockToken === 'string' &&
-            grant.unlockToken.length > 16 &&
-            typeof grant.expiresAt === 'number' &&
-            grant.expiresAt > Date.now()
+            typeof window.__kycIsCustomerPaidAccessVerifiedActive === 'function' &&
+            window.__kycIsCustomerPaidAccessVerifiedActive(checkKey)
           ) {
             return true;
+          }
+          const serverEntry = _serverVerifiedAccessByProduct[checkKey];
+          if (
+            serverEntry &&
+            serverEntry.authorized === true &&
+            (serverEntry.expiresAt === 0 || serverEntry.expiresAt > Date.now())
+          ) {
+            return true;
+          }
+          if (typeof isProductUnlockedInUi === 'function' && isProductUnlockedInUi(checkKey)) {
+            const grant = window.__kycVerifiedUnlockState && window.__kycVerifiedUnlockState[checkKey];
+            if (
+              grant &&
+              (grant.unlocked === true || grant.authorized === true) &&
+              typeof grant.unlockToken === 'string' &&
+              grant.unlockToken.length > 16 &&
+              typeof grant.expiresAt === 'number' &&
+              grant.expiresAt > Date.now()
+            ) {
+              return true;
+            }
           }
         }
         return false;

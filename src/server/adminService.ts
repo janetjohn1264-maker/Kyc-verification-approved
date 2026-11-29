@@ -379,22 +379,22 @@ export const DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA: Record<DocTypeKey, Preview
   somalicertificate: {
     enabled: true,
     position: 'bottom',
-    height: '20%',
-    heightPercent: 20,
-    label: 'Lower Certificate Signatures, Serial & Seal Strip',
+    height: '48%',
+    heightPercent: 48,
+    label: 'Lower Certificate Grades, Signatures, Serial & Seal Strip',
   },
   niracertificate: {
     enabled: true,
     position: 'bottom',
-    height: '20%',
-    heightPercent: 20,
-    label: 'Lower NIRA Registrar Signature, Legal Clause & QR Strip',
+    height: '48%',
+    heightPercent: 48,
+    label: 'Lower NIRA Personal Details, Registrar Signature & QR Strip',
   },
   certificatecard: {
     enabled: true,
     position: 'bottom',
-    height: '19%',
-    heightPercent: 19,
+    height: '48%',
+    heightPercent: 48,
     label: 'Lower Certificate Verification & Seal Strip',
   },
 };
@@ -447,7 +447,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   // National Identity Card — Front Side
   'kenya-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'somali-smart-id-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
-  'somalia-card': { enabled: true, position: 'bottom', height: '20%', heightPercent: 20 },
+  'somalia-card': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
   'ethiopia-fayda-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'nigeria-id-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'uganda-refugee-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
@@ -498,8 +498,12 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'poa-revolut-card': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
   'poaPdfContainer': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
   'poaLetterContainer': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
-  'somalia-nira-certificate-card': { enabled: true, position: 'bottom', height: '20%', heightPercent: 20 },
-  'certificate-card-specimen': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
+  'somalia-highschool-cert-card': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+  'somalia-highschool-cert-back-card': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+  'somalia-nira-certificate-card': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+  'certcard-highschool-specimen': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
+  'certcard-highschool-back-specimen': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+  'certificate-card-specimen': { enabled: true, position: 'bottom', height: '48%', heightPercent: 48 },
 };
 
 function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
@@ -567,10 +571,10 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
     {
       docType: 'somalicertificate',
       productKey: 'somaliCertificate',
-      name: 'Somali Certificate',
-      categoryLabel: 'The Open Learning Campus / PEFA Certificate',
-      priceUsd: '0.50',
-      description: 'Official Open Learning Campus / Public Expenditure and Financial Accountability (PEFA) Certificate.',
+      name: 'Certificates',
+      categoryLabel: 'High School Certificate, NIRA Certificate & PEFA Certificate (Front $5.50 / Back FREE)',
+      priceUsd: '5.50',
+      description: 'Unified Certificates hub: High School Secondary Education Certificate (Front $5.50 / Back FREE), NIRA Certificate of Identity ($5.50) & PEFA Certificate ($5.50).',
       icon: 'fa-solid fa-certificate',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.somalicertificate },
@@ -581,8 +585,8 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'niraCertificate',
       name: 'NIRA Certificate',
       categoryLabel: 'NIRA Certificate of Identity (Shahaadada Aqoonsiga)',
-      priceUsd: '0.50',
-      description: 'Federal Republic of Somalia NIRA Certificate of Identity (Hay’adda Aqoonsiga iyo Diiwaangelinta Qaranka).',
+      priceUsd: '5.50',
+      description: 'Federal Republic of Somalia NIRA Certificate of Identity (included inside the unified Certificates category).',
       icon: 'fa-solid fa-file-shield',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.niracertificate },
@@ -593,8 +597,8 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'certificateCard',
       name: 'Certificate Card',
       categoryLabel: 'Official Verification & Qualification Certificate Card',
-      priceUsd: '0.50',
-      description: 'Official verification & qualification certificate card with security guilloche border and seal.',
+      priceUsd: '5.50',
+      description: 'Official verification & qualification certificate card (included inside the unified Certificates category).',
       icon: 'fa-solid fa-award',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.certificatecard },
@@ -632,13 +636,13 @@ function createDefaultCountries(nowIso: string): AdminCountryConfig[] {
       key: 'somalia',
       name: 'Somalia',
       flag: '🇸🇴',
-      subtitle: 'Passport, National ID, Somali Certificate, NIRA Certificate & Bank Statement',
+      subtitle: 'Passport, National ID, Certificates & Bank Statement',
       iso3: 'SOM',
       authority: 'Immigration and Citizenship Agency (ICA) & National Identification and Registration Authority (NIRA)',
       portalName: 'Federal Republic of Somalia NIRA / ICA',
       portalUrl: 'https://nira.gov.so',
-      idStandard: 'Somali Biometric e-Passport, National Identity Card, NIRA Certificate, Somali PEFA Certificate, Driving License & Salaam Somali Bank Statement',
-      enabledDocs: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'proofofaccount'],
+      idStandard: 'Somali Biometric e-Passport, National Identity Card, Certificates (High School, NIRA & PEFA), Driving License & Salaam Somali Bank Statement',
+      enabledDocs: ['passport', 'idcard', 'somalicertificate', 'driverlicense', 'proofofaccount'],
     },
     {
       key: 'ethiopia',
@@ -1132,15 +1136,28 @@ export class KycAdminService {
               persistedDocMap.set(defDoc.docType, defDoc);
             }
           }
-          const normalizedDocs = Array.from(persistedDocMap.values()).map((doc) => ({
-            ...doc,
-            previewProtectedArea:
-              doc.previewProtectedArea &&
-              typeof doc.previewProtectedArea.height === 'string' &&
-              typeof doc.previewProtectedArea.heightPercent === 'number'
+          const normalizedDocs = Array.from(persistedDocMap.values()).map((doc) => {
+            const isCertDoc =
+              doc.docType === 'somalicertificate' ||
+              doc.docType === 'niracertificate' ||
+              doc.docType === 'certificatecard';
+            return {
+              ...doc,
+              name: doc.docType === 'somalicertificate' ? 'Certificates' : doc.name,
+              categoryLabel:
+                doc.docType === 'somalicertificate'
+                  ? 'High School Certificate, NIRA Certificate & PEFA Certificate (Front $5.50 / Back FREE)'
+                  : doc.categoryLabel,
+              priceUsd: isCertDoc ? '5.50' : doc.priceUsd,
+              previewProtectedArea: isCertDoc
+                ? { ...(DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA[doc.docType] || DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.somalicertificate) }
+                : doc.previewProtectedArea &&
+                  typeof doc.previewProtectedArea.height === 'string' &&
+                  typeof doc.previewProtectedArea.heightPercent === 'number'
                 ? doc.previewProtectedArea
                 : { ...(DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA[doc.docType] || DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.passport) },
-          }));
+            };
+          });
           const filteredPersistedCountries = parsed.countries
             .filter((c) => !REMOVED_COUNTRY_KEYS.has(c.key))
             .map((c): AdminCountryConfig => {
@@ -1152,12 +1169,12 @@ export class KycAdminService {
                 };
               }
               if (c.key === 'somalia' && Array.isArray(c.enabledDocs)) {
-                const requiredSomDocs: DocTypeKey[] = ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'proofofaccount'];
-                const cleanedPrev = c.enabledDocs.filter((d) => d !== 'refugeecard');
+                const requiredSomDocs: DocTypeKey[] = ['passport', 'idcard', 'somalicertificate', 'driverlicense', 'proofofaccount'];
+                const cleanedPrev = c.enabledDocs.filter((d) => d !== 'refugeecard' && d !== 'niracertificate' && d !== 'certificatecard');
                 const mergedSomDocs = Array.from(new Set<DocTypeKey>([...requiredSomDocs, ...cleanedPrev]));
                 return {
                   ...c,
-                  subtitle: 'Passport, National ID, Somali Certificate, NIRA Certificate & Bank Statement',
+                  subtitle: 'Passport, National ID, Certificates & Bank Statement',
                   enabledDocs: mergedSomDocs,
                 };
               }
