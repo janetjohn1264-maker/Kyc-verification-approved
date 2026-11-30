@@ -572,9 +572,9 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       docType: 'somalicertificate',
       productKey: 'somaliCertificate',
       name: 'Certificates',
-      categoryLabel: 'High School Certificate, NIRA Certificate & PEFA Certificate (Front $5.50 / Back FREE)',
+      categoryLabel: 'High School Certificate ($5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)',
       priceUsd: '5.50',
-      description: 'Unified Certificates hub: High School Secondary Education Certificate (Front $5.50 / Back FREE), NIRA Certificate of Identity ($5.50) & PEFA Certificate ($5.50).',
+      description: 'Unified Certificates hub: High School Secondary Education Certificate (Front $5.50 / Back FREE), NIRA Certificate of Identity ($0.50) & PEFA Certificate ($5.50).',
       icon: 'fa-solid fa-certificate',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.somalicertificate },
@@ -585,8 +585,8 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'niraCertificate',
       name: 'NIRA Certificate',
       categoryLabel: 'NIRA Certificate of Identity (Shahaadada Aqoonsiga)',
-      priceUsd: '5.50',
-      description: 'Federal Republic of Somalia NIRA Certificate of Identity (included inside the unified Certificates category).',
+      priceUsd: '0.50',
+      description: 'Federal Republic of Somalia NIRA Certificate of Identity ($0.50 USD · included inside the unified Certificates category).',
       icon: 'fa-solid fa-file-shield',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.niracertificate },
@@ -1136,6 +1136,16 @@ export class KycAdminService {
               persistedDocMap.set(defDoc.docType, defDoc);
             }
           }
+          const authoritativeDocPriceMap: Record<string, string> = {
+            passport: '1.11',
+            idcard: '0.50',
+            driverlicense: '0.50',
+            refugeecard: '0.50',
+            proofofaccount: '0.50',
+            somalicertificate: '5.50',
+            niracertificate: '0.50',
+            certificatecard: '5.50',
+          };
           const normalizedDocs = Array.from(persistedDocMap.values()).map((doc) => {
             const isCertDoc =
               doc.docType === 'somalicertificate' ||
@@ -1146,9 +1156,9 @@ export class KycAdminService {
               name: doc.docType === 'somalicertificate' ? 'Certificates' : doc.name,
               categoryLabel:
                 doc.docType === 'somalicertificate'
-                  ? 'High School Certificate, NIRA Certificate & PEFA Certificate (Front $5.50 / Back FREE)'
+                  ? 'High School Certificate ($5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)'
                   : doc.categoryLabel,
-              priceUsd: isCertDoc ? '5.50' : doc.priceUsd,
+              priceUsd: authoritativeDocPriceMap[doc.docType] || doc.priceUsd,
               previewProtectedArea: isCertDoc
                 ? { ...(DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA[doc.docType] || DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.somalicertificate) }
                 : doc.previewProtectedArea &&

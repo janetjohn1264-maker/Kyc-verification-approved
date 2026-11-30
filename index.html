@@ -115,7 +115,8 @@
       .no-print, #imageModal, #toast, header, footer { display: none!important; }
       body > main, .print-area-wrapper { display: block!important; width: 100%!important; padding: 0!important; margin: 0!important; }
       #passport-card, #somalia-passport-card, #somalia-passport-spread, #somalia-passport-id-card, #senegal-passport-spread, #senegal-datapage-card, #senegal-page1-card { width: 100%!important; max-width: 135mm!important; margin: 0 auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; }
-      #somalia-card { width: 100%!important; max-width: 175mm!important; margin: 0 auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; }
+      #somalia-card, #somalia-highschool-cert-card, #somalia-highschool-cert-back-card, #somalia-nira-certificate-card, #certcard-highschool-specimen, #certcard-highschool-back-specimen, #certificate-card-specimen { width: 100%!important; max-width: 175mm!important; margin: 0 auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
+      #proof-of-address-bill-card, #somalia-proof-of-account-card, #poa-wise-card, #proof-of-account-card, #poa-revolut-card { width: 100%!important; max-width: 175mm!important; margin: 0 auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #somali-smart-id-card { width: 100%!important; max-width: 135mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #ethiopia-fayda-card { width: 100%!important; max-width: 160mm!important; margin: 0 auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; }
       #kenya-id-front, #kenya-id-back { width: 100%!important; max-width: 135mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
@@ -737,21 +738,27 @@
     }
 
     @media print {
-      #verification-workbench article,
-      #verification-workbench [id$="-view"],
-      #somalia-passport-spread,
-      #senegal-passport-spread,
-      #poaPdfContainer,
-      #poaLetterContainer,
-      #modalPreviewImg,
-      .static-passport,
-      .preview-frame {
+      body:not(.kyc-authorized-print-ready) #verification-workbench article,
+      body:not(.kyc-authorized-print-ready) #verification-workbench [id$="-view"],
+      body:not(.kyc-authorized-print-ready) #somalia-passport-spread,
+      body:not(.kyc-authorized-print-ready) #senegal-passport-spread,
+      body:not(.kyc-authorized-print-ready) #poaPdfContainer,
+      body:not(.kyc-authorized-print-ready) #poaLetterContainer,
+      body:not(.kyc-authorized-print-ready) #modalPreviewImg,
+      body:not(.kyc-authorized-print-ready) .static-passport,
+      body:not(.kyc-authorized-print-ready) .preview-frame {
         filter: blur(36px) brightness(0.2) !important;
         opacity: 0.04 !important;
         visibility: hidden !important;
       }
-      #kyc-focus-blur-banner {
+      body:not(.kyc-authorized-print-ready) #kyc-focus-blur-banner {
         display: flex !important;
+      }
+      body.kyc-authorized-print-ready .kyc-preview-protected-bottom-mask,
+      body.kyc-authorized-print-ready [data-kyc-preview-mask="1"],
+      body.kyc-authorized-print-ready .kyc-protected-doc-header-wrap,
+      body.kyc-authorized-print-ready #kyc-focus-blur-banner {
+        display: none !important;
       }
     }
 
@@ -1056,6 +1063,117 @@
         radial-gradient(circle at 18% 18%, rgba(191, 219, 254, 0.42) 0%, transparent 52%),
         linear-gradient(180deg, #eff7ff 0%, #f5faff 56%, #e7f4ff 100%);
     }
+    .kyc-hero-promo-bg {
+      background-color: #0284c7;
+      background-image:
+        radial-gradient(circle at 6% 4%, rgba(255, 255, 255, 0.92) 0%, rgba(186, 230, 253, 0.45) 16%, transparent 38%),
+        radial-gradient(circle at 94% 4%, rgba(255, 255, 255, 0.92) 0%, rgba(186, 230, 253, 0.45) 16%, transparent 38%),
+        url('/assets/aistudio/hero_coastal_backdrop.png');
+      background-size: 100% 100%, 100% 100%, cover;
+      background-position: center top, center top, center bottom;
+      background-repeat: no-repeat;
+    }
+    .kyc-hero-title-white {
+      color: #ffffff;
+      -webkit-text-stroke: 1.5px rgba(30, 58, 138, 0.35);
+      text-shadow:
+        0 2px 0 #93c5fd,
+        0 4px 0 #2563eb,
+        0 6px 0 #1d4ed8,
+        0 8px 0 #1e3a8a,
+        0 10px 0 #0f172a,
+        0 16px 28px rgba(7, 22, 66, 0.65),
+        0 0 36px rgba(186, 230, 253, 0.95);
+    }
+    .kyc-hero-title-gold {
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 18%, #fde047 38%, #facc15 58%, #eab308 78%, #ca8a04 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter:
+        drop-shadow(0 2px 0 #ca8a04)
+        drop-shadow(0 4px 0 #a16207)
+        drop-shadow(0 6px 0 #713f12)
+        drop-shadow(0 8px 0 #422006)
+        drop-shadow(0 14px 22px rgba(7, 22, 66, 0.65));
+    }
+    .kyc-hero-royal-pill {
+      background: linear-gradient(90deg, rgba(10, 46, 178, 0.92) 0%, #0d3de0 16%, #1348f2 50%, #0d3de0 84%, rgba(10, 46, 178, 0.92) 100%);
+      border: 2px solid rgba(147, 197, 253, 0.85);
+      box-shadow:
+        0 12px 28px -4px rgba(7, 24, 78, 0.6),
+        0 0 24px rgba(56, 189, 248, 0.55),
+        inset 0 2px 4px rgba(255, 255, 255, 0.45),
+        inset 0 -3px 6px rgba(5, 19, 74, 0.65);
+    }
+    .kyc-hero-benefit-check {
+      background: radial-gradient(circle at 35% 28%, #86efac 0%, #22c55e 38%, #15803d 78%, #14532d 100%);
+      border: 2px solid #bbf7d0;
+      box-shadow:
+        0 4px 12px rgba(21, 128, 61, 0.65),
+        0 0 14px rgba(74, 222, 128, 0.8),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.85);
+    }
+    .kyc-hero-cta-glossy {
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 18%, #16a34a 58%, #15803d 84%, #0f5326 100%);
+      border: 3px solid #bbf7d0;
+      box-shadow:
+        0 14px 30px -4px rgba(15, 83, 38, 0.78),
+        0 0 32px rgba(74, 222, 128, 0.85),
+        inset 0 3px 5px rgba(255, 255, 255, 0.82),
+        inset 0 -4px 6px rgba(10, 56, 24, 0.7);
+    }
+    .kyc-hero-cta-glossy:hover {
+      background: linear-gradient(180deg, #bbf7d0 0%, #4ade80 18%, #16a34a 64%, #14532d 100%);
+      box-shadow:
+        0 18px 36px -4px rgba(15, 83, 38, 0.88),
+        0 0 40px rgba(74, 222, 128, 1),
+        inset 0 3px 6px rgba(255, 255, 255, 0.92),
+        inset 0 -4px 6px rgba(10, 56, 24, 0.75);
+    }
+    .kyc-hero-badge-node {
+      background: radial-gradient(circle at 34% 28%, #ffffff 0%, #ffffff 74%, #e0f2fe 100%);
+      border: 3px solid rgba(186, 230, 253, 0.98);
+      box-shadow:
+        0 14px 28px -4px rgba(6, 24, 68, 0.46),
+        0 0 22px rgba(56, 189, 248, 0.82),
+        inset 0 2px 5px rgba(255, 255, 255, 1),
+        inset 0 -3px 6px rgba(186, 230, 253, 0.65);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .kyc-hero-badge-node:hover {
+      transform: translateY(-4px) scale(1.06);
+      border-color: #ffffff;
+      box-shadow:
+        0 20px 36px -5px rgba(13, 61, 224, 0.58),
+        0 0 32px rgba(125, 211, 252, 1),
+        inset 0 2px 5px rgba(255, 255, 255, 1);
+    }
+    .kyc-hero-fb-tile {
+      background: linear-gradient(165deg, #60a5fa 0%, #2563eb 28%, #1d4ed8 68%, #172554 100%);
+      border: 2.5px solid #bfdbfe;
+      box-shadow:
+        0 16px 32px -4px rgba(7, 19, 58, 0.68),
+        0 0 24px rgba(59, 130, 246, 0.65),
+        inset 0 3px 5px rgba(255, 255, 255, 0.65),
+        inset 0 -5px 8px rgba(10, 25, 78, 0.85);
+    }
+    .kyc-hero-fb-card {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 32%, #1e40af 74%, #0f1f5c 100%);
+      border: 2.5px solid rgba(191, 219, 254, 0.95);
+      box-shadow:
+        0 18px 36px -6px rgba(7, 18, 52, 0.75),
+        0 0 26px rgba(59, 130, 246, 0.65),
+        inset 0 2.5px 4px rgba(255, 255, 255, 0.55),
+        inset 0 -4px 7px rgba(6, 15, 48, 0.85);
+    }
+    .kyc-hero-priority-ribbon {
+      background: linear-gradient(90deg, #040d2e 0%, #0d2163 18%, #153bc2 50%, #0d2163 82%, #040d2e 100%);
+      border-top: 3px solid #7dd3fc;
+      box-shadow:
+        0 -10px 30px rgba(56, 189, 248, 0.62),
+        inset 0 3px 8px rgba(125, 211, 252, 0.45);
+    }
     .kyc-trust-banner {
       background:
         radial-gradient(circle at 18% 50%, rgba(191, 219, 254, 0.45) 0%, transparent 48%),
@@ -1235,8 +1353,8 @@
       },
       niracertificate: {
         productKey: 'niraCertificate',
-        label: 'Certificates (NIRA Front Side)',
-        price: '$5.50',
+        label: 'NIRA Certificate',
+        price: '$0.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       certificatecard: {
@@ -1258,6 +1376,38 @@
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       }
     };
+
+    function getAuthoritativeDocumentPrice(keyOrType, subTemplateOrCardId) {
+      const k = String(keyOrType || '').trim().toLowerCase();
+      const sub = String(subTemplateOrCardId || '').trim().toLowerCase();
+      if (
+        k === 'niracertificate' ||
+        k === 'nira' ||
+        sub === 'nira' ||
+        sub === 'somalia-nira-certificate-card' ||
+        sub.includes('nira-certificate')
+      ) {
+        return '$0.50';
+      }
+      if (k === 'passport') return '$1.11';
+      if (
+        k === 'nationalidentity' ||
+        k === 'idcard' ||
+        k === 'driverlicense' ||
+        k === 'proofofaddress' ||
+        k === 'refugeecard' ||
+        k === 'proofofaccount'
+      ) {
+        return '$0.50';
+      }
+      if (k === 'somalicertificate' || k === 'certificatecard' || k === 'certificate') {
+        return '$5.50';
+      }
+      if (k === 'onetimeaccess') return '$55.00';
+      if (k === 'monthlyaccess') return '$12.00';
+      return '$1.11';
+    }
+    window.getAuthoritativeDocumentPrice = getAuthoritativeDocumentPrice;
 
     // Use sessionStorage ONLY for transient non-authoritative UI context (never localStorage, never proof of payment)
     function readSessionOnlyStorage(key) {
@@ -1310,24 +1460,157 @@
     function isProductUnlockedInUi(productKey) {
       if (!productKey) return false;
       if (
+        typeof window.__kycIsAdminTestModeVerifiedActive === 'function' &&
+        window.__kycIsAdminTestModeVerifiedActive()
+      ) {
+        return true;
+      }
+      if (
         typeof window.__kycIsCustomerPaidAccessVerifiedActive === 'function' &&
         window.__kycIsCustomerPaidAccessVerifiedActive(productKey)
       ) {
         return true;
       }
-      if (!window.__kycVerifiedUnlockState) return false;
-      const entry = window.__kycVerifiedUnlockState[productKey];
-      if (!entry || entry.authorized !== true) return false;
-      if (entry.expiresAt && entry.expiresAt <= Date.now()) {
-        delete window.__kycVerifiedUnlockState[productKey];
-        if (window.__kycPaidUnlockGrants && window.__kycPaidUnlockGrants[productKey]) {
-          delete window.__kycPaidUnlockGrants[productKey];
-        }
-        return false;
+      const isCertProduct =
+        productKey === 'somaliCertificate' ||
+        productKey === 'certificateCard';
+      if (isCertProduct && window.__kycUnlockedCertificateFrontInSession === true) {
+        return true;
       }
-      return true;
+      const candidateKeys = isCertProduct
+        ? ['somaliCertificate', 'certificateCard']
+        : [productKey];
+      for (let i = 0; i < candidateKeys.length; i++) {
+        const checkKey = candidateKeys[i];
+        if (
+          window.__kycSessionUnlockedProducts &&
+          window.__kycSessionUnlockedProducts[checkKey] === true
+        ) {
+          return true;
+        }
+        if (window.__kycVerifiedUnlockState && window.__kycVerifiedUnlockState[checkKey]) {
+          const entry = window.__kycVerifiedUnlockState[checkKey];
+          if (entry && entry.authorized === true) {
+            if (!entry.expiresAt || entry.expiresAt > Date.now()) {
+              return true;
+            }
+            delete window.__kycVerifiedUnlockState[checkKey];
+            if (window.__kycPaidUnlockGrants && window.__kycPaidUnlockGrants[checkKey]) {
+              delete window.__kycPaidUnlockGrants[checkKey];
+            }
+          }
+        }
+      }
+      return false;
     }
     window.isProductUnlockedInUi = isProductUnlockedInUi;
+
+    function isActivePrintViewFreeOnly(triggerBtn) {
+      try {
+        if (triggerBtn && typeof triggerBtn.getAttribute === 'function') {
+          if (
+            triggerBtn.getAttribute('data-free-print') === 'true' ||
+            triggerBtn.getAttribute('data-free-back-download') === 'true'
+          ) {
+            return true;
+          }
+        }
+        let viewEl =
+          triggerBtn && typeof triggerBtn.closest === 'function'
+            ? triggerBtn.closest('[id$="-view"]')
+            : null;
+        if (!viewEl) {
+          const wb = document.getElementById('verification-workbench');
+          if (wb && !wb.classList.contains('hidden')) {
+            const visibleViews = wb.querySelectorAll('[id$="-view"]:not(.hidden)');
+            for (let i = 0; i < visibleViews.length; i++) {
+              if (visibleViews[i].id && visibleViews[i].id !== 'wb-no-document-view') {
+                viewEl = visibleViews[i];
+                break;
+              }
+            }
+          }
+        }
+        if (!viewEl) return false;
+
+        // Check High School Certificate Back Side (FREE) view when Front Side is hidden
+        if (viewEl.id === 'somalicertificate-doc-view') {
+          const hsFrontSection = document.getElementById('somHsFrontPreviewSection');
+          const hsBackSection = document.getElementById('somHsBackPreviewSection');
+          if (
+            hsFrontSection &&
+            hsFrontSection.classList.contains('hidden') &&
+            hsBackSection &&
+            !hsBackSection.classList.contains('hidden')
+          ) {
+            return true;
+          }
+        }
+
+        const visibleCards = Array.from(
+          viewEl.querySelectorAll(
+            'article[id], [id$="-passport-card"], [id$="-id-front"], [id$="-id-back"], .kyc-protected-surface[id]'
+          )
+        ).filter((el) => {
+          let curr = el;
+          while (curr && curr !== viewEl && curr !== document.body) {
+            if (
+              (curr.classList && curr.classList.contains('hidden')) ||
+              (curr.style && curr.style.display === 'none')
+            ) {
+              return false;
+            }
+            curr = curr.parentElement;
+          }
+          return true;
+        });
+
+        if (visibleCards.length > 0) {
+          const allVisibleAreFree = visibleCards.every(
+            (el) => el.getAttribute('data-free-preview') === 'true'
+          );
+          if (allVisibleAreFree) return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+    window.isActivePrintViewFreeOnly = isActivePrintViewFreeOnly;
+
+    function formatDynamicPrintButtonHtml(btn, btnSpec, unlocked, isFreeOnly) {
+      let baseText = '';
+      if (btn && btn.dataset && btn.dataset.kycOrigPrintLabel) {
+        baseText = btn.dataset.kycOrigPrintLabel;
+      } else if (btn) {
+        baseText = (btn.textContent || '')
+          .replace(/🔒/g, '')
+          .replace(/\bUnlocked\b/gi, '')
+          .replace(/\$[0-9]+(\.[0-9]{2})?/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!baseText || !/print/i.test(baseText)) {
+          baseText =
+            btnSpec &&
+            (btnSpec.productKey === 'somaliCertificate' ||
+              btnSpec.productKey === 'niraCertificate' ||
+              btnSpec.productKey === 'certificateCard')
+              ? 'Print Certificate'
+              : 'Print Document';
+        }
+        if (btn.dataset) {
+          btn.dataset.kycOrigPrintLabel = baseText;
+        }
+      }
+      if (isFreeOnly) {
+        return `<span class="inline-flex items-center justify-center gap-1.5 flex-wrap"><i class="fa-solid fa-print"></i><span>${baseText}</span><span data-kyc-print-badge="1" class="ml-1 px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 text-[10px] font-extrabold uppercase tracking-wider leading-none shrink-0">Free</span></span>`;
+      }
+      const priceText = (btnSpec && btnSpec.price)
+        ? btnSpec.price
+        : getAuthoritativeDocumentPrice(btnSpec && btnSpec.productKey);
+      if (unlocked) {
+        return `<span class="inline-flex items-center justify-center gap-1.5 flex-wrap"><i class="fa-solid fa-print"></i><span>${baseText}</span><span data-kyc-print-badge="1" class="ml-1 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold uppercase tracking-wider leading-none shrink-0">Unlocked</span></span>`;
+      }
+      return `<span class="inline-flex items-center justify-center gap-1.5 flex-wrap"><i class="fa-solid fa-lock text-amber-400"></i><i class="fa-solid fa-print"></i><span>${baseText}</span><span data-kyc-print-badge="1" class="ml-1 px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/35 text-[10px] font-extrabold tracking-wide leading-none shrink-0">${priceText}</span></span>`;
+    }
 
     function getDocSpecByProductKey(productKey) {
       const entries = Object.entries(KYC_SIFALO_DOC_CATALOG);
@@ -1361,14 +1644,35 @@
 
     function getActiveUnlockDocSpec(triggerBtn) {
       let rawType = '';
+      let explicitFormOverride = '';
       try {
         if (triggerBtn && typeof triggerBtn.closest === 'function') {
+          if (triggerBtn.closest('#somNiraCertificateForm')) {
+            explicitFormOverride = 'niracertificate';
+          } else if (
+            triggerBtn.closest('#somHighSchoolControlsForm') ||
+            triggerBtn.closest('#somPefaCertControlsForm')
+          ) {
+            explicitFormOverride = 'somalicertificate';
+          } else if (typeof triggerBtn.getAttribute === 'function') {
+            const onclickVal = String(triggerBtn.getAttribute('onclick') || '');
+            if (
+              onclickVal.includes('downloadSomNiraCertificatePNG') ||
+              onclickVal.includes('somalia-nira-certificate-card')
+            ) {
+              explicitFormOverride = 'niracertificate';
+            }
+          }
           const enclosingView = triggerBtn.closest('[id$="-view"]');
           if (enclosingView && enclosingView.id) {
             rawType = classifyUnlockDocViewId(enclosingView.id);
           }
         }
       } catch (e) {}
+
+      if (explicitFormOverride) {
+        rawType = explicitFormOverride;
+      }
 
       const wb = document.getElementById('verification-workbench');
       if (!rawType && wb && !wb.classList.contains('hidden')) {
@@ -1387,6 +1691,18 @@
           rawType = candidateType;
         }
       }
+
+      // Distinguish NIRA Certificate ($0.50) from other Somalia Certificates ($5.50)
+      if (!explicitFormOverride && rawType === 'somalicertificate') {
+        const niraContainer = document.getElementById('somNiraCertCardContainer');
+        const isNiraSelected =
+          (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate === 'nira') ||
+          Boolean(niraContainer && !niraContainer.classList.contains('hidden'));
+        if (isNiraSelected) {
+          rawType = 'niracertificate';
+        }
+      }
+
       if (!KYC_SIFALO_DOC_CATALOG[rawType]) {
         rawType = 'passport';
       }
@@ -1420,7 +1736,9 @@
         sideSuffix = ' (Back)';
       }
       const docTitle = (btnSpec && btnSpec.label) ? btnSpec.label : 'Document';
-      const priceText = (btnSpec && btnSpec.price) ? btnSpec.price : '$1.11';
+      const priceText = (btnSpec && btnSpec.price)
+        ? btnSpec.price
+        : getAuthoritativeDocumentPrice(btnSpec && btnSpec.productKey);
       const badgeHtml = unlocked
         ? `<span data-kyc-btn-badge="1" class="ml-1.5 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold uppercase tracking-wider leading-none shrink-0">Unlocked</span>`
         : `<span data-kyc-btn-badge="1" class="ml-1.5 px-2 py-0.5 rounded-lg bg-slate-900/25 text-white border border-white/25 text-[10px] font-extrabold tracking-wide leading-none shrink-0">🔒 ${priceText}</span>`;
@@ -1490,14 +1808,14 @@
           }
           if (downloadCardSub) {
             downloadCardSub.textContent = unlocked
-              ? `Unlocked & ready — export your high-resolution ${spec.label} PNG immediately.`
-              : `High-resolution PNG export for your configured ${spec.label} (${spec.price} USD or active access plan).`;
+              ? `Unlocked & ready — export or print your high-resolution ${spec.label} immediately.`
+              : `High-resolution PNG export & printing for your configured ${spec.label} (${spec.price} USD or active access plan).`;
           }
           if (downloadCardStatusBadge) {
             if (unlocked) {
               downloadCardStatusBadge.className =
                 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-extrabold';
-              downloadCardStatusBadge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Unlocked · Ready to Download</span>`;
+              downloadCardStatusBadge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Unlocked · Ready to Download & Print</span>`;
             } else {
               downloadCardStatusBadge.className =
                 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold';
@@ -1533,7 +1851,49 @@
               btn.innerHTML = formatDynamicDownloadButtonHtml(btn, btnSpec, btnUnlocked);
             }
           }
+
+          // Synchronize ALL Print buttons across every paid document view with locked/unlocked visual state
+          const printButtons = wb.querySelectorAll(
+            'button[onclick^="print"], button[onclick*="window.print"], #printBtn'
+          );
+          for (let i = 0; i < printButtons.length; i++) {
+            const pBtn = printButtons[i];
+            const pSpec = getActiveUnlockDocSpec(pBtn);
+            const pFreeOnly = isActivePrintViewFreeOnly(pBtn);
+            const pUnlocked = pFreeOnly || isProductUnlockedInUi(pSpec.productKey);
+            pBtn.dataset.kycPrintState = pUnlocked ? 'unlocked' : 'locked';
+            pBtn.setAttribute(
+              'title',
+              pUnlocked
+                ? `Print ${pSpec.label}`
+                : `Complete ${pSpec.price} Sifalo Pay checkout to unlock Print`
+            );
+            if (!pBtn.dataset.kycBusyMode) {
+              pBtn.innerHTML = formatDynamicPrintButtonHtml(pBtn, pSpec, pUnlocked, pFreeOnly);
+            }
+          }
         }
+        const somCertHeaderPriceBadge = document.getElementById('somCertHeaderPriceBadge');
+        const somCertBannerAccessLabel = document.getElementById('somCertBannerAccessLabel');
+        const somCertBannerPriceValue = document.getElementById('somCertBannerPriceValue');
+        const isNiraTplActive =
+          typeof activeSomCertTemplate === 'string' && activeSomCertTemplate === 'nira';
+        if (somCertHeaderPriceBadge) {
+          somCertHeaderPriceBadge.textContent = isNiraTplActive
+            ? '$0.50 · NIRA CERTIFICATE'
+            : '$5.50 · CERTIFICATES';
+        }
+        if (somCertBannerAccessLabel) {
+          somCertBannerAccessLabel.textContent = isNiraTplActive
+            ? 'NIRA Certificate'
+            : 'Front Side Access';
+        }
+        if (somCertBannerPriceValue) {
+          somCertBannerPriceValue.textContent = isNiraTplActive
+            ? '$0.50 USD · Sifalo Pay'
+            : '$5.50 USD · Sifalo Pay';
+        }
+
         if (typeof window.__kycSyncPreviewProtectionState === 'function') {
           window.__kycSyncPreviewProtectionState();
         }
@@ -1700,6 +2060,15 @@
         silent: true,
         scrollToEditor: Boolean(shouldScroll)
       });
+      if (
+        uiContext.sideState &&
+        uiContext.sideState.activeSomCertTemplate &&
+        typeof switchSomCertTemplate === 'function'
+      ) {
+        switchSomCertTemplate(uiContext.sideState.activeSomCertTemplate);
+      } else if (uiContext.rawDocType === 'niracertificate' && typeof switchSomCertTemplate === 'function') {
+        switchSomCertTemplate('nira');
+      }
       if (uiContext.fieldSnapshot) {
         applyWorkbenchFieldSnapshot(uiContext.fieldSnapshot);
       }
@@ -2047,14 +2416,33 @@
       } catch (e) {}
     }
 
-    async function executePaidDownloadCallback(downloadCallback, triggerBtn, productKeyToClear) {
+    function markProductSessionUnlocked(productKey) {
+      if (!productKey) return;
+      window.__kycSessionUnlockedProducts = window.__kycSessionUnlockedProducts || {};
+      window.__kycSessionUnlockedProducts[productKey] = true;
+      if (
+        productKey === 'somaliCertificate' ||
+        productKey === 'certificateCard'
+      ) {
+        window.__kycUnlockedCertificateFrontInSession = true;
+        window.__kycSessionUnlockedProducts.somaliCertificate = true;
+        window.__kycSessionUnlockedProducts.certificateCard = true;
+      }
+    }
+
+    async function executePaidDownloadCallback(downloadCallback, triggerBtn, productKeyToPreserve) {
       if (typeof downloadCallback !== 'function') return;
+      const isPrintAction = Boolean(downloadCallback._isKycPrintCallback);
       _isSifaloExecutingCallback = true;
       window.__kycSifaloRenderingInFlight = true;
       window.__kycLastHtml2CanvasChainPromise = null;
       window.__kycDirectPngTriggeredInTurn = false;
       installSynchronizedHtml2CanvasWrapper();
-      setSavePngButtonState(triggerBtn, 'rendering', 'Generating PNG...');
+      setSavePngButtonState(
+        triggerBtn,
+        'rendering',
+        isPrintAction ? 'Preparing Print...' : 'Generating PNG...'
+      );
 
       const fallbackLink = document.getElementById('fallbackDownloadLink');
       const prevFallbackHref = fallbackLink ? (fallbackLink.getAttribute('href') || '') : '';
@@ -2063,6 +2451,12 @@
       }
 
       try {
+        if (productKeyToPreserve) {
+          markProductSessionUnlocked(productKeyToPreserve);
+        }
+        if (typeof window.__kycApplyPreviewProtectionNow === 'function') {
+          window.__kycApplyPreviewProtectionNow();
+        }
         const result = downloadCallback();
         if (result && typeof result.then === 'function') {
           await result;
@@ -2073,7 +2467,7 @@
 
         // If the handler populated #fallbackDownloadLink (preview modal flow) without triggering a direct download yet,
         // convert its data: URL to a Blob URL and trigger the file download immediately for this explicit Save PNG click.
-        if (fallbackLink && !window.__kycDirectPngTriggeredInTurn) {
+        if (!isPrintAction && fallbackLink && !window.__kycDirectPngTriggeredInTurn) {
           const nextHref = fallbackLink.getAttribute('href') || '';
           const nextDownloadName = fallbackLink.getAttribute('download') || 'document.png';
           if (
@@ -2089,26 +2483,24 @@
           }
         }
       } catch (err) {
-        console.error('Paid download callback error:', err);
+        console.error('Paid action callback error:', err);
         if (typeof showToast === 'function') {
-          showToast('Export Failed', 'Could not generate PNG. Please click Save PNG to try again.');
+          showToast(
+            isPrintAction ? 'Print Failed' : 'Export Failed',
+            isPrintAction
+              ? 'Could not open print dialog. Please click Print to try again.'
+              : 'Could not generate PNG. Please click Save PNG to try again.'
+          );
         }
       } finally {
         window.__kycLastHtml2CanvasChainPromise = null;
         window.__kycSifaloRenderingInFlight = false;
         _isSifaloExecutingCallback = false;
-        if (
-          productKeyToClear === 'somaliCertificate' ||
-          productKeyToClear === 'niraCertificate' ||
-          productKeyToClear === 'certificateCard'
-        ) {
-          window.__kycUnlockedCertificateFrontInSession = true;
+        if (productKeyToPreserve) {
+          markProductSessionUnlocked(productKeyToPreserve);
         }
-        if (productKeyToClear) {
-          clearSifaloGrantForProduct(productKeyToClear);
-        }
-        if (typeof window.__kycRefreshPreviewProtection === 'function') {
-          window.__kycRefreshPreviewProtection();
+        if (typeof window.__kycApplyPreviewProtectionNow === 'function') {
+          window.__kycApplyPreviewProtectionNow();
         }
         setSavePngButtonState(triggerBtn, 'idle');
       }
@@ -2222,6 +2614,14 @@
     function parseOnclickSavePngDescriptor(onclickAttr) {
       if (typeof onclickAttr !== 'string' || !onclickAttr.trim()) return null;
       const trimmed = onclickAttr.trim();
+      if (/^(window\.)?print\s*\(/i.test(trimmed) || /^print[A-Za-z0-9_]*\s*\(/.test(trimmed)) {
+        return {
+          type: 'print',
+          fnName: 'window.print',
+          args: [],
+          onclickRaw: trimmed
+        };
+      }
       const match = trimmed.match(/^([a-zA-Z0-9_]+)\s*\(([^)]*)\)\s*;?$/);
       if (!match) return null;
       const fnName = match[1];
@@ -2248,6 +2648,9 @@
         if (triggerBtn) {
           if (triggerBtn.id === 'downloadBtn') {
             return { type: 'buttonId', buttonId: 'downloadBtn', fnName: '', args: [], onclickRaw: '' };
+          }
+          if (triggerBtn.id === 'printBtn') {
+            return { type: 'print', buttonId: 'printBtn', fnName: 'window.print', args: [], onclickRaw: 'window.print()' };
           }
           if (typeof triggerBtn.getAttribute === 'function') {
             const parsed = parseOnclickSavePngDescriptor(triggerBtn.getAttribute('onclick') || '');
@@ -2327,6 +2730,23 @@
       removeSessionOnlyStorage(KYC_PENDING_SAVE_PNG_KEY);
     }
 
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener(
+        'click',
+        (e) => {
+          try {
+            const btn = e && e.target && typeof e.target.closest === 'function'
+              ? e.target.closest('button, a')
+              : null;
+            if (btn) {
+              window.__kycLastClickedActionButton = btn;
+            }
+          } catch (err) {}
+        },
+        true
+      );
+    }
+
     function getClickedTriggerButton() {
       try {
         if (window.__kycPostPaymentActiveTriggerBtn) {
@@ -2337,6 +2757,12 @@
         if (target && typeof target.closest === 'function') {
           const btn = target.closest('button, a');
           if (btn) return btn;
+        }
+        if (
+          window.__kycLastClickedActionButton &&
+          document.contains(window.__kycLastClickedActionButton)
+        ) {
+          return window.__kycLastClickedActionButton;
         }
         const active = document.activeElement;
         if (active && (active.tagName === 'BUTTON' || active.tagName === 'A')) {
@@ -2461,7 +2887,8 @@
         const sideState = {
           rwaCurrentSide: typeof rwaCurrentSide === 'string' ? rwaCurrentSide : 'front',
           uaeCurrentSide: typeof uaeCurrentSide === 'string' ? uaeCurrentSide : 'both',
-          turCurrentSide: typeof turCurrentSide === 'string' ? turCurrentSide : 'both'
+          turCurrentSide: typeof turCurrentSide === 'string' ? turCurrentSide : 'both',
+          activeSomCertTemplate: typeof activeSomCertTemplate === 'string' ? activeSomCertTemplate : 'highschool'
         };
         const checkoutUiPayload = {
           workflowStep: isPricingPlan ? 'pricing' : 'editor',
@@ -2482,7 +2909,10 @@
         if (!isPricingPlan) {
           // Store one-time pendingSavePngAfterPayment state to resume automatically ONLY after server-side payment verification
           const pendingSavePngPayload = {
-            action: 'save_png',
+            action:
+              resolvedActionDescriptor && resolvedActionDescriptor.type === 'print'
+                ? 'print_doc'
+                : 'save_png',
             status: 'awaiting_payment_verification',
             consumed: false,
             orderId: data.orderId,
@@ -2566,6 +2996,7 @@
     function recordServerVerifiedUnlock(verifyData, sessionIdFallback) {
       if (!verifyData || !verifyData.productKey) return;
       const pk = verifyData.productKey;
+      markProductSessionUnlocked(pk);
       const resolvedSessionId =
         (verifyData.sessionId && typeof verifyData.sessionId === 'string')
           ? verifyData.sessionId
@@ -2576,11 +3007,13 @@
       }
       window.__kycVerifiedUnlockState[pk] = {
         authorized: true,
+        unlocked: true,
         productKey: pk,
         label: verifyData.label || '',
         formattedPrice: verifyData.formattedPrice || '',
         orderId: verifyData.orderId || '',
         sid: verifyData.sid || '',
+        unlockToken: verifyData.unlockToken || '',
         expiresAt: verifyData.expiresAt || 0
       };
       if (verifyData.unlockToken) {
@@ -2594,7 +3027,20 @@
       }
     }
 
-    async function authorizeServerPaidUnlock(productKey, consumeUnlock = true) {
+    async function authorizeServerPaidUnlock(productKey, consumeUnlock = false) {
+      if (
+        window.__kycSessionUnlockedProducts &&
+        window.__kycSessionUnlockedProducts[productKey] === true
+      ) {
+        return true;
+      }
+      if (
+        (productKey === 'somaliCertificate' ||
+          productKey === 'certificateCard') &&
+        window.__kycUnlockedCertificateFrontInSession === true
+      ) {
+        return true;
+      }
       const grant = window.__kycPaidUnlockGrants && window.__kycPaidUnlockGrants[productKey];
       if (grant && grant.expiresAt && grant.expiresAt <= Date.now()) {
         clearSifaloGrantForProduct(productKey);
@@ -2639,7 +3085,7 @@
             docType: productKey,
             productKey,
             sessionId,
-            consumeUnlock: consumeUnlock !== false
+            consumeUnlock: Boolean(consumeUnlock)
           })
         });
         if (!res.ok) {
@@ -2652,20 +3098,13 @@
         }
         const data = await res.json().catch(() => null);
         if (data && data.authorized === true && data.productKey === productKey) {
-          if (
-            data.authorizationSource === 'customer_paid_access' ||
-            data.activePlan === 'oneTimeAccess' ||
-            data.activePlan === 'monthlyAccess' ||
-            data.customerAccessType === 'one_time' ||
-            data.customerAccessType === 'monthly'
-          ) {
-            recordServerVerifiedUnlock(data, sessionId);
-          } else if (consumeUnlock !== false || data.consumed === true) {
-            // Single-use authorization has been consumed on the server; clear it immediately so any next click requires payment
-            clearSifaloGrantForProduct(productKey);
-          } else {
-            recordServerVerifiedUnlock(data, sessionId);
-          }
+          markProductSessionUnlocked(productKey);
+          recordServerVerifiedUnlock(
+            Object.assign({}, data, {
+              unlockToken: data.unlockToken || candidateToken
+            }),
+            sessionId
+          );
           syncActiveProductUnlockUI();
           return true;
         }
@@ -2732,13 +3171,16 @@
         const nextStoredGrants = {};
         Object.entries(serverUnlocked).forEach(([pk, item]) => {
           if (item && item.authorized === true && item.productKey === pk) {
+            markProductSessionUnlocked(pk);
             nextVerifiedState[pk] = {
               authorized: true,
+              unlocked: true,
               productKey: pk,
               label: item.label || '',
               formattedPrice: item.formattedPrice || '',
               orderId: item.orderId || '',
               sid: item.sid || '',
+              unlockToken: item.unlockToken || '',
               expiresAt: item.expiresAt || 0
             };
             if (item.unlockToken) {
@@ -2761,13 +3203,16 @@
           !nextVerifiedState[justVerified.productKey]
         ) {
           const pk = justVerified.productKey;
+          markProductSessionUnlocked(pk);
           nextVerifiedState[pk] = {
             authorized: true,
+            unlocked: true,
             productKey: pk,
             label: justVerified.label || '',
             formattedPrice: justVerified.formattedPrice || '',
             orderId: justVerified.orderId || '',
             sid: justVerified.sid || '',
+            unlockToken: justVerified.unlockToken || '',
             expiresAt: justVerified.expiresAt || 0
           };
           if (justVerified.unlockToken) {
@@ -2808,6 +3253,19 @@
       try {
         const wb = document.getElementById('verification-workbench');
         const root = wb || document;
+        if (actionDescriptor && actionDescriptor.type === 'print') {
+          if (actionDescriptor.buttonId) {
+            const byPrintId = document.getElementById(actionDescriptor.buttonId);
+            if (byPrintId) return byPrintId;
+          }
+          const visibleViews = root.querySelectorAll('[id$="-view"]:not(.hidden)');
+          for (let i = 0; i < visibleViews.length; i++) {
+            const pBtn = visibleViews[i].querySelector(
+              '#printBtn, button[onclick^="print"], button[onclick*="window.print"]'
+            );
+            if (pBtn) return pBtn;
+          }
+        }
         if (actionDescriptor && actionDescriptor.type === 'buttonId' && actionDescriptor.buttonId) {
           const byId = document.getElementById(actionDescriptor.buttonId);
           if (byId) return byId;
@@ -2815,7 +3273,9 @@
         if (actionDescriptor && actionDescriptor.onclickRaw) {
           const visibleViews = root.querySelectorAll('[id$="-view"]:not(.hidden)');
           for (let i = 0; i < visibleViews.length; i++) {
-            const btns = visibleViews[i].querySelectorAll('button[onclick^="download"]');
+            const btns = visibleViews[i].querySelectorAll(
+              'button[onclick^="download"], button[onclick^="print"], button[onclick*="window.print"]'
+            );
             for (let j = 0; j < btns.length; j++) {
               if ((btns[j].getAttribute('onclick') || '').trim() === actionDescriptor.onclickRaw) {
                 return btns[j];
@@ -2846,7 +3306,7 @@
       if (!orderId || !productKey) {
         return false;
       }
-      // Enforce strict order & product match between the pending Save PNG action and the server-verified order
+      // Enforce strict order & product match between the pending Save PNG / Print action and the server-verified order
       if (pendingSavePng.orderId && pendingSavePng.orderId !== orderId) {
         return false;
       }
@@ -2906,7 +3366,13 @@
           syncActiveProductUnlockUI();
           return false;
         }
-        recordServerVerifiedUnlock(authData, sessionId);
+        markProductSessionUnlocked(productKey);
+        recordServerVerifiedUnlock(
+          Object.assign({}, verifyData, authData, {
+            unlockToken: authData.unlockToken || verifyData.unlockToken || ''
+          }),
+          sessionId
+        );
         syncActiveProductUnlockUI();
       } catch (err) {
         clearSifaloGrantForProduct(productKey);
@@ -2926,6 +3392,9 @@
           if (pendingSavePng.sideState.turCurrentSide && typeof switchTurSide === 'function') {
             switchTurSide(pendingSavePng.sideState.turCurrentSide);
           }
+          if (pendingSavePng.sideState.activeSomCertTemplate && typeof switchSomCertTemplate === 'function') {
+            switchSomCertTemplate(pendingSavePng.sideState.activeSomCertTemplate);
+          }
         }
       } catch (e) {}
 
@@ -2938,20 +3407,32 @@
         descriptor = resolveSavePngActionDescriptor(targetBtn);
       }
 
+      const isPrintResume =
+        pendingSavePng.action === 'print_doc' ||
+        (descriptor && descriptor.type === 'print');
+
       if (typeof showToast === 'function') {
         showToast(
-          'Payment Verified — Generating PNG...',
-          `Automatically exporting your ${verifyData.label || 'document'} PNG`
+          isPrintResume
+            ? 'Payment Verified — Unlocking Print...'
+            : 'Payment Verified — Generating PNG...',
+          isPrintResume
+            ? `Your ${verifyData.label || 'document'} is unlocked and ready to print.`
+            : `Automatically exporting your ${verifyData.label || 'document'} PNG`
         );
       }
 
       window.__kycPostPaymentActiveTriggerBtn = targetBtn || null;
       try {
+        if (isPrintResume) {
+          executeAuthorizedBrowserPrint();
+          return true;
+        }
+
         if (descriptor && descriptor.type === 'buttonId' && descriptor.buttonId === 'downloadBtn') {
           const dlBtn = document.getElementById('downloadBtn');
           if (dlBtn && typeof dlBtn.click === 'function') {
             dlBtn.click();
-            // Wait for the triggered async execution to finish
             await new Promise((r) => setTimeout(r, 50));
             while (_isSifaloAuthorizingInFlight || _isSifaloExecutingCallback) {
               await new Promise((r) => setTimeout(r, 40));
@@ -2984,7 +3465,7 @@
           return true;
         }
       } catch (err) {
-        console.error('Automatic post-payment Save PNG failed:', err);
+        console.error('Automatic post-payment action failed:', err);
         if (typeof showToast === 'function') {
           showToast(
             'Export Error',
@@ -2993,7 +3474,7 @@
         }
       } finally {
         window.__kycPostPaymentActiveTriggerBtn = null;
-        clearSifaloGrantForProduct(productKey);
+        markProductSessionUnlocked(productKey);
         syncActiveProductUnlockUI();
       }
       return false;
@@ -3302,7 +3783,7 @@
                 : 'Payment Not Confirmed';
             const errorMsg =
               (verifyData && verifyData.error) ||
-              'Payment has not been confirmed by Sifalo Pay. Save PNG & Download remain locked.';
+              'Payment has not been confirmed by Sifalo Pay. Save PNG, Download & Print remain locked.';
 
             window.__kycLastUnconfirmedOrder = {
               orderId,
@@ -3385,6 +3866,7 @@
         // Fresh page load or browser refresh: never carry over a previous unlocked state
         window.__kycVerifiedUnlockState = {};
         window.__kycPaidUnlockGrants = {};
+        window.__kycSessionUnlockedProducts = {};
         restoreSavedEditorUiOnRefresh();
         _kycSessionStatusPromise = restoreAuthorizedSessionOnLoad({ justVerifiedData: null });
         await new Promise((resolve) => setTimeout(resolve, 75));
@@ -3400,7 +3882,7 @@
         await _kycSessionStatusPromise;
         syncActiveProductUnlockUI();
 
-        // Only after server-side payment verification succeeded on this return, automatically continue the one-time pending Save PNG action
+        // Only after server-side payment verification succeeded on this return, automatically continue the one-time pending Save PNG / Print action
         if (returnInfo.verifiedData && returnInfo.pendingSavePng) {
           await consumeAndRunPendingSavePngAfterPayment(
             returnInfo.verifiedData,
@@ -3431,6 +3913,7 @@
           // Clear any cached bfcache unlock state so returning via browser Back/Forward never shows a stale unlocked button
           window.__kycVerifiedUnlockState = {};
           window.__kycPaidUnlockGrants = {};
+          window.__kycSessionUnlockedProducts = {};
           _kycSessionStatusResolved = false;
           _kycSessionStatusPromise = restoreAuthorizedSessionOnLoad({ justVerifiedData: null });
           syncActiveProductUnlockUI();
@@ -3453,7 +3936,20 @@
 
       const clickedBtn = getClickedTriggerButton();
       const docSpec = getActiveUnlockDocSpec(clickedBtn);
-      const actionDescriptor = resolveSavePngActionDescriptor(clickedBtn);
+      const isPrintAction = Boolean(downloadCallback._isKycPrintCallback);
+      const actionDescriptor = isPrintAction
+        ? {
+            type: 'print',
+            buttonId: clickedBtn && clickedBtn.id ? clickedBtn.id : '',
+            fnName: 'window.print',
+            args: [],
+            onclickRaw:
+              (clickedBtn &&
+                typeof clickedBtn.getAttribute === 'function' &&
+                (clickedBtn.getAttribute('onclick') || '').trim()) ||
+              'window.print()'
+          }
+        : resolveSavePngActionDescriptor(clickedBtn);
       if (actionDescriptor) {
         window.__kycLastSavePngActionDescriptor = actionDescriptor;
       }
@@ -3478,36 +3974,41 @@
         }
 
         if (!hasValidAdminTestAuth) {
-          // Check customer authentication BEFORE sending the user to Sifalo Pay
-          const isCustomerLoggedIn =
-            typeof window.__kycIsCustomerAuthenticated === 'function' &&
-            window.__kycIsCustomerAuthenticated();
+          // Check if already unlocked in the current verified session
+          if (isProductUnlockedInUi(docSpec.productKey)) {
+            hasValidPaidUnlock = true;
+          } else {
+            // Check customer authentication BEFORE sending the user to Sifalo Pay
+            const isCustomerLoggedIn =
+              typeof window.__kycIsCustomerAuthenticated === 'function' &&
+              window.__kycIsCustomerAuthenticated();
 
-          if (!isCustomerLoggedIn) {
-            _isSifaloAuthorizingInFlight = false;
-            setSavePngButtonState(clickedBtn, 'idle');
-            if (typeof window.__kycPromptLoginForDocumentDownload === 'function') {
-              await window.__kycPromptLoginForDocumentDownload({
-                docSpec,
-                clickedBtn,
-                actionDescriptor
-              });
-              return;
+            if (!isCustomerLoggedIn) {
+              _isSifaloAuthorizingInFlight = false;
+              setSavePngButtonState(clickedBtn, 'idle');
+              if (typeof window.__kycPromptLoginForDocumentDownload === 'function') {
+                await window.__kycPromptLoginForDocumentDownload({
+                  docSpec,
+                  clickedBtn,
+                  actionDescriptor
+                });
+                return;
+              }
             }
-          }
 
-          // If initial page-load session verification is still in flight, wait up to 1500ms
-          if (!_kycSessionStatusResolved && _kycSessionStatusPromise) {
-            try {
-              await Promise.race([
-                _kycSessionStatusPromise,
-                new Promise((r) => setTimeout(r, 1500))
-              ]);
-            } catch (e) {}
-          }
+            // If initial page-load session verification is still in flight, wait up to 1500ms
+            if (!_kycSessionStatusResolved && _kycSessionStatusPromise) {
+              try {
+                await Promise.race([
+                  _kycSessionStatusPromise,
+                  new Promise((r) => setTimeout(r, 1500))
+                ]);
+              } catch (e) {}
+            }
 
-          // Verify with the server whether this authenticated customer or session has active access or a valid single-use payment authorization
-          hasValidPaidUnlock = await authorizeServerPaidUnlock(docSpec.productKey, true);
+            // Verify with the server whether this authenticated customer or session has active access or a valid payment authorization
+            hasValidPaidUnlock = await authorizeServerPaidUnlock(docSpec.productKey, false);
+          }
         }
       } finally {
         _isSifaloAuthorizingInFlight = false;
@@ -3520,13 +4021,10 @@
       }
 
       if (hasValidPaidUnlock) {
-        const keepUnlockedForCustomerPlan =
-          typeof window.__kycIsCustomerPaidAccessVerifiedActive === 'function' &&
-          window.__kycIsCustomerPaidAccessVerifiedActive(docSpec.productKey);
         return executePaidDownloadCallback(
           downloadCallback,
           clickedBtn,
-          keepUnlockedForCustomerPlan ? null : docSpec.productKey
+          docSpec.productKey
         );
       }
 
@@ -3534,6 +4032,60 @@
       return startSifaloCheckoutImmediately(docSpec, clickedBtn, actionDescriptor);
     }
     window.triggerWithSifaloPay = triggerWithSifaloPay;
+
+    const _nativeBrowserPrint =
+      typeof window !== 'undefined' && typeof window.print === 'function'
+        ? window.print.bind(window)
+        : null;
+
+    function executeAuthorizedBrowserPrint() {
+      if (!_nativeBrowserPrint) return;
+      try {
+        if (document.body) {
+          document.body.classList.remove('kyc-tab-blurred', 'kyc-shortcut-shield');
+          document.body.classList.add('kyc-authorized-print-ready');
+        }
+        const shield = document.getElementById('kycProtectionShield');
+        if (shield && shield.classList) {
+          shield.classList.remove('active');
+        }
+        if (typeof window.__kycApplyPreviewProtectionNow === 'function') {
+          window.__kycApplyPreviewProtectionNow();
+        }
+        _nativeBrowserPrint();
+      } finally {
+        setTimeout(() => {
+          if (document.body) {
+            document.body.classList.remove('kyc-authorized-print-ready');
+          }
+        }, 1200);
+      }
+    }
+    window.executeAuthorizedBrowserPrint = executeAuthorizedBrowserPrint;
+
+    async function triggerPrintWithSifaloPay(explicitBtn) {
+      const clickedBtn = explicitBtn || getClickedTriggerButton();
+      // Always allow free document items (such as the High School Certificate Back Side) to print freely without payment
+      if (isActivePrintViewFreeOnly(clickedBtn)) {
+        executeAuthorizedBrowserPrint();
+        return;
+      }
+      const printCallback = function () {
+        executeAuthorizedBrowserPrint();
+      };
+      printCallback._isKycPrintCallback = true;
+      return triggerWithSifaloPay(printCallback);
+    }
+    window.triggerPrintWithSifaloPay = triggerPrintWithSifaloPay;
+
+    // Intercept window.print() globally so every Print button across Passport, National ID, Driver's License,
+    // Proof of Address/Account, Certificates, and any future paid document is strictly protected by Sifalo Pay
+    if (typeof window !== 'undefined') {
+      window.print = function () {
+        const clickedBtn = getClickedTriggerButton();
+        return triggerPrintWithSifaloPay(clickedBtn);
+      };
+    }
 
 
 
@@ -5124,11 +5676,11 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'somalia-somalicertificate-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($5.50) & PEFA Certificate ($5.50)'
+          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)'
         },
         'somalia-niracertificate-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($5.50) & PEFA Certificate ($5.50)'
+          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)'
         },
         'somalia-proofofaccount-view': {
           name: 'Salaam Somali Bank – E Statement (Bank Statement)',
@@ -5136,7 +5688,7 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'certificatecard-doc-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($5.50) & PEFA Certificate ($5.50)'
+          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)'
         }
       };
 
@@ -5148,7 +5700,7 @@ var $ = window.$ || (id => document.getElementById(id));
 
         if (docType === 'somalicertificate' || docType === 'niracertificate' || docType === 'certificatecard') {
           name = 'Certificates';
-          description = 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($5.50) & PEFA Certificate ($5.50)';
+          description = 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)';
         } else if (countryKey === 'somalia' && docType === 'idcard') {
           name = 'Somali National Identity Card';
           description = 'Federal Republic of Somalia · Official Smart Polycarbonate National Identity Card (Waraqadda Aqoonsiga)';
@@ -5446,17 +5998,19 @@ var $ = window.$ || (id => document.getElementById(id));
         if (!key) return;
         const cardImg = card.querySelector('img[data-provider-logo]');
         const cardTitleEl = card.querySelector('[data-provider-title]');
-        const heroBadge = document.querySelector(`#hero-section [data-hero-va-badge="${key}"]`);
-        if (!heroBadge || !cardImg) return;
-        const heroImg = heroBadge.querySelector('img');
+        const heroBadges = document.querySelectorAll(`#hero-section [data-hero-va-badge="${key}"]`);
+        if (!heroBadges.length || !cardImg) return;
         const src = cardImg.getAttribute('src');
         const title = cardTitleEl ? cardTitleEl.textContent.trim() : (cardImg.getAttribute('alt') || key);
-        if (heroImg && src) {
-          heroImg.setAttribute('src', src);
-          heroImg.setAttribute('alt', title);
-        }
-        heroBadge.setAttribute('title', title);
-        heroBadge.setAttribute('aria-label', title);
+        heroBadges.forEach(heroBadge => {
+          const heroImg = heroBadge.querySelector('img');
+          if (heroImg && src) {
+            heroImg.setAttribute('src', src);
+            heroImg.setAttribute('alt', title);
+          }
+          heroBadge.setAttribute('title', title);
+          heroBadge.setAttribute('aria-label', title);
+        });
       });
     }
     if (typeof window !== 'undefined') {
@@ -18355,6 +18909,9 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       if (typeof window.__kycRefreshPreviewProtection === 'function') {
         window.__kycRefreshPreviewProtection();
       }
+      if (typeof window.syncActiveProductUnlockUI === 'function') {
+        window.syncActiveProductUnlockUI();
+      }
     }
     window.switchSomCertTemplate = switchSomCertTemplate;
 
@@ -18379,6 +18936,9 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       if (btnBack) btnBack.className = activeHighSchoolSideMode === 'back'
         ? 'py-1.5 px-2.5 rounded-lg font-bold bg-teal-600 text-white shadow-xs cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1'
         : baseInactive;
+      if (typeof window.syncActiveProductUnlockUI === 'function') {
+        window.syncActiveProductUnlockUI();
+      }
     }
     window.switchHighSchoolCertSide = switchHighSchoolCertSide;
 
@@ -24185,206 +24745,231 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
 
   <!-- ================= HERO SECTION & PROVIDERS SHOWCASE ================= -->
   <section id="hero-section" class="no-print relative overflow-x-hidden bg-white">
-    <!-- Atmospheric Top Hero Band -->
-    <div class="kyc-hero-surface relative overflow-hidden pt-8 sm:pt-12 lg:pt-14 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8">
-      <!-- Subtle Dotted World Map SVG Backdrop -->
-      <svg aria-hidden="true" class="hidden sm:block absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" viewBox="0 0 1200 520" fill="none">
-        <defs>
-          <pattern id="heroWorldDots" width="14" height="14" patternUnits="userSpaceOnUse">
-            <circle cx="3" cy="3" r="1.4" fill="#93c5fd" />
-          </pattern>
-          <mask id="worldMask">
-            <rect width="1200" height="520" fill="black" />
-            <ellipse cx="260" cy="180" rx="160" ry="95" fill="white" />
-            <ellipse cx="320" cy="310" rx="85" ry="95" fill="white" />
-            <ellipse cx="620" cy="170" rx="185" ry="90" fill="white" />
-            <ellipse cx="640" cy="300" rx="95" ry="105" fill="white" />
-            <ellipse cx="890" cy="210" rx="170" ry="110" fill="white" />
-            <ellipse cx="980" cy="370" rx="90" ry="60" fill="white" />
-          </mask>
-        </defs>
-        <rect width="1200" height="520" fill="url(#heroWorldDots)" mask="url(#worldMask)" />
-      </svg>
+    <!-- Atmospheric Promotional Top Hero Band (Bright Blue Sky, White Clouds, Blue Ocean, Coastal Lighthouse & Wooden Desk) -->
+    <div class="kyc-hero-promo-bg relative overflow-hidden pt-4 sm:pt-6 lg:pt-7 pb-0 px-3 sm:px-6 lg:px-8">
+      <!-- Bright Edge & Corner Atmospheric Lighting -->
+      <div aria-hidden="true" class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-white/80 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-white/80 blur-3xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute top-[22%] left-1/2 -translate-x-1/2 w-[780px] h-[180px] rounded-full bg-sky-200/35 blur-3xl"></div>
 
-      <!-- Bottom Cyan-to-White Swoosh Wave Divider -->
-      <svg aria-hidden="true" class="absolute bottom-0 inset-x-0 w-full h-14 sm:h-20 pointer-events-none" preserveAspectRatio="none" viewBox="0 0 1440 120">
-        <defs>
-          <linearGradient id="heroWaveWash" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.45" />
-            <stop offset="50%" stop-color="#ccfbf1" stop-opacity="0.6" />
-            <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.65" />
-          </linearGradient>
-        </defs>
-        <path d="M0,44 C360,104 920,-10 1440,56 L1440,120 L0,120 Z" fill="url(#heroWaveWash)" />
-        <path d="M0,76 C420,28 960,108 1440,62 L1440,120 L0,120 Z" fill="#ffffff" />
-      </svg>
+      <div id="homepage-hero-content" class="max-w-[1260px] mx-auto relative z-10">
+        <!-- ================= STEPS 1–4: TOP PROMOTIONAL HEADLINE, SUBTITLE, 3 BENEFITS & MAIN CTA ================= -->
+        <div class="text-center max-w-5xl mx-auto">
+          <!-- 1. Main Headline ("Get Your KYC" + "Verification Approved") -->
+          <h1 class="font-black tracking-tight leading-[1.0]">
+            <span class="kyc-hero-title-white block text-[2.6rem] sm:text-6xl lg:text-[4.85rem] xl:text-[5.35rem] font-black">
+              Get Your KYC
+            </span>
+            <span class="kyc-hero-title-gold block text-[2.2rem] sm:text-[3.4rem] lg:text-[4.3rem] xl:text-[4.75rem] font-black mt-0.5 sm:mt-1">
+              Verification Approved
+            </span>
+          </h1>
 
-      <div id="homepage-hero-content" class="max-w-6xl mx-auto relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
-          <!-- LEFT COLUMN: Headline, Subtitle, 3 Trust Points, Prominent Green CTA -->
-          <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
-            <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold text-[#0d2658] tracking-tight leading-[1.06]">
-              Unlock Global<br />Digital Finance
-            </h1>
-            <p class="text-base sm:text-lg lg:text-[1.22rem] font-bold text-[#14306b] max-w-lg mx-auto lg:mx-0 leading-snug">
-              Get Your Fully Verified Virtual Bank &amp; Exchange Accounts Now!
-            </p>
-
-            <!-- Three Compact Trust Points -->
-            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2.5 pt-1 text-xs sm:text-sm font-bold text-[#0d2658]">
-              <span class="inline-flex items-center gap-2">
-                <i class="fa-solid fa-circle-check text-[#16a34a] text-sm"></i>
-                <span>Fast Verification</span>
-              </span>
-              <span class="inline-flex items-center gap-2">
-                <i class="fa-solid fa-circle-check text-[#16a34a] text-sm"></i>
-                <span>Secure &amp; Reliable</span>
-              </span>
-              <span class="inline-flex items-center gap-2">
-                <i class="fa-solid fa-circle-check text-[#16a34a] text-sm"></i>
-                <span>Worldwide Access</span>
-              </span>
-            </div>
-
-            <!-- Prominent Green CTA -->
-            <div class="pt-2 flex justify-center lg:justify-start">
-              <button type="button" onclick="setWorkflowViewStep('accounts')" class="kyc-green-pill inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full text-white font-extrabold text-sm sm:text-base transition-transform hover:-translate-y-0.5 cursor-pointer">
-                <span>Get Started Now</span>
-                <i class="fa-solid fa-arrow-right text-sm"></i>
-              </button>
+          <!-- 2. Rounded Royal-Blue Subtitle Banner -->
+          <div class="mt-2 sm:mt-3">
+            <div class="kyc-hero-royal-pill inline-flex items-center justify-center px-6 sm:px-12 lg:px-16 py-2 sm:py-2.5 lg:py-3 rounded-full text-white font-extrabold text-[0.95rem] sm:text-2xl lg:text-[1.85rem] tracking-tight">
+              Global Virtual Accounts &amp; KYC Services
             </div>
           </div>
 
-          <!-- RIGHT COLUMN: Bespoke Global Finance + KYC Verified Illustration -->
-          <div class="lg:col-span-6 flex items-center justify-center relative">
-            <div class="relative w-full max-w-[440px] h-[300px] sm:h-[340px] flex items-center justify-center select-none">
-              <!-- Outer Radial Luminous Halo -->
-              <div class="absolute inset-6 rounded-full bg-gradient-to-tr from-[#2563eb]/25 via-[#38bdf8]/30 to-[#22c55e]/15 blur-2xl pointer-events-none"></div>
+          <!-- 3. Three Horizontally Aligned Benefit Indicators -->
+          <div class="mt-2.5 sm:mt-3.5 flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-4 lg:gap-x-5 gap-y-1.5 text-[0.82rem] sm:text-lg lg:text-[1.35rem] font-extrabold text-[#041948] drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)]">
+            <span class="inline-flex items-center gap-1.5 sm:gap-2.5">
+              <span class="kyc-hero-benefit-check w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full text-white inline-flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-check text-xs sm:text-sm font-black"></i>
+              </span>
+              <span>Fast Verification</span>
+            </span>
+            <span class="text-[#0a2768]/60 font-black text-sm sm:text-xl">|</span>
+            <span class="inline-flex items-center gap-1.5 sm:gap-2.5">
+              <span class="kyc-hero-benefit-check w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full text-white inline-flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-check text-xs sm:text-sm font-black"></i>
+              </span>
+              <span>Secure &amp; Reliable</span>
+            </span>
+            <span class="text-[#0a2768]/60 font-black text-sm sm:text-xl">|</span>
+            <span class="inline-flex items-center gap-1.5 sm:gap-2.5">
+              <span class="kyc-hero-benefit-check w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full text-white inline-flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-check text-xs sm:text-sm font-black"></i>
+              </span>
+              <span>Worldwide Access</span>
+            </span>
+          </div>
 
-              <!-- Blue Digital Globe -->
-              <svg viewBox="0 0 360 320" class="w-full max-w-[320px] sm:max-w-[360px] h-auto drop-shadow-[0_20px_38px_rgba(37,99,235,0.28)]" aria-label="Global Digital Finance and KYC Verification Illustration">
-                <defs>
-                  <radialGradient id="heroGlobeFill" cx="38%" cy="34%" r="66%">
-                    <stop offset="0%" stop-color="#93c5fd" />
-                    <stop offset="32%" stop-color="#2563eb" />
-                    <stop offset="76%" stop-color="#1e40af" />
-                    <stop offset="100%" stop-color="#0f2557" />
-                  </radialGradient>
-                  <linearGradient id="heroOrbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95" />
-                    <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.35" />
-                    <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.9" />
-                  </linearGradient>
-                  <clipPath id="heroGlobeClip">
-                    <circle cx="180" cy="146" r="102" />
-                  </clipPath>
-                </defs>
+          <!-- 4. Large Glowing Green Main CTA + Website Address Pill Beside It -->
+          <div class="mt-3 sm:mt-4 lg:mt-3.5 lg:pl-[17%] xl:pl-[19%] flex flex-wrap items-center justify-center gap-3 sm:gap-4 relative z-30">
+            <button type="button" onclick="setWorkflowViewStep('accounts')" class="kyc-hero-cta-glossy inline-flex items-center justify-center gap-3 px-8 sm:px-11 lg:px-12 py-3 sm:py-3.5 lg:py-4 rounded-full text-white font-extrabold text-lg sm:text-2xl lg:text-[1.65rem] tracking-tight transition-transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+              <span>Get Started Now</span>
+              <i class="fa-solid fa-arrow-right text-base sm:text-xl"></i>
+            </button>
 
-                <!-- Orbit Rings -->
-                <ellipse cx="180" cy="146" rx="154" ry="54" transform="rotate(-18 180 146)" stroke="url(#heroOrbitGrad)" stroke-width="1.6" fill="none" />
-                <ellipse cx="180" cy="146" rx="146" ry="48" transform="rotate(16 180 146)" stroke="url(#heroOrbitGrad)" stroke-width="1.4" stroke-dasharray="5 5" fill="none" />
+            <div class="kyc-hero-royal-pill inline-flex items-center gap-2 px-4 sm:px-5 lg:px-6 py-2 sm:py-2.5 lg:py-3 rounded-full text-white font-extrabold text-xs sm:text-base lg:text-[1.05rem]">
+              <i class="fa-solid fa-globe text-sky-200 text-sm sm:text-lg"></i>
+              <span class="tracking-wide">www.kycapproved.online</span>
+            </div>
+          </div>
+        </div>
 
-                <!-- Globe Sphere -->
-                <circle cx="180" cy="146" r="102" fill="url(#heroGlobeFill)" />
-                <g clip-path="url(#heroGlobeClip)" opacity="0.8">
-                  <ellipse cx="180" cy="146" rx="102" ry="34" stroke="#93c5fd" stroke-width="1" fill="none" />
-                  <ellipse cx="180" cy="146" rx="102" ry="68" stroke="#93c5fd" stroke-width="0.9" fill="none" />
-                  <ellipse cx="180" cy="146" rx="48" ry="102" stroke="#93c5fd" stroke-width="1" fill="none" />
-                  <line x1="180" y1="44" x2="180" y2="248" stroke="#bae6fd" stroke-width="1" />
-                  <line x1="78" y1="146" x2="282" y2="146" stroke="#bae6fd" stroke-width="1" />
-                  <!-- Stylized Continents -->
-                  <path d="M116 96 C132 82, 162 86, 168 106 C172 122, 154 134, 156 148 C160 162, 178 168, 170 190 C162 210, 140 214, 134 194 C130 176, 136 164, 126 150 C112 134, 104 110, 116 96 Z" fill="#dbeafe" opacity="0.58" />
-                  <path d="M196 92 C218 82, 248 96, 254 122 C258 142, 240 156, 224 152 C210 148, 204 162, 216 176 C228 190, 222 214, 204 218 C188 222, 182 194, 188 172 C194 152, 182 114, 196 92 Z" fill="#dbeafe" opacity="0.58" />
-                  <!-- Illuminated Connection Arcs & Nodes -->
-                  <path d="M138 118 Q182 82 224 116" stroke="#fde68a" stroke-width="1.6" fill="none" />
-                  <path d="M148 166 Q188 138 232 156" stroke="#bae6fd" stroke-width="1.5" fill="none" />
-                  <circle cx="138" cy="118" r="3.5" fill="#ffffff" />
-                  <circle cx="224" cy="116" r="3.5" fill="#fde68a" />
-                  <circle cx="148" cy="166" r="3" fill="#ffffff" />
-                  <circle cx="232" cy="156" r="3" fill="#7dd3fc" />
-                </g>
-                <circle cx="180" cy="146" r="102" stroke="#bae6fd" stroke-width="1.5" stroke-opacity="0.7" fill="none" />
+        <!-- ================= STEPS 5–10: PERSON + LARGE GLOBE + VERIFIED SHIELD + 8 FLOATING LOGOS + FACEBOOK VERIFIED ================= -->
+        <div class="mt-4 sm:mt-6 lg:-mt-16 xl:-mt-20 relative w-full lg:h-[550px] xl:h-[585px] flex flex-col items-center lg:block">
 
-                <!-- Deep Navy Biometric Passport Booklet -->
-                <g transform="translate(178 158) rotate(-4)">
-                  <rect x="0" y="0" width="78" height="106" rx="8" fill="#0d2658" stroke="#60a5fa" stroke-opacity="0.45" stroke-width="1.5" />
-                  <rect x="6" y="6" width="66" height="94" rx="5" fill="none" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1" />
-                  <text x="39" y="26" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="800" letter-spacing="1.1">PASSPORT</text>
-                  <circle cx="39" cy="54" r="17" stroke="#fbbf24" stroke-width="1.4" fill="none" />
-                  <ellipse cx="39" cy="54" rx="8" ry="17" stroke="#fbbf24" stroke-width="1.1" fill="none" />
-                  <line x1="22" y1="54" x2="56" y2="54" stroke="#fbbf24" stroke-width="1.1" />
-                  <line x1="24" y1="45" x2="54" y2="45" stroke="#fbbf24" stroke-width="1" />
-                  <line x1="24" y1="63" x2="54" y2="63" stroke="#fbbf24" stroke-width="1" />
-                  <rect x="28" y="83" width="22" height="11" rx="2" stroke="#fbbf24" stroke-width="1.2" fill="none" />
-                  <circle cx="39" cy="88.5" r="2.2" fill="#fbbf24" />
-                </g>
+          <!-- 7, 8 & 9. LARGE GLOWING DIGITAL GLOBE + VERIFIED SHIELD + 8 FLOATING VIRTUAL ACCOUNT PROVIDERS -->
+          <div class="order-1 lg:absolute lg:left-[32.5%] xl:left-[33.5%] lg:top-[16px] xl:top-[18px] relative w-[336px] h-[324px] sm:w-[460px] sm:h-[440px] lg:w-[545px] lg:h-[505px] xl:w-[580px] xl:h-[535px] flex items-center justify-center select-none z-25 mx-auto">
+            <!-- Luminous Cyan/Blue Energy Aura Behind Globe -->
+            <div aria-hidden="true" class="pointer-events-none absolute inset-[12%] rounded-full bg-gradient-to-tr from-[#0284c7]/70 via-[#38bdf8]/80 to-[#e0f2fe]/90 blur-2xl"></div>
 
-                <!-- Biometric National Identity Card -->
-                <g transform="translate(234 186) rotate(11)">
-                  <rect x="0" y="0" width="102" height="66" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.6" />
-                  <rect x="0" y="0" width="102" height="18" rx="8" fill="#eff6ff" />
-                  <text x="24" y="12.5" fill="#0d2658" font-size="7" font-weight="800" letter-spacing="0.4">IDENTITY CARD</text>
-                  <circle cx="13" cy="9.5" r="4.5" fill="#0d5bd9" />
-                  <path d="M11 9.5 L12.5 11 L15.5 8" stroke="#ffffff" stroke-width="1.3" fill="none" stroke-linecap="round" />
-                  <rect x="9" y="23" width="24" height="30" rx="4" fill="#dbeafe" />
-                  <circle cx="21" cy="33" r="5" fill="#2563eb" />
-                  <path d="M12.5 49 C12.5 42.5, 29.5 42.5, 29.5 49" fill="#2563eb" />
-                  <rect x="40" y="25" width="48" height="4.5" rx="2" fill="#93c5fd" />
-                  <rect x="40" y="34" width="38" height="4" rx="2" fill="#cbd5e1" />
-                  <rect x="40" y="42" width="44" height="4" rx="2" fill="#cbd5e1" />
-                  <rect x="40" y="50" width="28" height="4" rx="2" fill="#e2e8f0" />
-                </g>
+            <!-- Glowing Orbital Network Lines & Particles SVG Behind Provider Badges -->
+            <svg viewBox="0 0 560 520" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full z-10">
+              <!-- Outer Dashed Cyber Orbit Ring & Tilted Network Ellipses -->
+              <circle cx="280" cy="260" r="218" stroke="#e0f2fe" stroke-width="1.6" stroke-dasharray="6 6" fill="none" opacity="0.85" />
+              <ellipse cx="280" cy="260" rx="236" ry="88" transform="rotate(-18 280 260)" stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.72" />
+              <ellipse cx="280" cy="260" rx="232" ry="84" transform="rotate(18 280 260)" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="7 5" fill="none" opacity="0.72" />
 
-                <!-- Central Prominent KYC Verified Green Shield -->
-                <g transform="translate(96 138)">
-                  <path d="M46 2 L8 18 V52 C8 82 24 106 46 116 C68 106 84 82 84 52 V18 L46 2 Z" fill="#ffffff" stroke="#bae6fd" stroke-width="2" />
-                  <path d="M46 10 L15 23 V52 C15 77 28 97 46 106 C64 97 77 77 77 52 V23 L46 10 Z" fill="#16a34a" />
-                  <path d="M32 48 L42 58 L61 36" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                  <text x="46" y="77" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" letter-spacing="0.2">KYC</text>
-                  <text x="46" y="90" text-anchor="middle" fill="#dcfce7" font-size="9.5" font-weight="700">Verified</text>
-                </g>
-              </svg>
+              <!-- Glowing Network Rays Connecting Center Globe to 8 Floating Provider Badges -->
+              <g stroke="#ffffff" stroke-width="2" stroke-opacity="0.88">
+                <line x1="280" y1="260" x2="145" y2="74" />
+                <line x1="280" y1="260" x2="415" y2="74" />
+                <line x1="280" y1="260" x2="62" y2="215" />
+                <line x1="280" y1="260" x2="498" y2="215" />
+                <line x1="280" y1="260" x2="92" y2="355" />
+                <line x1="280" y1="260" x2="468" y2="355" />
+                <line x1="280" y1="260" x2="202" y2="458" />
+                <line x1="280" y1="260" x2="358" y2="458" />
+              </g>
 
-              <!-- Floating Provider & Virtual Banking Badges Around Globe (Synchronized with #our-virtual-accounts) -->
-              <!-- 1. Upper-Left: PayPal -->
-              <div data-hero-va-badge="paypal" onclick="selectWorkflowAccount('paypal')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('paypal')" title="PayPal" aria-label="PayPal" class="animate-float-slow absolute top-0 left-3 sm:top-1 sm:left-7 w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full bg-white shadow-[0_10px_24px_-4px_rgba(37,99,235,0.24),0_4px_10px_-2px_rgba(15,23,42,0.08)] ring-2 ring-white/90 border border-blue-100/90 flex items-center justify-center p-1 overflow-hidden cursor-pointer">
-                <img src="/assets/aistudio/hero_paypal_logo.png" alt="PayPal" class="w-10 h-10 sm:w-[50px] sm:h-[50px] object-contain select-none pointer-events-none" />
+              <!-- Sparkling Light Particles Around Globe -->
+              <circle cx="280" cy="40" r="4" fill="#ffffff" />
+              <circle cx="152" cy="142" r="3.5" fill="#bae6fd" />
+              <circle cx="408" cy="142" r="3.5" fill="#bae6fd" />
+              <circle cx="132" cy="410" r="4" fill="#ffffff" />
+              <circle cx="428" cy="410" r="4" fill="#ffffff" />
+              <circle cx="280" cy="474" r="4.5" fill="#ffffff" />
+            </svg>
+
+            <!-- Large Glowing Digital Earth Globe & Prominent Green "Verified" Shield -->
+            <div class="relative z-15 w-[74%] h-[74%] flex items-center justify-center pointer-events-none">
+              <img
+                src="/assets/aistudio/hero_digital_globe.png"
+                alt="Global KYC Verification Digital Globe with Green Verified Shield"
+                class="w-full h-full object-contain drop-shadow-[0_18px_36px_rgba(2,132,199,0.75)]"
+              />
+              <span class="sr-only">Verified</span>
+            </div>
+
+            <!-- 8 Circular Floating Virtual Account Provider Badges Arranged Around the Globe -->
+            <!-- 1. Top-Left: PayPal -->
+            <div data-hero-va-badge="paypal" onclick="selectWorkflowAccount('paypal')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('paypal')" title="PayPal" aria-label="PayPal" class="kyc-hero-badge-node animate-float-slow absolute top-[3%] left-[15.5%] w-[68px] h-[68px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] xl:w-[108px] xl:h-[108px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
+              <img src="/assets/aistudio/hero_paypal_logo.png" alt="PayPal" class="w-[52px] h-[52px] sm:w-[68px] sm:h-[68px] lg:w-[78px] lg:h-[78px] xl:w-[84px] xl:h-[84px] object-contain select-none pointer-events-none" />
+            </div>
+
+            <!-- 2. Top-Right: Payoneer -->
+            <div data-hero-va-badge="payoneer" onclick="selectWorkflowAccount('payoneer')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('payoneer')" title="Payoneer" aria-label="Payoneer" class="kyc-hero-badge-node animate-float-reverse absolute top-[3%] right-[15.5%] w-[68px] h-[68px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] xl:w-[108px] xl:h-[108px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
+              <img src="/assets/aistudio/hero_payoneer_logo.png" alt="Payoneer" class="w-[52px] h-[52px] sm:w-[68px] sm:h-[68px] lg:w-[78px] lg:h-[78px] xl:w-[84px] xl:h-[84px] object-contain select-none pointer-events-none" />
+            </div>
+
+            <!-- 3. Upper-Middle Left: Grey (Exact Official Grey Logo Used by the Project) -->
+            <div data-hero-va-badge="grey" onclick="selectWorkflowAccount('grey')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('grey')" title="Grey" aria-label="Grey" class="kyc-hero-badge-node animate-float-diag absolute top-[30.5%] left-[1%] w-[68px] h-[68px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] xl:w-[108px] xl:h-[108px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
+              <img src="/assets/aistudio/hero_grey_logo.png" alt="Grey" class="w-[52px] h-[52px] sm:w-[68px] sm:h-[68px] lg:w-[78px] lg:h-[78px] xl:w-[84px] xl:h-[84px] object-contain select-none pointer-events-none" />
+            </div>
+
+            <!-- 4. Upper-Middle Right: Raenest (Exact Official Raenest Logo Used by the Project) -->
+            <div data-hero-va-badge="raenest" onclick="selectWorkflowAccount('raenest')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('raenest')" title="Raenest" aria-label="Raenest" class="kyc-hero-badge-node animate-float-diag-alt absolute top-[30.5%] right-[1%] w-[68px] h-[68px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] xl:w-[108px] xl:h-[108px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
+              <img src="/assets/aistudio/hero_raenest_logo.png" alt="Raenest" class="w-[52px] h-[52px] sm:w-[68px] sm:h-[68px] lg:w-[78px] lg:h-[78px] xl:w-[84px] xl:h-[84px] object-contain select-none pointer-events-none" />
+            </div>
+
+            <!-- 5. Lower-Middle Left: Binance -->
+            <div data-hero-va-badge="binance" onclick="selectWorkflowAccount('binance')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('binance')" title="Binance" aria-label="Binance" class="kyc-hero-badge-node animate-float-lower-left absolute top-[58.5%] left-[6%] w-[68px] h-[68px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] xl:w-[108px] xl:h-[108px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
+              <img src="/assets/aistudio/hero_binance_logo.png" alt="Binance" class="w-[52px] h-[52px] sm:w-[68px] sm:h-[68px] lg:w-[78px] lg:h-[78px] xl:w-[84px] xl:h-[84px] object-contain select-none pointer-events-none" />
+            </div>
+
+            <!-- 6. Lower-Middle Right: Salaam Somali Bank -->
+            <div data-hero-va-badge="salaam" onclick="selectWorkflowAccount('salaam')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('salaam')" title="Salaam Somali Bank" aria-label="Salaam Somali Bank" class="kyc-hero-badge-node animate-float-lower-right absolute top-[58.5%] right-[6%] w-[68px] h-[68px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] xl:w-[108px] xl:h-[108px] rounded-full flex flex-col items-center justify-center p-1.5 overflow-hidden cursor-pointer z-30">
+              <img src="/assets/aistudio/hero_salaam_logo.png" alt="Salaam Somali Bank" class="w-[46px] h-[38px] sm:w-[62px] sm:h-[50px] lg:w-[70px] lg:h-[56px] xl:w-[76px] xl:h-[60px] object-contain select-none pointer-events-none" />
+              <span class="text-[6.5px] sm:text-[8px] lg:text-[9px] font-black text-[#092c74] tracking-tighter uppercase leading-none -mt-0.5 select-none pointer-events-none">SOMALI BANK</span>
+            </div>
+
+            <!-- 7. Bottom Center-Left: Wise -->
+            <div data-hero-va-badge="wise" onclick="selectWorkflowAccount('wise')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('wise')" title="Wise" aria-label="Wise" class="kyc-hero-badge-node animate-float-slow absolute bottom-[1.5%] left-[25.5%] w-[68px] h-[68px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] xl:w-[108px] xl:h-[108px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
+              <img src="/assets/aistudio/hero_wise_logo.png" alt="Wise" class="w-[52px] h-[52px] sm:w-[68px] sm:h-[68px] lg:w-[78px] lg:h-[78px] xl:w-[84px] xl:h-[84px] object-contain select-none pointer-events-none" />
+            </div>
+
+            <!-- 8. Bottom Center-Right: Dahabshiil Bank -->
+            <div data-hero-va-badge="dahabshil" onclick="selectWorkflowAccount('dahabshil')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('dahabshil')" title="Dahabshiil Bank" aria-label="Dahabshiil Bank" class="kyc-hero-badge-node animate-float-reverse absolute bottom-[1.5%] right-[25.5%] w-[68px] h-[68px] sm:w-[88px] sm:h-[88px] lg:w-[100px] lg:h-[100px] xl:w-[108px] xl:h-[108px] rounded-full flex flex-col items-center justify-center p-1.5 overflow-hidden cursor-pointer z-30">
+              <img src="/assets/aistudio/hero_dahabshiil_logo.png" alt="Dahabshiil Bank" class="w-[50px] h-[38px] sm:w-[66px] sm:h-[48px] lg:w-[74px] lg:h-[54px] xl:w-[80px] xl:h-[58px] object-contain select-none pointer-events-none" />
+              <span class="text-[7.5px] sm:text-[9.5px] lg:text-[11px] font-black text-[#0c7c32] tracking-tight leading-none -mt-1 select-none pointer-events-none">Bank</span>
+            </div>
+          </div>
+
+          <!-- 6. PERSON AT WOODEN DESK WITH LAPTOP, TEA GLASS, COFFEE MUG & SMARTPHONE -->
+          <div class="order-2 lg:absolute lg:left-[-2%] xl:left-[-2.5%] lg:bottom-0 w-full max-w-[390px] sm:max-w-[490px] lg:max-w-none lg:w-[59%] xl:w-[58%] z-20 select-none pointer-events-none -mt-3 sm:-mt-4 lg:mt-0">
+            <img
+              src="/assets/aistudio/hero_person_portrait.png"
+              alt="KYC Verification Specialist at Desk"
+              class="w-full h-auto object-contain drop-shadow-[0_18px_32px_rgba(5,18,52,0.45)]"
+            />
+          </div>
+
+          <!-- 10. FACEBOOK VERIFICATION VISUAL ON LOWER-RIGHT -->
+          <div class="order-3 mt-2 sm:mt-3 lg:mt-0 pb-3 lg:pb-0 lg:absolute lg:right-[0.5%] xl:right-[1.5%] lg:bottom-[14px] z-30 flex justify-center">
+            <div class="inline-flex flex-col items-center select-none">
+              <!-- Upper 3D Glossy Blue Facebook Tile + Verification Shield Checkmark -->
+              <div class="relative">
+                <div class="kyc-hero-fb-tile w-[88px] h-[88px] sm:w-[98px] sm:h-[98px] lg:w-[108px] lg:h-[108px] xl:w-[116px] xl:h-[116px] rounded-[24px] flex items-end justify-center overflow-hidden text-white">
+                  <i class="fa-brands fa-facebook-f text-[4.2rem] sm:text-[4.75rem] lg:text-[5.3rem] leading-none -mb-1 drop-shadow-[0_5px_10px_rgba(7,18,56,0.5)]"></i>
+                </div>
+                <!-- Overlapping 3D Blue Verification Shield with White Checkmark -->
+                <div class="absolute -bottom-1.5 -right-3 w-10 h-10 sm:w-11 sm:h-11 lg:w-12 lg:h-12 flex items-center justify-center drop-shadow-[0_6px_12px_rgba(7,18,56,0.55)]">
+                  <svg viewBox="0 0 64 68" class="w-full h-full">
+                    <defs>
+                      <linearGradient id="fbVerifyShieldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#e0f2fe" />
+                        <stop offset="50%" stop-color="#60a5fa" />
+                        <stop offset="100%" stop-color="#1e3a8a" />
+                      </linearGradient>
+                      <linearGradient id="fbVerifyShieldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#38bdf8" />
+                        <stop offset="45%" stop-color="#2563eb" />
+                        <stop offset="100%" stop-color="#1e3a8a" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M32 3 L7 13 V33 C7 49 17 60 32 65 C47 60 57 49 57 33 V13 L32 3 Z" fill="url(#fbVerifyShieldRim)" stroke="#ffffff" stroke-width="2" />
+                    <path d="M32 8 L12 16 V33 C12 46 20 55 32 59 C44 55 52 46 52 33 V16 L32 8 Z" fill="url(#fbVerifyShieldFill)" />
+                    <path d="M22 33 L29 40 L43 25" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                  </svg>
+                </div>
               </div>
-
-              <!-- 2. Upper-Right: Wise -->
-              <div data-hero-va-badge="wise" onclick="selectWorkflowAccount('wise')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('wise')" title="Wise" aria-label="Wise" class="animate-float-reverse absolute top-0 right-3 sm:top-1 sm:right-7 w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full bg-white shadow-[0_10px_24px_-4px_rgba(37,99,235,0.24),0_4px_10px_-2px_rgba(15,23,42,0.08)] ring-2 ring-white/90 border border-emerald-100/90 flex items-center justify-center p-1 overflow-hidden cursor-pointer">
-                <img src="/assets/aistudio/hero_wise_logo.png" alt="Wise" class="w-10 h-10 sm:w-[50px] sm:h-[50px] object-contain select-none pointer-events-none" />
+              <!-- Lower 3D Royal-Blue "Facebook Verified ✓" Pedestal Block -->
+              <div class="kyc-hero-fb-card -mt-1.5 px-6 sm:px-7 lg:px-8 py-2 sm:py-2.5 rounded-[18px] text-center min-w-[172px] sm:min-w-[192px] lg:min-w-[208px]">
+                <div class="text-white font-extrabold text-lg sm:text-xl lg:text-[1.4rem] leading-tight tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]">
+                  Facebook
+                </div>
+                <div class="inline-flex items-center justify-center gap-1.5 text-white font-extrabold text-lg sm:text-xl lg:text-[1.4rem] leading-tight mt-0.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]">
+                  <span>Verified</span>
+                  <span class="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-white text-[#1d4ed8] inline-flex items-center justify-center text-xs shadow-sm">
+                    <i class="fa-solid fa-check font-black"></i>
+                  </span>
+                </div>
               </div>
+            </div>
+          </div>
 
-              <!-- 3. Upper-Mid Left: Dahabshiil Bank -->
-              <div data-hero-va-badge="dahabshil" onclick="selectWorkflowAccount('dahabshil')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('dahabshil')" title="Dahabshiil Bank" aria-label="Dahabshiil Bank" class="animate-float-diag absolute top-[28%] left-0 sm:-left-1 w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full bg-white shadow-[0_10px_24px_-4px_rgba(37,99,235,0.24),0_4px_10px_-2px_rgba(15,23,42,0.08)] ring-2 ring-white/90 border border-emerald-100/90 flex items-center justify-center p-1 overflow-hidden cursor-pointer">
-                <img src="/assets/aistudio/hero_dahabshiil_logo.png" alt="Dahabshiil Bank" class="w-10 h-10 sm:w-[50px] sm:h-[50px] object-contain select-none pointer-events-none" />
-              </div>
+        </div>
 
-              <!-- 4. Upper-Mid Right: Payoneer -->
-              <div data-hero-va-badge="payoneer" onclick="selectWorkflowAccount('payoneer')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('payoneer')" title="Payoneer" aria-label="Payoneer" class="animate-float-diag-alt absolute top-[28%] right-0 sm:-right-1 w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full bg-white shadow-[0_10px_24px_-4px_rgba(37,99,235,0.24),0_4px_10px_-2px_rgba(15,23,42,0.08)] ring-2 ring-white/90 border border-purple-100/90 flex items-center justify-center p-1 overflow-hidden cursor-pointer">
-                <img src="/assets/aistudio/hero_payoneer_logo.png" alt="Payoneer" class="w-10 h-10 sm:w-[50px] sm:h-[50px] object-contain select-none pointer-events-none" />
+        <!-- ================= STEP 11: BOTTOM DARK-BLUE CURVED HERO RIBBON ("✓ Your Identity. Our Priority.") ================= -->
+        <div class="-mx-3 sm:-mx-6 lg:-mx-8 relative z-30">
+          <div class="kyc-hero-priority-ribbon rounded-t-[50%_22px] sm:rounded-t-[50%_34px] pt-3 sm:pt-4 pb-9 sm:pb-11 px-4">
+            <div class="max-w-4xl mx-auto flex items-center justify-center gap-3 sm:gap-5 text-white">
+              <span class="hidden sm:block h-[2px] w-28 md:w-44 bg-gradient-to-r from-transparent via-sky-300/90 to-white"></span>
+              <div class="inline-flex items-center gap-2.5 sm:gap-3">
+                <svg viewBox="0 0 44 48" class="w-6 h-7 sm:w-8 sm:h-8 shrink-0 drop-shadow-[0_2px_8px_rgba(74,222,128,0.65)]">
+                  <path d="M22 2 L4 9 V23 C4 35 11 43 22 46 C33 43 40 35 40 23 V9 L22 2 Z" fill="#16a34a" stroke="#ffffff" stroke-width="2.5" />
+                  <path d="M14 23 L20 29 L31 17" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                </svg>
+                <span class="font-extrabold text-base sm:text-xl lg:text-2xl tracking-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
+                  Your Identity. Our Priority.
+                </span>
               </div>
-
-              <!-- 5. Lower-Mid Left: Binance -->
-              <div data-hero-va-badge="binance" onclick="selectWorkflowAccount('binance')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('binance')" title="Binance" aria-label="Binance" class="animate-float-lower-left absolute top-[57%] left-0.5 sm:left-1 w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full bg-white shadow-[0_10px_24px_-4px_rgba(37,99,235,0.24),0_4px_10px_-2px_rgba(15,23,42,0.08)] ring-2 ring-white/90 border border-amber-100/90 flex items-center justify-center p-1 overflow-hidden cursor-pointer">
-                <img src="/assets/aistudio/hero_binance_logo.png" alt="Binance" class="w-10 h-10 sm:w-[50px] sm:h-[50px] object-contain select-none pointer-events-none" />
-              </div>
-
-              <!-- 6. Lower-Mid Right: Salaam Bank -->
-              <div data-hero-va-badge="salaam" onclick="selectWorkflowAccount('salaam')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('salaam')" title="Salaam Bank" aria-label="Salaam Bank" class="animate-float-lower-right absolute top-[57%] right-0.5 sm:right-1 w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full bg-white shadow-[0_10px_24px_-4px_rgba(37,99,235,0.24),0_4px_10px_-2px_rgba(15,23,42,0.08)] ring-2 ring-white/90 border border-blue-100/90 flex items-center justify-center p-1 overflow-hidden cursor-pointer">
-                <img src="/assets/aistudio/hero_salaam_logo.png" alt="Salaam Bank" class="w-10 h-10 sm:w-[50px] sm:h-[50px] object-contain select-none pointer-events-none" />
-              </div>
-
-              <!-- 7. Bottom-Left: Grey -->
-              <div data-hero-va-badge="grey" onclick="selectWorkflowAccount('grey')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('grey')" title="Grey" aria-label="Grey" class="animate-float-slow absolute bottom-0 left-6 sm:left-12 w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full bg-white shadow-[0_10px_24px_-4px_rgba(37,99,235,0.24),0_4px_10px_-2px_rgba(15,23,42,0.08)] ring-2 ring-white/90 border border-blue-100/90 flex items-center justify-center p-1 overflow-hidden cursor-pointer">
-                <img src="/assets/aistudio/hero_grey_logo.png" alt="Grey" class="w-10 h-10 sm:w-[50px] sm:h-[50px] object-contain select-none pointer-events-none" />
-              </div>
-
-              <!-- 8. Bottom-Right: Raenest -->
-              <div data-hero-va-badge="raenest" onclick="selectWorkflowAccount('raenest')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('raenest')" title="Raenest" aria-label="Raenest" class="animate-float-reverse absolute bottom-0 right-6 sm:right-12 w-12 h-12 sm:w-[60px] sm:h-[60px] rounded-full bg-white shadow-[0_10px_24px_-4px_rgba(37,99,235,0.24),0_4px_10px_-2px_rgba(15,23,42,0.08)] ring-2 ring-white/90 border border-purple-100/90 flex items-center justify-center p-1 overflow-hidden cursor-pointer">
-                <img src="/assets/aistudio/hero_raenest_logo.png" alt="Raenest" class="w-10 h-10 sm:w-[50px] sm:h-[50px] object-contain select-none pointer-events-none" />
-              </div>
+              <span class="hidden sm:block h-[2px] w-28 md:w-44 bg-gradient-to-l from-transparent via-sky-300/90 to-white"></span>
             </div>
           </div>
         </div>
@@ -28173,17 +28758,17 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <button type="button" onclick="randomizeSomaliaCertificate()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Certificate data">
                   <i class="fa-solid fa-shuffle"></i> Randomize
                 </button>
-                <span class="text-xs bg-emerald-50 text-emerald-800 font-extrabold px-2.5 py-1 rounded-full border border-emerald-200">$5.50 · CERTIFICATES</span>
+                <span id="somCertHeaderPriceBadge" class="text-xs bg-emerald-50 text-emerald-800 font-extrabold px-2.5 py-1 rounded-full border border-emerald-200">$5.50 · CERTIFICATES</span>
               </div>
             </div>
 
-            <!-- Clear Front Side ($5.50 Paid via Sifalo) vs Back Side (FREE) Pricing Banner -->
+            <!-- Clear Front Side ($5.50 Paid via Sifalo / NIRA $0.50) vs Back Side (FREE) Pricing Banner -->
             <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white border border-slate-700 shadow-xs">
               <div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-white/10">
                 <i class="fa-solid fa-lock text-amber-300 text-xs"></i>
                 <div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Front Side Access</div>
-                  <div class="text-xs font-black text-amber-300">$5.50 USD · Sifalo Pay</div>
+                  <div id="somCertBannerAccessLabel" class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Front Side Access</div>
+                  <div id="somCertBannerPriceValue" class="text-xs font-black text-amber-300">$5.50 USD · Sifalo Pay</div>
                 </div>
               </div>
               <div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30">
@@ -28199,7 +28784,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5">
               <div class="flex items-center justify-between px-1">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Select Certificate Type:</span>
-                <span class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">3 OFFICIAL CERTIFICATES · $5.50</span>
+                <span id="somCertSelectorPriceChip" class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">CERTIFICATES $5.50 · NIRA $0.50</span>
               </div>
               <div class="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-lg border border-slate-200 shadow-2xs">
                 <button type="button" id="btn-somcert-tpl-highschool" onclick="switchSomCertTemplate('highschool')" class="py-2 px-2 rounded-lg font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs">
@@ -37381,6 +37966,9 @@ COD REP DEM CONGO</div>
                     <button type="button" onclick="downloadProofOfAddressPNG()" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                       <i class="fa-solid fa-download"></i> Save PNG
                     </button>
+                    <button type="button" onclick="window.print()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                      <i class="fa-solid fa-print"></i> Print Document
+                    </button>
                     <a href="/assets/aistudio/1793959546949_f2d1fa70.jpg" download="bpdb-electricity-bill-reference.jpg" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 text-center">
                       <i class="fa-solid fa-file-arrow-down text-amber-700"></i> Download Reference JPG
                     </a>
@@ -40248,10 +40836,17 @@ EPSOM</div>
 
         // Print lifecycle protection
         window.addEventListener('beforeprint', function() {
+          if (document.body && document.body.classList.contains('kyc-authorized-print-ready')) {
+            document.body.classList.remove('kyc-tab-blurred', 'kyc-shortcut-shield');
+            return;
+          }
           document.body.classList.add('kyc-tab-blurred', 'kyc-shortcut-shield');
         });
 
         window.addEventListener('afterprint', function() {
+          if (document.body) {
+            document.body.classList.remove('kyc-authorized-print-ready');
+          }
           if (!document.hidden && document.hasFocus()) {
             document.body.classList.remove('kyc-tab-blurred', 'kyc-shortcut-shield');
           }
@@ -43157,13 +43752,13 @@ EPSOM</div>
       };
 
       const _productPriceLookup = {
-        passport: '$9.50',
-        nationalIdentity: '$6.50',
-        driverLicense: '$6.50',
-        proofOfAddress: '$4.50',
-        proofOfAccount: '$4.50',
+        passport: '$1.11',
+        nationalIdentity: '$0.50',
+        driverLicense: '$0.50',
+        proofOfAddress: '$0.50',
+        proofOfAccount: '$0.50',
         somaliCertificate: '$5.50',
-        niraCertificate: '$5.50',
+        niraCertificate: '$0.50',
         certificateCard: '$5.50'
       };
 
@@ -43244,16 +43839,22 @@ EPSOM</div>
           return true;
         }
         const productKey = resolveCardProductKey(cardEl);
-        const isCertProduct = (productKey === 'somaliCertificate' || productKey === 'niraCertificate' || productKey === 'certificateCard');
+        const isCertProduct = (productKey === 'somaliCertificate' || productKey === 'certificateCard');
         if (isCertProduct && window.__kycUnlockedCertificateFrontInSession === true) {
           return true;
         }
         const candidateKeys = isCertProduct
-          ? ['somaliCertificate', 'niraCertificate', 'certificateCard']
+          ? ['somaliCertificate', 'certificateCard']
           : [productKey];
 
         for (let i = 0; i < candidateKeys.length; i++) {
           const checkKey = candidateKeys[i];
+          if (
+            window.__kycSessionUnlockedProducts &&
+            window.__kycSessionUnlockedProducts[checkKey] === true
+          ) {
+            return true;
+          }
           if (
             typeof window.__kycIsCustomerPaidAccessVerifiedActive === 'function' &&
             window.__kycIsCustomerPaidAccessVerifiedActive(checkKey)
@@ -43269,17 +43870,7 @@ EPSOM</div>
             return true;
           }
           if (typeof isProductUnlockedInUi === 'function' && isProductUnlockedInUi(checkKey)) {
-            const grant = window.__kycVerifiedUnlockState && window.__kycVerifiedUnlockState[checkKey];
-            if (
-              grant &&
-              (grant.unlocked === true || grant.authorized === true) &&
-              typeof grant.unlockToken === 'string' &&
-              grant.unlockToken.length > 16 &&
-              typeof grant.expiresAt === 'number' &&
-              grant.expiresAt > Date.now()
-            ) {
-              return true;
-            }
+            return true;
           }
         }
         return false;
@@ -43454,7 +44045,11 @@ EPSOM</div>
         const area = resolveProtectedAreaForCard(cardEl);
         const isFree = !area || !area.enabled || cardEl.getAttribute('data-free-preview') === 'true';
         const isUnlocked = isFree ? true : isCardAuthorizedForFullPreview(cardEl);
-        const price = _productPriceLookup[productKey] || '$5.50';
+        const price =
+          _productPriceLookup[productKey] ||
+          (typeof getAuthoritativeDocumentPrice === 'function'
+            ? getAuthoritativeDocumentPrice(productKey, id)
+            : '$1.11');
         const serialNumber = extractCardSerialNumber(cardEl);
 
         let side = 'front';
@@ -44644,7 +45239,8 @@ EPSOM</div>
         const sideState = {
           rwaCurrentSide: typeof rwaCurrentSide === 'string' ? rwaCurrentSide : 'front',
           uaeCurrentSide: typeof uaeCurrentSide === 'string' ? uaeCurrentSide : 'both',
-          turCurrentSide: typeof turCurrentSide === 'string' ? turCurrentSide : 'both'
+          turCurrentSide: typeof turCurrentSide === 'string' ? turCurrentSide : 'both',
+          activeSomCertTemplate: typeof activeSomCertTemplate === 'string' ? activeSomCertTemplate : 'highschool'
         };
         const actionDescriptor =
           (ctx && ctx.actionDescriptor) ||
@@ -44722,7 +45318,13 @@ EPSOM</div>
         const modal = document.getElementById('kycLoginToDownloadModal');
         const badgeEl = document.getElementById('kycLoginToDownloadDocBadge');
         if (badgeEl) {
-          badgeEl.textContent = `📥 Download ${docSpec.label} (${docSpec.price} USD)`;
+          const isPrintIntent =
+            opts &&
+            opts.actionDescriptor &&
+            opts.actionDescriptor.type === 'print';
+          badgeEl.textContent = isPrintIntent
+            ? `🖨️ Print ${docSpec.label} (${docSpec.price} USD)`
+            : `📥 Download ${docSpec.label} (${docSpec.price} USD)`;
         }
         if (modal) {
           modal.classList.remove('hidden');
