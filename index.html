@@ -8402,7 +8402,13 @@ var $ = window.$ || (id => document.getElementById(id));
     function resetDrcPhoto() {
       ['drcOutPhotoMain', 'drcOutPhotoSecondary'].forEach(function (id) {
         const el = $(id);
-        if (el) el.setAttribute('src', DRC_DEFAULT_PHOTO);
+        if (el) {
+          el.setAttribute('src', DRC_DEFAULT_PHOTO);
+          if (id === 'drcOutPhotoMain') {
+            el.style.mixBlendMode = 'multiply';
+            el.style.filter = 'contrast(1.03) brightness(1.01)';
+          }
+        }
       });
       const input = $('drcPassPhotoInput');
       if (input) input.value = '';
@@ -8420,7 +8426,13 @@ var $ = window.$ || (id => document.getElementById(id));
             const src = e.target.result;
             ['drcOutPhotoMain', 'drcOutPhotoSecondary'].forEach(function (id) {
               const el = $(id);
-              if (el) el.setAttribute('src', src);
+              if (el) {
+                el.setAttribute('src', src);
+                if (id === 'drcOutPhotoMain') {
+                  el.style.mixBlendMode = 'normal';
+                  el.style.filter = 'none';
+                }
+              }
             });
           };
           reader.readAsDataURL(file);
@@ -10991,7 +11003,11 @@ var $ = window.$ || (id => document.getElementById(id));
     function resetRwaPhoto() {
       rwaCustomPhotoActive = false;
       const main = $('rwaOutPhotoMain');
-      if (main) main.setAttribute('src', RWA_DEFAULT_PHOTO);
+      if (main) {
+        main.setAttribute('src', RWA_DEFAULT_PHOTO);
+        main.style.borderRadius = '50% 50% 48% 48% / 54% 54% 46% 46%';
+        main.style.filter = 'contrast(1.02) saturate(1.04)';
+      }
       const ghost = $('rwaOutGhostPhoto');
       if (ghost) ghost.setAttribute('src', RWA_GHOST);
       const backPhoto = $('rwaOutPhotoBack');
@@ -11076,7 +11092,11 @@ var $ = window.$ || (id => document.getElementById(id));
             rwaCustomPhotoActive = true;
             const src = evt.target.result;
             const main = $('rwaOutPhotoMain');
-            if (main) main.setAttribute('src', src);
+            if (main) {
+              main.setAttribute('src', src);
+              main.style.borderRadius = '2px';
+              main.style.filter = 'none';
+            }
             const ghost = $('rwaOutGhostPhoto');
             if (ghost) ghost.setAttribute('src', src);
             const backPhoto = $('rwaOutPhotoBack');
@@ -14318,7 +14338,10 @@ var $ = window.$ || (id => document.getElementById(id));
     function setUgandaPortrait(srcUrl, isRefExact = false) {
       if ($('ugaPreviewPhoto')) {
         $('ugaPreviewPhoto').src = srcUrl;
-        $('ugaPreviewPhoto').style.filter = isRefExact ? 'none' : 'grayscale(100%) contrast(112%)';
+        $('ugaPreviewPhoto').style.filter = 'none';
+        if ($('ugaPreviewPhoto').parentElement) {
+          $('ugaPreviewPhoto').parentElement.style.borderRadius = isRefExact ? '' : '2px';
+        }
       }
       if ($('ugaGhostPhoto')) {
         $('ugaGhostPhoto').src = srcUrl;
@@ -14914,12 +14937,12 @@ var $ = window.$ || (id => document.getElementById(id));
       const isCustomPhoto = pakCurrentAvatarMode === 'custom' && pakCustomPhotoSrc;
       document.querySelectorAll('.pak-avatar-img').forEach(img => {
         img.src = isCustomPhoto ? pakCustomPhotoSrc : '/assets/aistudio/pakistan_portrait_exact.jpg';
-        img.classList.toggle('grayscale', Boolean(isCustomPhoto));
+        img.classList.remove('grayscale');
         img.classList.remove('hidden');
       });
       document.querySelectorAll('.pak-back-avatar-img').forEach(img => {
         img.src = isCustomPhoto ? pakCustomPhotoSrc : '/assets/aistudio/pakistan_back_portrait_exact.jpg';
-        img.classList.toggle('grayscale', Boolean(isCustomPhoto));
+        img.classList.remove('grayscale');
         img.classList.remove('hidden');
       });
       document.querySelectorAll('.pak-avatar-svg').forEach(svg => {
@@ -15782,6 +15805,7 @@ var $ = window.$ || (id => document.getElementById(id));
 
       document.querySelectorAll('.zaf-avatar-img').forEach(img => {
         img.src = zafIsCustomPhoto ? zafCurrentPhotoSrc : '/assets/aistudio/senegal_cedeao_portrait_exact.png';
+        img.style.filter = zafIsCustomPhoto ? 'none' : 'grayscale(100%) contrast(1.03)';
       });
       const ghostWrap = $('zafGhostCustomWrap');
       const ghostImg = $('zafPreviewGhostPhoto');
@@ -21575,8 +21599,8 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               const o = $('kidPortraitSecurityOverlay');
               if (p) {
                 p.src = ev.target.result;
-                p.style.borderRadius = '46% 46% 40% 40% / 50% 50% 44% 44%';
-                p.style.filter = 'contrast(0.96) saturate(0.85)';
+                p.style.borderRadius = '2px';
+                p.style.filter = 'none';
               }
               if (g) {
                 g.src = ev.target.result;
@@ -21700,7 +21724,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               const src = ev.target.result;
               if ($('ukPassPreviewPhoto')) {
                 $('ukPassPreviewPhoto').src = src;
-                $('ukPassPreviewPhoto').style.filter = 'grayscale(100%) contrast(1.08)';
+                $('ukPassPreviewPhoto').style.filter = 'none';
               }
               if ($('ukPassPreviewColorPhoto')) $('ukPassPreviewColorPhoto').src = src;
               if ($('ukPassPreviewGhostPhoto')) {
@@ -24427,7 +24451,15 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       const urlEl = $(`${p}_photoUrl`);
       if (countryKey === 'tonga' && dtype === 'idcard') {
         tongaUsingSpecimenPortrait = true;
-        if (photoEl) photoEl.src = tongaSpecimenMainPhotoUrl || fallback;
+        if (photoEl) {
+          photoEl.src = tongaSpecimenMainPhotoUrl || fallback;
+          photoEl.style.mixBlendMode = 'multiply';
+          photoEl.style.filter = 'brightness(1.06) contrast(1.04)';
+          if (photoEl.parentElement) {
+            photoEl.parentElement.style.webkitMaskImage = 'radial-gradient(ellipse 56% 52% at 50% 45%, rgba(0,0,0,1) 66%, rgba(0,0,0,0) 100%)';
+            photoEl.parentElement.style.maskImage = 'radial-gradient(ellipse 56% 52% at 50% 45%, rgba(0,0,0,1) 66%, rgba(0,0,0,0) 100%)';
+          }
+        }
         if (ghostEl) ghostEl.src = tongaSpecimenGhostPhotoUrl || fallback;
       } else {
         if (photoEl) {
@@ -24549,6 +24581,13 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             const gw = $(`${p}_outGhostWrap`);
             if (ph) {
               ph.src = ev.target.result;
+              ph.style.mixBlendMode = 'normal';
+              ph.style.filter = 'none';
+              if (ph.parentElement) {
+                ph.parentElement.style.webkitMaskImage = 'none';
+                ph.parentElement.style.maskImage = 'none';
+              }
+              if (countryKey === 'tonga' && docType === 'idcard') tongaUsingSpecimenPortrait = false;
               fitContainedPortraitImg(ph);
             }
             if (gh) gh.src = ev.target.result;
@@ -24570,6 +24609,13 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           const gw = $(`${p}_outGhostWrap`);
           if (ph) {
             ph.src = v;
+            ph.style.mixBlendMode = 'normal';
+            ph.style.filter = 'none';
+            if (ph.parentElement) {
+              ph.parentElement.style.webkitMaskImage = 'none';
+              ph.parentElement.style.maskImage = 'none';
+            }
+            if (countryKey === 'tonga' && docType === 'idcard') tongaUsingSpecimenPortrait = false;
             fitContainedPortraitImg(ph);
           }
           if (gh) gh.src = v;
@@ -31494,7 +31540,7 @@ KISMAYO</span>
                     <section id="ngaDataPage" class="absolute inset-0 w-full h-full pointer-events-none z-10">
                       <!-- Custom Bearer Portrait Overlay (visible when user uploads a custom portrait) -->
                       <div id="ngaCustomPhotoWrap" class="absolute overflow-hidden pointer-events-none transition-opacity" style="left: 5.60%; top: 62.72%; width: 22.40%; height: 19.53%; opacity: 0;">
-                        <img id="ngaPassPreviewPhoto" src="/assets/aistudio/nigeria_passport_portrait.png" alt="Passport Photo" class="w-full h-full object-cover object-top grayscale contrast-95" onerror="this.src='/assets/aistudio/nigeria_passport_portrait.png'">
+                        <img id="ngaPassPreviewPhoto" src="/assets/aistudio/nigeria_passport_portrait.png" alt="Passport Photo" class="w-full h-full object-cover object-top" onerror="this.src='/assets/aistudio/nigeria_passport_portrait.png'">
                       </div>
 
                       <!-- Custom Ghost Portrait Overlay (visible when user uploads a custom portrait) -->
@@ -34019,7 +34065,7 @@ KISMAYO</span>
                          src="/assets/aistudio/zaf_passport_portrait_exact.png"
                          alt="Passport Holder Portrait"
                          class="w-full h-full object-cover object-top"
-                         style="filter: grayscale(100%) contrast(1.04) brightness(1.02);">
+                         style="filter: none;">
                     <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 135 167" preserveAspectRatio="none">
                       <path d="M 0 151 Q 22 145, 45 153 T 90 151 T 135 153" fill="none" stroke="#454a44" stroke-width="1.2" opacity="0.65"/>
                       <path d="M 0 159 Q 22 152, 45 160 T 90 158 T 135 160" fill="none" stroke="#5c625a" stroke-width="1.1" opacity="0.55"/>
@@ -34377,7 +34423,7 @@ KISMAYO</span>
                          src="/assets/aistudio/usa_passport_portrait_top.png"
                          alt="Top Page Color Micro-Text Portrait"
                          class="w-full h-full object-cover object-top"
-                         style="filter: saturate(0.82) contrast(0.96) brightness(1.06);">
+                         style="filter: none;">
                     <!-- Wavy Micro-Text Security Line Pattern Overlay matching top page portrait -->
                     <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-60" viewBox="0 0 167 244" preserveAspectRatio="none">
                       <defs>
@@ -34389,15 +34435,15 @@ KISMAYO</span>
                     </svg>
                   </div>
 
-                  <!-- Custom Bottom-Page Main Grayscale Portrait Overlay (shown when user uploads a custom photo; x=40..180, y=618..819 in 686x973) -->
+                  <!-- Custom Bottom-Page Main Portrait Overlay (shown when user uploads a custom photo; x=40..180, y=618..819 in 686x973) -->
                   <div id="usaPassCustomMainPhotoWrap"
                        class="hidden absolute z-10 overflow-hidden"
                        style="left: 5.83%; top: 63.51%; width: 20.55%; height: 20.66%;">
                     <img id="usaPassPreviewMainPhoto"
                          src="/assets/aistudio/usa_passport_portrait_main.png"
-                         alt="Bio-Data Page Grayscale Portrait"
+                         alt="Bio-Data Page Portrait"
                          class="w-full h-full object-cover object-top"
-                         style="filter: grayscale(100%) contrast(1.08) brightness(0.98);">
+                         style="filter: none;">
                     <!-- Gold Great Seal Hologram Overlay over bottom-right of portrait -->
                     <img src="/assets/aistudio/usa_passport_hologram_overlay.png"
                          alt=""
@@ -36155,7 +36201,7 @@ COD REP DEM CONGO</div>
               <section id="ghaDataPage" class="relative w-full overflow-hidden z-10" style="height: 50%; container-type: inline-size; background: transparent;">
                 <!-- Custom Portrait Overlay (visible when user uploads a custom portrait) -->
                 <div id="ghaCustomPhotoWrap" class="absolute overflow-hidden rounded-[2px] pointer-events-none transition-opacity" style="left: 7.24%; top: 26.00%; width: 25.52%; height: 37.50%; opacity: 0;">
-                  <img id="ghaOutPhotoMain" src="/assets/aistudio/ghana_passport_portrait.png" alt="Bearer portrait" class="w-full h-full object-cover" style="filter: contrast(1.03) sepia(0.06);" onerror="this.src='/assets/aistudio/ghana_passport_portrait.png'">
+                  <img id="ghaOutPhotoMain" src="/assets/aistudio/ghana_passport_portrait.png" alt="Bearer portrait" class="w-full h-full object-cover" onerror="this.src='/assets/aistudio/ghana_passport_portrait.png'">
                 </div>
 
                 <!-- Custom Ghost Portrait Overlay (visible when user uploads a custom portrait) -->
@@ -38498,7 +38544,7 @@ COD REP DEM CONGO</div>
                   <img src="/assets/aistudio/tur_id_front_clean.png" alt="Turkey Identity Card Front Base" draggable="false" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none" />
 
                   <!-- Custom Portrait Overlay (shown when user uploads a custom photo) -->
-                  <div id="turCustomPhotoWrap" style="display: none; position: absolute; left: 5.39%; top: 36.19%; width: 21.86%; height: 49.05%; overflow: hidden; border-radius: 42% / 38%; filter: grayscale(100%) contrast(1.06);">
+                  <div id="turCustomPhotoWrap" style="display: none; position: absolute; left: 5.39%; top: 36.19%; width: 21.86%; height: 49.05%; overflow: hidden; border-radius: 2px; filter: none;">
                     <img id="turOutPhotoMain" src="/assets/aistudio/tur_id_portrait.jpg" alt="Bearer Portrait" draggable="false" class="w-full h-full object-cover object-top pointer-events-none select-none" />
                   </div>
 
