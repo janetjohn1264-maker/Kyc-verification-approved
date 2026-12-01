@@ -45452,18 +45452,16 @@ EPSOM</div>
         if (!cardEl || !cardEl.id || !cardEl.parentNode || meta.isFree) return;
         const cardId = cardEl.id;
         let headerWrap = cardEl.parentNode.querySelector(`:scope > [data-kyc-protected-header-for="${cardId}"]`);
+        const isCardHidden = cardEl.classList.contains('hidden') || cardEl.style.display === 'none';
+        const hideDuplicateBanner = isSecondaryStackedCardWhenFrontVisible(cardEl);
+        const showSerialBadge = Boolean(!isCardHidden && meta.serialNumber && !hideDuplicateBanner);
+
         if (!headerWrap) {
+          if (!showSerialBadge) return;
           headerWrap = document.createElement('div');
           headerWrap.setAttribute('data-kyc-protected-header-for', cardId);
           headerWrap.className = 'kyc-protected-doc-header-wrap no-print';
           headerWrap.innerHTML = `
-            <div class="kyc-protected-doc-status-banner" data-role="status-banner">
-              <span class="kyc-protected-doc-status-left">
-                <i class="fa-solid fa-shield-halved text-amber-600" data-role="status-icon"></i>
-                <span class="kyc-protected-doc-title" data-role="status-title"></span>
-              </span>
-              <span class="kyc-protected-doc-price-pill" data-role="status-pill"></span>
-            </div>
             <div class="kyc-protected-serial-badge" data-role="serial-badge">
               <svg width="16" height="18" viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
                 <path d="M10 1L2 4.5V10.5C2 15.85 5.41 20.82 10 22C14.59 20.82 18 15.85 18 10.5V4.5L10 1Z" fill="#1D63DC"/>
@@ -45475,13 +45473,17 @@ EPSOM</div>
           cardEl.parentNode.insertBefore(headerWrap, cardEl);
         }
 
-        // Sync visibility with cardEl so hidden tab cards never show an orphaned header
-        const isCardHidden = cardEl.classList.contains('hidden') || cardEl.style.display === 'none';
-        const desiredWrapDisplay = isCardHidden ? 'none' : 'flex';
+        // Remove any legacy preview-payment status banner if present
+        const legacyBanner = headerWrap.querySelector('[data-role="status-banner"]');
+        if (legacyBanner && legacyBanner.parentNode) {
+          legacyBanner.parentNode.removeChild(legacyBanner);
+        }
+
+        const desiredWrapDisplay = showSerialBadge ? 'flex' : 'none';
         if (headerWrap.style.display !== desiredWrapDisplay) {
           headerWrap.style.display = desiredWrapDisplay;
         }
-        if (isCardHidden) return;
+        if (!showSerialBadge) return;
 
         // Match max-width of the card if specified via inline style or Tailwind class
         const surfaceEl = getCardVisualSurface(cardEl) || cardEl;
@@ -45491,67 +45493,15 @@ EPSOM</div>
           headerWrap.style.maxWidth = targetMaxWidth;
         }
 
-        const bannerEl = headerWrap.querySelector('[data-role="status-banner"]');
-        const iconEl = headerWrap.querySelector('[data-role="status-icon"]');
-        const titleEl = headerWrap.querySelector('[data-role="status-title"]');
-        const pillEl = headerWrap.querySelector('[data-role="status-pill"]');
         const serialBadgeEl = headerWrap.querySelector('[data-role="serial-badge"]');
         const serialTextEl = headerWrap.querySelector('[data-role="serial-text"]');
-
-        const hideDuplicateBanner = isSecondaryStackedCardWhenFrontVisible(cardEl);
-        if (bannerEl) {
-          const desiredBannerDisplay = hideDuplicateBanner ? 'none' : 'flex';
-          if (bannerEl.style.display !== desiredBannerDisplay) {
-            bannerEl.style.display = desiredBannerDisplay;
-          }
-          const hasUnlockedClass = bannerEl.classList.contains('is-unlocked');
-          if (meta.isUnlocked && !hasUnlockedClass) {
-            bannerEl.classList.add('is-unlocked');
-          } else if (!meta.isUnlocked && hasUnlockedClass) {
-            bannerEl.classList.remove('is-unlocked');
-          }
-        }
-
-        if (iconEl) {
-          const expectedIconClass = meta.isUnlocked
-            ? 'fa-solid fa-circle-check text-emerald-600'
-            : 'fa-solid fa-shield-halved text-amber-600';
-          if (iconEl.className !== expectedIconClass) {
-            iconEl.className = expectedIconClass;
-          }
-        }
-
-        if (titleEl) {
-          const expectedTitle = meta.isUnlocked
-            ? `${meta.documentTitle} (Unlocked · Full Document Ready)`
-            : `${meta.documentTitle} (Protected Before Payment)`;
-          if (titleEl.textContent !== expectedTitle) {
-            titleEl.textContent = expectedTitle;
-          }
-        }
-
-        if (pillEl) {
-          const expectedPill = meta.isUnlocked
-            ? 'PAID · UNLOCKED'
-            : `${meta.price} USD - Sifalo Pay`;
-          if (pillEl.textContent !== expectedPill) {
-            pillEl.textContent = expectedPill;
-          }
-        }
-
         if (serialBadgeEl && serialTextEl) {
-          if (meta.serialNumber && !hideDuplicateBanner) {
-            if (serialBadgeEl.style.display !== 'flex') {
-              serialBadgeEl.style.display = 'flex';
-            }
-            const expectedSerialLabel = `Serial Number: ${meta.serialNumber}`;
-            if (serialTextEl.textContent !== expectedSerialLabel) {
-              serialTextEl.textContent = expectedSerialLabel;
-            }
-          } else {
-            if (serialBadgeEl.style.display !== 'none') {
-              serialBadgeEl.style.display = 'none';
-            }
+          if (serialBadgeEl.style.display !== 'flex') {
+            serialBadgeEl.style.display = 'flex';
+          }
+          const expectedSerialLabel = `Serial Number: ${meta.serialNumber}`;
+          if (serialTextEl.textContent !== expectedSerialLabel) {
+            serialTextEl.textContent = expectedSerialLabel;
           }
         }
       }
