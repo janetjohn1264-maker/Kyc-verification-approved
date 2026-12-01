@@ -119,7 +119,7 @@
       #proof-of-address-bill-card, #somalia-proof-of-account-card, #poa-wise-card, #proof-of-account-card, #poa-revolut-card { width: 100%!important; max-width: 175mm!important; margin: 0 auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #somali-smart-id-card { width: 100%!important; max-width: 135mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #ethiopia-fayda-card { width: 100%!important; max-width: 160mm!important; margin: 0 auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; }
-      #kenya-id-front, #kenya-id-back, #kenya-nid-front, #kenya-nid-back { width: 100%!important; max-width: 135mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
+      #kenya-id-front, #kenya-id-back, #kenya-nid-front, #kenya-nid-back, #ghana-id-front, #ghana-id-back { width: 100%!important; max-width: 135mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #somalia-driverlicense-card { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #newzealand-driverlicense-front, #newzealand-driverlicense-back, #tonga-id-front, #tonga-id-back { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #nigeria-id-card { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
@@ -1578,7 +1578,8 @@
       'kiribati-id-back',
       'newzealand-driverlicense-back',
       'somalia-highschool-cert-back-card',
-      'certcard-highschool-back-specimen'
+      'certcard-highschool-back-specimen',
+      'ghana-id-back'
     ]);
 
     function isElVisiblyRenderedInView(el, boundaryEl) {
@@ -1674,6 +1675,11 @@
         const bw = document.getElementById('nzDlBackCardWrap');
         return Boolean(fw && fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
       }
+      if (vid === 'ghana-idcard-view') {
+        const fw = document.getElementById('ghaVoterFrontCardWrap');
+        const bw = document.getElementById('ghaVoterBackCardWrap');
+        return Boolean(fw && fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
       const visibleCards = Array.from(
         viewEl.querySelectorAll(
           'article[id], [id$="-passport-card"], [id$="-id-front"], [id$="-id-back"], [id$="-nid-front"], [id$="-nid-back"], [id$="-driverlicense-front"], [id$="-driverlicense-back"], .kyc-protected-surface[id]'
@@ -1724,6 +1730,11 @@
         const bw = document.getElementById('nzDlBackCardWrap');
         return Boolean(fw && !fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
       }
+      if (vid === 'ghana-idcard-view') {
+        const fw = document.getElementById('ghaVoterFrontCardWrap');
+        const bw = document.getElementById('ghaVoterBackCardWrap');
+        return Boolean(fw && !fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
       const visibleCards = Array.from(
         viewEl.querySelectorAll(
           'article[id], [id$="-id-front"], [id$="-id-back"], [id$="-nid-front"], [id$="-nid-back"], [id$="-driverlicense-front"], [id$="-driverlicense-back"], .kyc-protected-surface[id]'
@@ -1743,6 +1754,7 @@
           /^exportFreeCertBackPNG\s*\(/i.test(onclickRaw) ||
           /^downloadKidBackPNG\s*\(/i.test(onclickRaw) ||
           /^downloadKenyaNidBackPNG\s*\(/i.test(onclickRaw) ||
+          /^downloadGhanaVoterBackPNG\s*\(/i.test(onclickRaw) ||
           /^download[A-Za-z0-9_]*BackPNG\s*\(/i.test(onclickRaw) ||
           /^downloadUaeCardPNG\s*\(\s*['"]back['"]/i.test(onclickRaw) ||
           /^downloadTurCardPNG\s*\(\s*['"]back['"]/i.test(onclickRaw) ||
@@ -1779,8 +1791,10 @@
       if (
         /^downloadKidBothPNG\s*\(/i.test(onclickRaw) ||
         /^downloadKenyaNidBothPNG\s*\(/i.test(onclickRaw) ||
+        /^downloadGhanaVoterBothPNG\s*\(/i.test(onclickRaw) ||
         /^downloadKidPNG\s*\(/i.test(onclickRaw) ||
         /^downloadKenyaNidPNG\s*\(/i.test(onclickRaw) ||
+        /^downloadGhanaVoterPNG\s*\(/i.test(onclickRaw) ||
         /both\s*sides/i.test(origLabel)
       ) {
         return true;
@@ -1976,10 +1990,22 @@
         rawType = 'passport';
       }
       const spec = KYC_SIFALO_DOC_CATALOG[rawType];
+      let resolvedLabel = spec.label;
+      if (rawType === 'idcard') {
+        const ghaVoterView = document.getElementById('ghana-idcard-view');
+        const fromGhaBtn = Boolean(triggerBtn && typeof triggerBtn.closest === 'function' && triggerBtn.closest('#ghana-idcard-view'));
+        const isGhaVoterActive = fromGhaBtn || Boolean(
+          ghaVoterView && !ghaVoterView.classList.contains('hidden') &&
+          typeof currentCountry === 'string' && currentCountry === 'ghana'
+        );
+        if (isGhaVoterActive) {
+          resolvedLabel = 'Ghana Voter Card';
+        }
+      }
       return {
         rawType,
         productKey: spec.productKey,
-        label: spec.label,
+        label: resolvedLabel,
         price: spec.price,
         methodsText: spec.methodsText
       };
@@ -2950,7 +2976,11 @@
       'downloadSomLicPNG',
       'downloadNzDlPNG',
       'downloadOceaniaPNG',
-      'downloadCertificateCardPNG'
+      'downloadCertificateCardPNG',
+      'downloadGhanaVoterFrontPNG',
+      'downloadGhanaVoterBackPNG',
+      'downloadGhanaVoterBothPNG',
+      'downloadGhanaVoterPNG'
     ]);
 
     function parseOnclickSavePngDescriptor(onclickAttr) {
@@ -5573,10 +5603,10 @@ var $ = window.$ || (id => document.getElementById(id));
         idStandard: 'Next-Generation Canadian e-Passport (Polycarbonate Bio-Page)'
       },
       ghana: {
-        authority: 'Ministry of Foreign Affairs & Regional Integration · Republic of Ghana',
-        portalName: 'Ghana Passport Office Portal',
+        authority: 'Ministry of Foreign Affairs & Electoral Commission of Ghana (EC)',
+        portalName: 'Ghana Passport Office & Electoral Commission Portal',
         portalUrl: 'https://passport.mfa.gov.gh',
-        idStandard: 'ECOWAS / Republic of Ghana Biometric e-Passport (GHA)'
+        idStandard: 'ECOWAS Biometric e-Passport & Electoral Commission Voter Card (GHA)'
       },
       rwanda: {
         authority: 'National Identification Agency (NIDA) · Republic of Rwanda',
@@ -5851,6 +5881,9 @@ var $ = window.$ || (id => document.getElementById(id));
       if (viewEl.id === 'kenya-nationalid-view') {
         return '/assets/aistudio/kenya_maisha_front_plate.png';
       }
+      if (viewEl.id === 'ghana-idcard-view') {
+        return '/assets/aistudio/1796112117949_93f093b7.jpg';
+      }
       if (viewEl.id === 'somalia-idcard-view') {
         return '/assets/aistudio/uk_bearer_portrait.png';
       }
@@ -5893,7 +5926,7 @@ var $ = window.$ || (id => document.getElementById(id));
 
       const categoryLabels = {
         passport: 'Passport',
-        idcard: countryKey === 'kenya' ? 'Kenya Refugee ID Card' : 'National Identity Card',
+        idcard: countryKey === 'kenya' ? 'Kenya Refugee ID Card' : (countryKey === 'ghana' ? 'Ghana Voter Card' : 'National Identity Card'),
         nationalid: 'Kenya National Identity Card',
         somalicertificate: 'Certificates',
         niracertificate: 'Certificates',
@@ -5933,6 +5966,10 @@ var $ = window.$ || (id => document.getElementById(id));
         'kenya-nationalid-view': {
           name: 'Kenya National Identity Card',
           description: `Republic of Kenya · Maisha Namba National Identity Card Accepted by ${providerMeta.name}`
+        },
+        'ghana-idcard-view': {
+          name: 'Ghana Voter Card',
+          description: `Republic of Ghana · Electoral Commission of Ghana Voter Card Accepted by ${providerMeta.name}`
         },
         'nigeria-doc-view': {
           name: 'Nigeria NIMC National Identity Card',
@@ -6187,6 +6224,7 @@ var $ = window.$ || (id => document.getElementById(id));
         'germany:passport': () => { if (typeof updateDeuPreview === 'function') updateDeuPreview(); },
         'canada:passport': () => { if (typeof updateCanPreview === 'function') updateCanPreview(); },
         'ghana:passport': () => { if (typeof updateGhaPreview === 'function') updateGhaPreview(); },
+        'ghana:idcard': () => { if (typeof updateGhanaVoterPreview === 'function') updateGhanaVoterPreview(); },
         'rwanda:idcard': () => { if (typeof updateRwaIdPreview === 'function') updateRwaIdPreview(); },
         'nepal:passport': () => { if (typeof updateNplPreview === 'function') updateNplPreview(); },
         'malawi:passport': () => { if (typeof updateMwiPreview === 'function') updateMwiPreview(); },
@@ -6583,7 +6621,7 @@ var $ = window.$ || (id => document.getElementById(id));
           : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
         const displayTitleByType = {
-          idcard: resolvedCountryKey === 'kenya' ? 'Kenya Refugee ID Card' : 'National Identity Card',
+          idcard: resolvedCountryKey === 'kenya' ? 'Kenya Refugee ID Card' : (resolvedCountryKey === 'ghana' ? 'Ghana Voter Card' : 'National Identity Card'),
           nationalid: 'Kenya National Identity Card',
           passport: 'Passport',
           somalicertificate: 'Certificates',
@@ -7342,6 +7380,8 @@ var $ = window.$ || (id => document.getElementById(id));
         }
         if (currentCountry === 'somalia') {
           if (typeof updateSomSmartIdPreview === 'function') updateSomSmartIdPreview();
+        } else if (currentCountry === 'ghana') {
+          if (typeof updateGhanaVoterPreview === 'function') updateGhanaVoterPreview();
         }
       } else if (docType === 'nationalid') {
         if (idTab) {
@@ -7421,7 +7461,7 @@ var $ = window.$ || (id => document.getElementById(id));
       }
       const docTitles = {
         passport: 'Passport Selected',
-        idcard: currentCountry === 'kenya' ? 'Kenya Refugee ID Selected' : 'National ID Selected',
+        idcard: currentCountry === 'kenya' ? 'Kenya Refugee ID Selected' : (currentCountry === 'ghana' ? 'Ghana Voter Card Selected' : 'National ID Selected'),
         nationalid: 'Kenya National Identity Card Selected',
         somalicertificate: 'Certificates Selected',
         niracertificate: 'Certificates Selected',
@@ -7432,7 +7472,7 @@ var $ = window.$ || (id => document.getElementById(id));
       };
       const docDescs = {
         passport: 'official biometric passport',
-        idcard: currentCountry === 'kenya' ? 'Republic of Kenya Refugee ID Card' : 'official national ID card',
+        idcard: currentCountry === 'kenya' ? 'Republic of Kenya Refugee ID Card' : (currentCountry === 'ghana' ? 'Electoral Commission of Ghana Voter Card' : 'official national ID card'),
         nationalid: 'Republic of Kenya Maisha Namba National Identity Card',
         somalicertificate: 'Unified Certificates (High School Certificate, NIRA Certificate & PEFA Certificate)',
         niracertificate: 'Unified Certificates (High School Certificate, NIRA Certificate & PEFA Certificate)',
@@ -7624,7 +7664,8 @@ var $ = window.$ || (id => document.getElementById(id));
         if (poaRadio) poaRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
         if (typeof updateBgdPreview === 'function') updateBgdPreview();
       } else if (countryKey === 'ghana') {
-        currentDocType = 'passport';
+        const isVoterMode = (options.preferredDocType === 'idcard');
+        currentDocType = isVoterMode ? 'idcard' : 'passport';
         const passTab = $('tab-doc-passport');
         const idTab = $('tab-doc-idcard');
         const dlTab = $('tab-doc-driverlicense');
@@ -7635,17 +7676,26 @@ var $ = window.$ || (id => document.getElementById(id));
         const dlRadio = $('driverlicense-radio-indicator');
         const refRadio = $('refugeecard-radio-indicator');
         const poaRadio = $('proofofaccount-radio-indicator');
-        if (passTab) passTab.className = "doc-type-card text-left p-4 sm:p-5 rounded-2xl border-2 border-amber-600 bg-gradient-to-br from-amber-50/90 via-white to-emerald-50/30 text-slate-900 shadow-md ring-2 ring-amber-500/20 transition-all cursor-pointer relative group";
-        if (idTab) idTab.className = "doc-type-card text-left p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/20 text-slate-700 shadow-xs transition-all cursor-pointer relative group";
+        if (passTab) passTab.className = !isVoterMode
+          ? "doc-type-card text-left p-4 sm:p-5 rounded-2xl border-2 border-amber-600 bg-gradient-to-br from-amber-50/90 via-white to-emerald-50/30 text-slate-900 shadow-md ring-2 ring-amber-500/20 transition-all cursor-pointer relative group"
+          : "doc-type-card text-left p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/20 text-slate-700 shadow-xs transition-all cursor-pointer relative group";
+        if (idTab) idTab.className = isVoterMode
+          ? "doc-type-card text-left p-4 sm:p-5 rounded-2xl border-2 border-blue-600 bg-gradient-to-br from-blue-50/90 via-sky-50/30 to-white text-slate-900 shadow-md ring-2 ring-blue-500/20 transition-all cursor-pointer relative group"
+          : "doc-type-card text-left p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/20 text-slate-700 shadow-xs transition-all cursor-pointer relative group";
         if (dlTab) dlTab.className = "doc-type-card text-left p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white hover:border-sky-300 hover:bg-sky-50/20 text-slate-700 shadow-xs transition-all cursor-pointer relative group";
         if (refTab) refTab.className = "doc-type-card text-left p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50/20 text-slate-700 shadow-xs transition-all cursor-pointer relative group";
         if (poaTab) poaTab.className = "doc-type-card text-left p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white hover:border-slate-800 hover:bg-slate-50/60 text-slate-700 shadow-xs transition-all cursor-pointer relative group";
-        if (passRadio) passRadio.className = "w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0";
-        if (idRadio) idRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
+        if (passRadio) passRadio.className = !isVoterMode
+          ? "w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0"
+          : "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
+        if (idRadio) idRadio.className = isVoterMode
+          ? "w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0"
+          : "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
         if (dlRadio) dlRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
         if (refRadio) refRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
         if (poaRadio) poaRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
         if (typeof updateGhaPreview === 'function') updateGhaPreview();
+        if (typeof updateGhanaVoterPreview === 'function') updateGhanaVoterPreview();
       } else if (countryKey === 'canada') {
         currentDocType = 'passport';
         const passTab = $('tab-doc-passport');
@@ -8334,6 +8384,7 @@ var $ = window.$ || (id => document.getElementById(id));
       const deuPassView = $('germany-passport-view');
       const canPassView = $('canada-passport-view');
       const ghaPassView = $('ghana-passport-view');
+      const ghaIdView = $('ghana-idcard-view');
       const rwandaDocView = $('rwanda-doc-view');
       const nplPassView = $('nepal-passport-view');
       const mwiPassView = $('malawi-passport-view');
@@ -8374,6 +8425,7 @@ var $ = window.$ || (id => document.getElementById(id));
       if (deuPassView) deuPassView.classList.add('hidden');
       if (canPassView) canPassView.classList.add('hidden');
       if (ghaPassView) ghaPassView.classList.add('hidden');
+      if (ghaIdView) ghaIdView.classList.add('hidden');
       if (rwandaDocView) rwandaDocView.classList.add('hidden');
       if (nplPassView) nplPassView.classList.add('hidden');
       if (mwiPassView) mwiPassView.classList.add('hidden');
@@ -8460,7 +8512,11 @@ var $ = window.$ || (id => document.getElementById(id));
       } else if (currentCountry === 'rwanda') {
         if (typeof randomizeRwaId === 'function') randomizeRwaId();
       } else if (currentCountry === 'ghana') {
-        if (typeof randomizeGhaPassport === 'function') randomizeGhaPassport();
+        if (currentDocType === 'idcard' && typeof randomizeGhanaVoterCard === 'function') {
+          randomizeGhanaVoterCard();
+        } else if (typeof randomizeGhaPassport === 'function') {
+          randomizeGhaPassport();
+        }
       } else if (currentCountry === 'canada') {
         if (typeof randomizeCanPassport === 'function') randomizeCanPassport();
       } else if (currentCountry === 'germany') {
@@ -10525,6 +10581,510 @@ var $ = window.$ || (id => document.getElementById(id));
       document.addEventListener('DOMContentLoaded', initGhaPassport);
     } else {
       initGhaPassport();
+    }
+
+    // ================= GHANA VOTER CARD (ELECTORAL COMMISSION OF GHANA) CONTROLLER =================
+    const GHANA_VOTER_DEFAULT_PHOTO = '/assets/aistudio/ghana_voter_portrait.png';
+    const GHANA_VOTER_SAMPLE = {
+      surname: 'OWUSU',
+      othernames: 'FELIX BONSU',
+      sex: 'MALE',
+      dob: '1995/03/01',
+      pollingCode: 'F130916',
+      regDate: '2020/07/15',
+      vin: '8333004199',
+      backRegDate: '15/07/20',
+      age: '25',
+      backName: 'FELIX BONSU OWUSU',
+      address: 'AH-1324-8920',
+      town: 'ASAMANG',
+      district: 'ATWIMA NWABIAGYA'
+    };
+
+    let ghaVoterBackNameCustom = false;
+    let ghaVoterBackRegDateCustom = false;
+    let ghaVoterBackAgeCustom = false;
+
+    function getGhanaCoatOfArmsSvg(isWatermark) {
+      const opacityStroke = isWatermark ? 'rgba(30,41,59,0.55)' : '#1e293b';
+      const goldFill = isWatermark ? 'rgba(100,116,139,0.5)' : '#d9a429';
+      const darkGold = isWatermark ? 'rgba(71,85,105,0.45)' : '#a87818';
+      const shieldBlue = isWatermark ? 'rgba(100,116,139,0.35)' : '#2563a8';
+      const shieldGreen = isWatermark ? 'rgba(100,116,139,0.35)' : '#15803d';
+      const ribbonRed = isWatermark ? 'rgba(100,116,139,0.4)' : '#c81e2b';
+      const starFill = isWatermark ? 'rgba(30,41,59,0.5)' : '#111827';
+      return `<svg viewBox="0 0 120 110" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Crest Black Star & Torse -->
+        <polygon points="60,3 63.2,12 72.5,12 65,17.4 67.8,26.2 60,20.8 52.2,26.2 55,17.4 47.5,12 56.8,12" fill="${starFill}" stroke="${goldFill}" stroke-width="1.3"/>
+        <rect x="47" y="27" width="26" height="4.2" rx="2" fill="${goldFill}" stroke="${opacityStroke}" stroke-width="0.9"/>
+        <!-- Left Eagle Supporter -->
+        <path d="M40,40 C26,33 13,34 6,42 C10,47 16,50 23,51 C14,55 11,62 15,67 C22,68 29,65 34,60 C31,69 27,76 23,82 L31,84 C36,78 40,70 43,62 Z" fill="${goldFill}" stroke="${darkGold}" stroke-width="1.1"/>
+        <circle cx="34" cy="36" r="4.5" fill="${goldFill}" stroke="${darkGold}" stroke-width="1"/>
+        <path d="M30,35 L25,37 L30,39 Z" fill="${darkGold}"/>
+        <!-- Right Eagle Supporter -->
+        <path d="M80,40 C94,33 107,34 114,42 C110,47 104,50 97,51 C106,55 109,62 105,67 C98,68 91,65 86,60 C89,69 93,76 97,82 L89,84 C84,78 80,70 77,62 Z" fill="${goldFill}" stroke="${darkGold}" stroke-width="1.1"/>
+        <circle cx="86" cy="36" r="4.5" fill="${goldFill}" stroke="${darkGold}" stroke-width="1"/>
+        <path d="M90,35 L95,37 L90,39 Z" fill="${darkGold}"/>
+        <!-- Central Shield -->
+        <path d="M41,33 L79,33 L79,61 C79,75 60,86 60,86 C60,86 41,75 41,61 Z" fill="#f8fafc" stroke="${opacityStroke}" stroke-width="1.4"/>
+        <!-- Shield Quadrants -->
+        <path d="M42.5,34.5 L57,34.5 L57,54 L42.5,54 Z" fill="${shieldBlue}"/>
+        <path d="M63,34.5 L77.5,34.5 L77.5,54 L63,54 Z" fill="${shieldBlue}"/>
+        <path d="M42.5,59 L57,59 L57,79 C50,74 44,67 42.5,59 Z" fill="${shieldBlue}"/>
+        <path d="M63,59 L77.5,59 C76,67 70,74 63,79 Z" fill="${goldFill}"/>
+        <!-- St. George Green Cross with Gold Fimbriation -->
+        <rect x="57" y="34" width="6" height="49" fill="${shieldGreen}" stroke="${goldFill}" stroke-width="0.9"/>
+        <rect x="42" y="53.5" width="36" height="5.5" fill="${shieldGreen}" stroke="${goldFill}" stroke-width="0.9"/>
+        <!-- Center Golden Lion Emblem -->
+        <circle cx="60" cy="56.2" r="2.8" fill="${goldFill}" stroke="${darkGold}" stroke-width="0.6"/>
+        <!-- Quadrant Details (Crossed Sword/Staff, Castle, Cocoa, Mine) -->
+        <line x1="46" y1="38" x2="54" y2="50" stroke="${goldFill}" stroke-width="1.5"/>
+        <line x1="54" y1="38" x2="46" y2="50" stroke="${goldFill}" stroke-width="1.5"/>
+        <rect x="66" y="42" width="8" height="8" fill="#e2e8f0" stroke="${opacityStroke}" stroke-width="0.7"/>
+        <circle cx="50" cy="66" r="3.4" fill="${shieldGreen}" stroke="${goldFill}" stroke-width="0.8"/>
+        <path d="M67,71 L70,63 L73,71 Z" fill="${darkGold}"/>
+        <!-- Freedom and Justice Banner -->
+        <path d="M23,86 Q60,96 97,86 L94,95 Q60,104 26,95 Z" fill="${ribbonRed}" stroke="${goldFill}" stroke-width="1.1"/>
+        <text x="60" y="94.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.3" font-weight="800" fill="#ffffff" letter-spacing="0.3">FREEDOM AND JUSTICE</text>
+      </svg>`;
+    }
+
+    function getGhanaFlagSvg() {
+      return `<svg viewBox="0 0 90 60" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="0" y="0" width="90" height="20" fill="#cf1126"/>
+        <rect x="0" y="20" width="90" height="20" fill="#f6d219"/>
+        <rect x="0" y="40" width="90" height="20" fill="#0d6e3f"/>
+        <polygon points="45,21.8 47.4,28.8 54.8,28.8 48.8,33.2 51.1,40.2 45,35.9 38.9,40.2 41.2,33.2 35.2,28.8 42.6,28.8" fill="#111111"/>
+      </svg>`;
+    }
+
+    function renderGhanaVoterQrSvg(seedText) {
+      const size = 25;
+      const grid = Array.from({ length: size }, () => Array(size).fill(0));
+      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      const placeFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            reserved[rr][cc] = true;
+            if (r === -1 || r === 7 || c === -1 || c === 7) {
+              grid[rr][cc] = 0;
+            } else if (r === 0 || r === 6 || c === 0 || c === 6) {
+              grid[rr][cc] = 1;
+            } else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) {
+              grid[rr][cc] = 1;
+            } else {
+              grid[rr][cc] = 0;
+            }
+          }
+        }
+      };
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      // Alignment pattern at (size - 9, size - 9) = (16, 16)
+      for (let r = -2; r <= 2; r++) {
+        for (let c = -2; c <= 2; c++) {
+          const rr = 18 + r;
+          const cc = 18 + c;
+          reserved[rr][cc] = true;
+          grid[rr][cc] = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0;
+        }
+      }
+
+      // Timing patterns
+      for (let i = 8; i < size - 8; i++) {
+        if (!reserved[6][i]) {
+          reserved[6][i] = true;
+          grid[6][i] = i % 2 === 0 ? 1 : 0;
+        }
+        if (!reserved[i][6]) {
+          reserved[i][6] = true;
+          grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+      }
+
+      let hash = 2166136261;
+      const str = String(seedText || '8333004199');
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619) >>> 0;
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (reserved[r][c]) continue;
+          hash ^= ((r + 1) * 31 + (c + 1) * 17) >>> 0;
+          hash = Math.imul(hash ^ (hash >>> 13), 1597334677) >>> 0;
+          grid[r][c] = (hash & 1) ? 1 : 0;
+        }
+      }
+
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c]) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" class="w-full h-full block" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${size}" height="${size}" fill="#ffffff"/><g fill="#16203a">${rects}</g></svg>`;
+    }
+
+    function formatBackRegDateFromFront(frontDate) {
+      const m = String(frontDate || '').trim().match(/^(\d{4})[\/-](\d{2})[\/-](\d{2})$/);
+      if (!m) return String(frontDate || '15/07/20');
+      return `${m[3]}/${m[2]}/${m[1].slice(2)}`;
+    }
+
+    function computeAgeFromDobAndReg(dobStr, regStr) {
+      const dm = String(dobStr || '').trim().match(/^(\d{4})[\/-](\d{2})[\/-](\d{2})$/);
+      const rm = String(regStr || '').trim().match(/^(\d{4})[\/-](\d{2})[\/-](\d{2})$/);
+      if (!dm) return '25';
+      const by = parseInt(dm[1], 10);
+      const bm = parseInt(dm[2], 10);
+      const bd = parseInt(dm[3], 10);
+      const ry = rm ? parseInt(rm[1], 10) : 2020;
+      const rmo = rm ? parseInt(rm[2], 10) : 7;
+      const rd = rm ? parseInt(rm[3], 10) : 15;
+      let age = ry - by;
+      if (rmo < bm || (rmo === bm && rd < bd)) age -= 1;
+      return String(Math.max(18, Math.min(99, age)));
+    }
+
+    function setGhanaVoterDisplayMode(mode) {
+      const m = (mode === 'front' || mode === 'back') ? mode : 'both';
+      const frontWrap = $('ghaVoterFrontCardWrap');
+      const backWrap = $('ghaVoterBackCardWrap');
+      const btnBoth = $('btn-ghavoter-both');
+      const btnFront = $('btn-ghavoter-front');
+      const btnBack = $('btn-ghavoter-back');
+      if (frontWrap) frontWrap.classList.toggle('hidden', m === 'back');
+      if (backWrap) backWrap.classList.toggle('hidden', m === 'front');
+
+      const activeCls = 'px-2.5 py-1 rounded-md text-xs font-bold bg-blue-700 text-white shadow-xs cursor-pointer transition-all';
+      const inactiveCls = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer transition-all';
+      if (btnBoth) btnBoth.className = m === 'both' ? activeCls : inactiveCls;
+      if (btnFront) btnFront.className = m === 'front' ? activeCls : inactiveCls;
+      if (btnBack) btnBack.className = m === 'back' ? activeCls : inactiveCls;
+
+      if (typeof window.__kycSchedulePreviewProtectionPass === 'function') {
+        window.__kycSchedulePreviewProtectionPass();
+      }
+    }
+
+    function onGhanaVoterFrontEdit(sourceField) {
+      const sur = ($('ghaVoterInputSurname')?.value || '').toUpperCase().trim();
+      const oth = ($('ghaVoterInputOthernames')?.value || '').toUpperCase().trim();
+      const reg = ($('ghaVoterInputRegDate')?.value || '').trim();
+      const dob = ($('ghaVoterInputDob')?.value || '').trim();
+
+      if ((sourceField === 'surname' || sourceField === 'othernames') && !ghaVoterBackNameCustom && $('ghaVoterInputBackName')) {
+        $('ghaVoterInputBackName').value = [oth, sur].filter(Boolean).join(' ');
+      }
+      if (sourceField === 'regDate' && !ghaVoterBackRegDateCustom && $('ghaVoterInputBackRegDate')) {
+        $('ghaVoterInputBackRegDate').value = formatBackRegDateFromFront(reg);
+      }
+      if ((sourceField === 'dob' || sourceField === 'regDate') && !ghaVoterBackAgeCustom && $('ghaVoterInputAge')) {
+        $('ghaVoterInputAge').value = computeAgeFromDobAndReg(dob, reg);
+      }
+      updateGhanaVoterPreview();
+    }
+
+    function onGhanaVoterBackEdit(sourceField) {
+      if (sourceField === 'backName') ghaVoterBackNameCustom = true;
+      if (sourceField === 'backRegDate') ghaVoterBackRegDateCustom = true;
+      if (sourceField === 'age') ghaVoterBackAgeCustom = true;
+      updateGhanaVoterPreview();
+    }
+
+    function updateGhanaVoterPreview() {
+      const surname = ($('ghaVoterInputSurname')?.value || GHANA_VOTER_SAMPLE.surname).toUpperCase().trim();
+      const othernames = ($('ghaVoterInputOthernames')?.value || GHANA_VOTER_SAMPLE.othernames).toUpperCase().trim();
+      const sex = ($('ghaVoterInputSex')?.value || GHANA_VOTER_SAMPLE.sex).toUpperCase().trim();
+      const dob = ($('ghaVoterInputDob')?.value || GHANA_VOTER_SAMPLE.dob).trim();
+      const pollingCode = ($('ghaVoterInputPollingCode')?.value || GHANA_VOTER_SAMPLE.pollingCode).toUpperCase().trim();
+      const regDate = ($('ghaVoterInputRegDate')?.value || GHANA_VOTER_SAMPLE.regDate).trim();
+      const vin = ($('ghaVoterInputVin')?.value || GHANA_VOTER_SAMPLE.vin).trim();
+
+      const backRegDate = ($('ghaVoterInputBackRegDate')?.value || formatBackRegDateFromFront(regDate)).trim();
+      const age = ($('ghaVoterInputAge')?.value || GHANA_VOTER_SAMPLE.age).trim();
+      const backName = ($('ghaVoterInputBackName')?.value || [othernames, surname].filter(Boolean).join(' ')).toUpperCase().trim();
+      const address = ($('ghaVoterInputAddress')?.value || GHANA_VOTER_SAMPLE.address).toUpperCase().trim();
+      const town = ($('ghaVoterInputTown')?.value || GHANA_VOTER_SAMPLE.town).toUpperCase().trim();
+      const district = ($('ghaVoterInputDistrict')?.value || GHANA_VOTER_SAMPLE.district).toUpperCase().trim();
+
+      const setTxt = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+      // Front outputs
+      setTxt('ghaVoterOutSurname', surname);
+      setTxt('ghaVoterOutOthernames', othernames);
+      setTxt('ghaVoterOutSex', sex);
+      setTxt('ghaVoterOutDob', dob);
+      setTxt('ghaVoterOutPollingCode', pollingCode);
+      setTxt('ghaVoterOutRegDate', regDate);
+      setTxt('ghaVoterOutVin', vin);
+
+      // Back outputs
+      setTxt('ghaVoterBackOutVin', vin);
+      setTxt('ghaVoterBackOutRegDate', backRegDate);
+      setTxt('ghaVoterBackOutAge', age);
+      setTxt('ghaVoterBackOutSex', sex);
+      setTxt('ghaVoterBackOutPollingCode', pollingCode);
+      setTxt('ghaVoterBackOutName', backName);
+      setTxt('ghaVoterBackOutAddress', address);
+      setTxt('ghaVoterBackOutTown', town);
+      setTxt('ghaVoterBackOutDistrict', district);
+
+      // Emblems & watermarks (injected once)
+      ['ghaVoterFrontCoat', 'ghaVoterBackCoat'].forEach(id => {
+        const el = $(id);
+        if (el && !el.dataset.rendered) {
+          el.innerHTML = getGhanaCoatOfArmsSvg(false);
+          el.dataset.rendered = '1';
+        }
+      });
+      ['ghaVoterFrontWatermark', 'ghaVoterBackWatermark'].forEach(id => {
+        const el = $(id);
+        if (el && !el.dataset.rendered) {
+          el.innerHTML = getGhanaCoatOfArmsSvg(true);
+          el.dataset.rendered = '1';
+        }
+      });
+      ['ghaVoterFrontFlag', 'ghaVoterBackFlag'].forEach(id => {
+        const el = $(id);
+        if (el && !el.dataset.rendered) {
+          el.innerHTML = getGhanaFlagSvg();
+          el.dataset.rendered = '1';
+        }
+      });
+
+      // QR Code
+      const qrEl = $('ghaVoterQrContainer');
+      if (qrEl) {
+        qrEl.innerHTML = renderGhanaVoterQrSvg(`${vin}|${surname}|${othernames}|${dob}|${pollingCode}|${regDate}`);
+      }
+
+      const photoImg = $('ghaVoterPreviewPhoto');
+      if (photoImg && typeof window.fitContainedPortraitImg === 'function') {
+        window.fitContainedPortraitImg(photoImg);
+      }
+    }
+
+    function resetGhanaVoterPhoto() {
+      const img = $('ghaVoterPreviewPhoto');
+      if (img) {
+        img.src = GHANA_VOTER_DEFAULT_PHOTO;
+        img.style.mixBlendMode = 'normal';
+        img.style.filter = 'none';
+        if (typeof window.fitContainedPortraitImg === 'function') {
+          window.fitContainedPortraitImg(img);
+        }
+      }
+      const input = $('ghaVoterPhotoInput');
+      if (input) input.value = '';
+      showToast('Photo Reset', 'Restored Ghana Voter Card sample portrait.');
+    }
+
+    function resetGhanaVoterDetailsToSample() {
+      ghaVoterBackNameCustom = false;
+      ghaVoterBackRegDateCustom = false;
+      ghaVoterBackAgeCustom = false;
+      const setVal = (id, val) => { const el = $(id); if (el) el.value = val; };
+      setVal('ghaVoterInputSurname', GHANA_VOTER_SAMPLE.surname);
+      setVal('ghaVoterInputOthernames', GHANA_VOTER_SAMPLE.othernames);
+      setVal('ghaVoterInputSex', GHANA_VOTER_SAMPLE.sex);
+      setVal('ghaVoterInputDob', GHANA_VOTER_SAMPLE.dob);
+      setVal('ghaVoterInputPollingCode', GHANA_VOTER_SAMPLE.pollingCode);
+      setVal('ghaVoterInputRegDate', GHANA_VOTER_SAMPLE.regDate);
+      setVal('ghaVoterInputVin', GHANA_VOTER_SAMPLE.vin);
+      setVal('ghaVoterInputBackRegDate', GHANA_VOTER_SAMPLE.backRegDate);
+      setVal('ghaVoterInputAge', GHANA_VOTER_SAMPLE.age);
+      setVal('ghaVoterInputBackName', GHANA_VOTER_SAMPLE.backName);
+      setVal('ghaVoterInputAddress', GHANA_VOTER_SAMPLE.address);
+      setVal('ghaVoterInputTown', GHANA_VOTER_SAMPLE.town);
+      setVal('ghaVoterInputDistrict', GHANA_VOTER_SAMPLE.district);
+      resetGhanaVoterPhoto();
+      updateGhanaVoterPreview();
+      setGhanaVoterDisplayMode('both');
+      showToast('Sample Restored', 'Restored Electoral Commission of Ghana Voter Card sample.');
+    }
+
+    function randomizeGhanaVoterCard() {
+      const profiles = [
+        { surname: 'OWUSU', other: 'FELIX BONSU', sex: 'MALE', dob: '1995/03/01', polling: 'F130916', town: 'ASAMANG', district: 'ATWIMA NWABIAGYA', regionCode: 'AH' },
+        { surname: 'MENSAH', other: 'KWAME BOATENG', sex: 'MALE', dob: '1992/08/14', polling: 'C041208', town: 'MADINA', district: 'LA NKWANTANANG', regionCode: 'GA' },
+        { surname: 'APPIAH', other: 'ABENA SERWAA', sex: 'FEMALE', dob: '1997/11/22', polling: 'F210504', town: 'EJISU', district: 'EJISU MUNICIPAL', regionCode: 'AE' },
+        { surname: 'ADDO', other: 'EMMANUEL TETTEH', sex: 'MALE', dob: '1990/04/09', polling: 'E081903', town: 'KOFORIDUA', district: 'NEW JUABEN SOUTH', regionCode: 'EN' },
+        { surname: 'DARKO', other: 'AKOSUA NYARKO', sex: 'FEMALE', dob: '1998/06/17', polling: 'B110312', town: 'TAKORADI', district: 'SEKONDI TAKORADI', regionCode: 'WS' }
+      ];
+      const p = profiles[Math.floor(Math.random() * profiles.length)];
+      const regYear = 2020 + Math.floor(Math.random() * 4);
+      const regMonth = String(1 + Math.floor(Math.random() * 12)).padStart(2, '0');
+      const regDay = String(1 + Math.floor(Math.random() * 28)).padStart(2, '0');
+      const regDate = `${regYear}/${regMonth}/${regDay}`;
+      const vin = String(Math.floor(8000000000 + Math.random() * 1999999999));
+      const addr = `${p.regionCode}-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(1000 + Math.random() * 8999)}`;
+
+      ghaVoterBackNameCustom = false;
+      ghaVoterBackRegDateCustom = false;
+      ghaVoterBackAgeCustom = false;
+
+      const setVal = (id, val) => { const el = $(id); if (el) el.value = val; };
+      setVal('ghaVoterInputSurname', p.surname);
+      setVal('ghaVoterInputOthernames', p.other);
+      setVal('ghaVoterInputSex', p.sex);
+      setVal('ghaVoterInputDob', p.dob);
+      setVal('ghaVoterInputPollingCode', p.polling);
+      setVal('ghaVoterInputRegDate', regDate);
+      setVal('ghaVoterInputVin', vin);
+      setVal('ghaVoterInputBackRegDate', formatBackRegDateFromFront(regDate));
+      setVal('ghaVoterInputAge', computeAgeFromDobAndReg(p.dob, regDate));
+      setVal('ghaVoterInputBackName', `${p.other} ${p.surname}`);
+      setVal('ghaVoterInputAddress', addr);
+      setVal('ghaVoterInputTown', p.town);
+      setVal('ghaVoterInputDistrict', p.district);
+
+      updateGhanaVoterPreview();
+      showToast('Card Randomized!', `Generated sample Ghana Voter Card for ${p.other} ${p.surname}`);
+    }
+
+    async function downloadGhanaVoterFrontPNG() {
+      return triggerWithSifaloPay(async () => {
+        const card = $('ghana-id-front');
+        if (!card || typeof html2canvas !== 'function') {
+          showToast('Export Error', 'Rendering engine unavailable');
+          return;
+        }
+        showToast('Rendering...', 'Generating Ghana Voter Card Front Side PNG');
+        try {
+          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#f3f7fc', logging: false });
+          const imgData = canvas.toDataURL('image/png');
+          const blobHref = (typeof dataUrlToBlobUrl === 'function') ? dataUrlToBlobUrl(imgData) : imgData;
+          const vin = ($('ghaVoterInputVin')?.value || '8333004199').replace(/[^A-Z0-9_-]/gi, '');
+          const fname = `ghana-voter-card-${vin}-front.png`;
+          if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
+          if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').href = blobHref;
+            $('fallbackDownloadLink').download = fname;
+          }
+          const modal = $('imageModal');
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+          if (typeof triggerReliablePngDownload === 'function') {
+            triggerReliablePngDownload(blobHref, fname);
+          }
+          showToast('Ready!', 'Ghana Voter Card Front PNG generated');
+        } catch (err) {
+          console.error(err);
+          showToast('Error', 'Failed to generate Ghana Voter Card front PNG');
+        }
+      });
+    }
+
+    async function downloadGhanaVoterBackPNG() {
+      const vin = ($('ghaVoterInputVin')?.value || '8333004199').replace(/[^A-Z0-9_-]/gi, '');
+      return exportFreeDocumentBackPNG('ghana-id-back', `ghana-voter-card-${vin}-back.png`, {
+        scale: 3,
+        backgroundColor: '#f3f7fc',
+        label: 'Ghana Voter Card Back Side'
+      });
+    }
+
+    async function downloadGhanaVoterBothPNG() {
+      return triggerWithSifaloPay(async () => {
+        const card = $('ghaVoterBothCardsContainer');
+        if (!card || typeof html2canvas !== 'function') {
+          showToast('Export Error', 'Rendering engine unavailable');
+          return;
+        }
+        const fw = $('ghaVoterFrontCardWrap');
+        const bw = $('ghaVoterBackCardWrap');
+        if (fw) fw.classList.remove('hidden');
+        if (bw) bw.classList.remove('hidden');
+
+        showToast('Rendering...', 'Generating Complete Ghana Voter Card (Both Sides) PNG');
+        try {
+          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#ffffff', logging: false });
+          const imgData = canvas.toDataURL('image/png');
+          const blobHref = (typeof dataUrlToBlobUrl === 'function') ? dataUrlToBlobUrl(imgData) : imgData;
+          const vin = ($('ghaVoterInputVin')?.value || '8333004199').replace(/[^A-Z0-9_-]/gi, '');
+          const fname = `ghana-voter-card-${vin}-both.png`;
+          if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
+          if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').href = blobHref;
+            $('fallbackDownloadLink').download = fname;
+          }
+          const modal = $('imageModal');
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+          if (typeof triggerReliablePngDownload === 'function') {
+            triggerReliablePngDownload(blobHref, fname);
+          }
+          showToast('Ready!', 'Ghana Voter Card (Front & Back) PNG generated');
+        } catch (err) {
+          console.error(err);
+          showToast('Error', 'Failed to generate Ghana Voter Card set PNG');
+        }
+      });
+    }
+
+    function downloadGhanaVoterPNG() {
+      return downloadGhanaVoterBothPNG();
+    }
+
+    function initGhanaVoterCard() {
+      const uploader = $('ghaVoterPhotoInput');
+      if (uploader && !uploader.dataset.bound) {
+        uploader.dataset.bound = '1';
+        uploader.addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            const img = $('ghaVoterPreviewPhoto');
+            if (img) {
+              img.src = evt.target.result;
+              img.style.mixBlendMode = 'normal';
+              img.style.filter = 'none';
+              if (typeof window.fitContainedPortraitImg === 'function') {
+                window.fitContainedPortraitImg(img);
+              }
+            }
+            updateGhanaVoterPreview();
+            showToast('Photo Updated', 'Custom portrait photo applied to Ghana Voter Card');
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      updateGhanaVoterPreview();
+    }
+
+    window.updateGhanaVoterPreview = updateGhanaVoterPreview;
+    window.onGhanaVoterFrontEdit = onGhanaVoterFrontEdit;
+    window.onGhanaVoterBackEdit = onGhanaVoterBackEdit;
+    window.setGhanaVoterDisplayMode = setGhanaVoterDisplayMode;
+    window.resetGhanaVoterPhoto = resetGhanaVoterPhoto;
+    window.resetGhanaVoterDetailsToSample = resetGhanaVoterDetailsToSample;
+    window.randomizeGhanaVoterCard = randomizeGhanaVoterCard;
+    window.downloadGhanaVoterFrontPNG = downloadGhanaVoterFrontPNG;
+    window.downloadGhanaVoterBackPNG = downloadGhanaVoterBackPNG;
+    window.downloadGhanaVoterBothPNG = downloadGhanaVoterBothPNG;
+    window.downloadGhanaVoterPNG = downloadGhanaVoterPNG;
+    window.initGhanaVoterCard = initGhanaVoterCard;
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGhanaVoterCard);
+    } else {
+      initGhanaVoterCard();
     }
 
     // ================= NEPAL PASSPORT / राहदानी (NPL) CONTROLLER =================
@@ -28565,7 +29125,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               </div>
               <div class="mt-2.5">
                 <div class="text-xs sm:text-sm font-black text-slate-900 tracking-tight">Ghana</div>
-                <div class="text-[10px] font-medium text-slate-500">Passport / Passeport (GHA)</div>
+                <div class="text-[10px] font-medium text-slate-500">Passport &amp; Voter Card (GHA)</div>
               </div>
             </button>
 
@@ -37505,6 +38065,343 @@ COD REP DEM CONGO</div>
         </main>
       </div>
 
+      <!-- ================= STEP 3H-6B: REPUBLIC OF GHANA (VOTER CARD / GHA) VIEW ================= -->
+      <div id="ghana-idcard-view" class="hidden">
+        <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Controls Form -->
+          <section class="lg:col-span-5 bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <h1 class="text-lg font-bold flex items-center gap-2">
+                  <i class="fa-solid fa-id-card text-blue-700"></i>
+                  <span>Ghana Voter Card</span>
+                </h1>
+                <p class="text-xs text-slate-500 mt-0.5">Electoral Commission of Ghana · Voter Identification Card (DEMO / SAMPLE — NOT VALID).</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="randomizeGhanaVoterCard()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Ghana Voter Card data">
+                  <i class="fa-solid fa-shuffle"></i> Randomize
+                </button>
+              </div>
+            </div>
+
+            <!-- View Mode Switcher: Both Sides vs Front vs Back -->
+            <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-layer-group text-blue-700"></i>
+                Display Format:
+              </span>
+              <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 shadow-2xs">
+                <button type="button" id="btn-ghavoter-both" onclick="setGhanaVoterDisplayMode('both')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-700 text-white shadow-xs cursor-pointer transition-all">
+                  Both Sides
+                </button>
+                <button type="button" id="btn-ghavoter-front" onclick="setGhanaVoterDisplayMode('front')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                  Front
+                </button>
+                <button type="button" id="btn-ghavoter-back" onclick="setGhanaVoterDisplayMode('back')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                  Back
+                </button>
+              </div>
+            </div>
+
+            <!-- BIG RANDOMIZE CARD BUTTON -->
+            <div class="pt-0.5">
+              <button type="button" onclick="randomizeGhanaVoterCard()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 hover:from-blue-500 hover:via-indigo-500 hover:to-emerald-500 text-white font-black text-sm tracking-wide shadow-xl shadow-blue-700/20 border-2 border-blue-300/40 flex items-center justify-center gap-3.5 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group">
+                <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-amber-300 text-lg group-hover:rotate-180 transition-transform duration-500 shadow-inner shrink-0">
+                  <i class="fa-solid fa-dice"></i>
+                </div>
+                <div class="text-left">
+                  <div class="leading-none text-sm font-extrabold flex items-center gap-2">
+                    <span>Randomize Card</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase tracking-wider shadow-xs">INSTANT FILL</span>
+                  </div>
+                  <div class="text-[11px] font-normal text-blue-50 opacity-90 mt-0.5">Generate fictional Ghana Voter Card sample details &amp; QR matrix</div>
+                </div>
+              </button>
+            </div>
+
+            <form class="space-y-3 text-xs" onsubmit="event.preventDefault();">
+              <!-- Photo Upload & Reset -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label for="ghaVoterPhotoInput" class="block font-bold uppercase tracking-wider text-slate-600 mb-1.5">Bearer Photo</label>
+                <input type="file" id="ghaVoterPhotoInput" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-blue-700 file:text-white cursor-pointer">
+                <div class="flex items-center gap-2 mt-2">
+                  <button type="button" onclick="resetGhanaVoterPhoto()" class="px-2.5 py-1 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded font-medium cursor-pointer transition-colors">
+                    <i class="fa-solid fa-rotate-left mr-1"></i>Reset to Sample Photo
+                  </button>
+                </div>
+              </div>
+
+              <!-- Section: Front Side Details -->
+              <div class="bg-blue-50/50 p-3 rounded-xl border border-blue-100 space-y-2.5">
+                <div class="flex items-center justify-between pb-1 border-b border-blue-200/60">
+                  <span class="font-extrabold text-[11px] uppercase text-blue-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-address-card text-blue-700"></i> Front Side Details
+                  </span>
+                  <span class="text-[10px] text-blue-700 font-semibold font-mono-code">ELECTORAL COMMISSION</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputSurname">Surname</label>
+                    <input id="ghaVoterInputSurname" type="text" value="OWUSU" oninput="onGhanaVoterFrontEdit('surname')" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputOthernames">Othernames</label>
+                    <input id="ghaVoterInputOthernames" type="text" value="FELIX BONSU" oninput="onGhanaVoterFrontEdit('othernames')" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputSex">Sex</label>
+                    <select id="ghaVoterInputSex" onchange="onGhanaVoterFrontEdit('sex')" class="w-full px-2 py-1.5 border rounded font-bold text-xs bg-white">
+                      <option value="MALE" selected>MALE</option>
+                      <option value="FEMALE">FEMALE</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputDob">Date of Birth</label>
+                    <input id="ghaVoterInputDob" type="text" value="1995/03/01" oninput="onGhanaVoterFrontEdit('dob')" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputPollingCode">Polling Station Code</label>
+                    <input id="ghaVoterInputPollingCode" type="text" value="F130916" oninput="onGhanaVoterFrontEdit('pollingCode')" class="w-full px-2.5 py-1.5 border rounded uppercase font-mono-code font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputRegDate">Date of Registration</label>
+                    <input id="ghaVoterInputRegDate" type="text" value="2020/07/15" oninput="onGhanaVoterFrontEdit('regDate')" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputVin">Voter Identification Number</label>
+                  <input id="ghaVoterInputVin" type="text" value="8333004199" oninput="onGhanaVoterFrontEdit('vin')" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                </div>
+              </div>
+
+              <!-- Section: Back Side Details -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between pb-1 border-b border-slate-200">
+                  <span class="font-extrabold text-[11px] uppercase text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-address-book text-emerald-700"></i> Back Side Details
+                  </span>
+                  <span class="text-[10px] text-slate-500 font-semibold font-mono-code">REVERSE (FREE)</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputBackRegDate">Registration Date (DD/MM/YY)</label>
+                    <input id="ghaVoterInputBackRegDate" type="text" value="15/07/20" oninput="onGhanaVoterBackEdit('backRegDate')" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputAge">Age</label>
+                    <input id="ghaVoterInputAge" type="text" value="25" oninput="onGhanaVoterBackEdit('age')" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputBackName">Full Name (Back)</label>
+                  <input id="ghaVoterInputBackName" type="text" value="FELIX BONSU OWUSU" oninput="onGhanaVoterBackEdit('backName')" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                </div>
+
+                <div>
+                  <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputAddress">Residential Address</label>
+                  <input id="ghaVoterInputAddress" type="text" value="AH-1324-8920" oninput="onGhanaVoterBackEdit('address')" class="w-full px-2.5 py-1.5 border rounded uppercase font-mono-code font-bold text-xs bg-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputTown">Town</label>
+                    <input id="ghaVoterInputTown" type="text" value="ASAMANG" oninput="onGhanaVoterBackEdit('town')" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]" for="ghaVoterInputDistrict">District</label>
+                    <input id="ghaVoterInputDistrict" type="text" value="ATWIMA NWABIAGYA" oninput="onGhanaVoterBackEdit('district')" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Export Buttons -->
+              <div class="pt-2 grid grid-cols-3 gap-2">
+                <button type="button" onclick="downloadGhanaVoterFrontPNG()" class="py-2 px-2 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                  <i class="fa-solid fa-image"></i>
+                  <span>Front PNG</span>
+                </button>
+                <button type="button" data-free-back-download="true" onclick="downloadGhanaVoterBackPNG()" class="py-2 px-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                  <i class="fa-solid fa-id-card-clip"></i>
+                  <span>Back PNG (FREE)</span>
+                </button>
+                <button type="button" onclick="downloadGhanaVoterBothPNG()" class="py-2 px-2 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                  <i class="fa-solid fa-clone"></i>
+                  <span>Both Sides</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="window.print()" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
+                  <i class="fa-solid fa-print"></i>
+                  <span>Print Specimen</span>
+                </button>
+                <button type="button" onclick="resetGhanaVoterDetailsToSample()" class="py-2.5 px-3 border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                  <i class="fa-solid fa-arrows-rotate text-xs"></i>
+                  <span>Reset Sample</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Card Preview Area (Both Front and Backside Displayed) -->
+          <section class="lg:col-span-7 flex flex-col items-center justify-start min-w-0 space-y-6">
+            <div class="w-full max-w-[590px] flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+              <span class="flex items-center gap-2">
+                <i class="fa-solid fa-flask text-amber-700"></i>
+                <span>Ghana Voter Card Preview</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 text-[10px] font-black tracking-wider uppercase">DEMO / SAMPLE — NOT VALID</span>
+            </div>
+
+            <div id="ghaVoterBothCardsContainer" class="w-full max-w-[590px] space-y-6">
+
+              <!-- ================= 1. FRONT SIDE CARD ================= -->
+              <div id="ghaVoterFrontCardWrap" class="space-y-1.5">
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-[11px] font-black uppercase tracking-wider text-blue-950 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-blue-700"></span>
+                    FRONT SIDE · ELECTORAL COMMISSION OF GHANA VOTER CARD
+                  </span>
+                  <span class="text-[10px] font-semibold text-slate-500 font-mono-code">DEMO / SAMPLE</span>
+                </div>
+
+                <article id="ghana-id-front" class="relative w-full rounded-[14px] overflow-hidden shadow-2xl border border-slate-300 select-none" style="container-type: inline-size; aspect-ratio: 720 / 457; background: linear-gradient(155deg, #f9fbfe 0%, #f1f5fa 58%, #e9f0f8 100%); font-family: 'Inter', Arial, Helvetica, sans-serif;">
+                  <!-- Faint Centered Coat of Arms Security Watermark -->
+                  <div id="ghaVoterFrontWatermark" class="absolute pointer-events-none select-none z-0" style="left: 50%; top: 58%; width: 34%; aspect-ratio: 120 / 110; transform: translate(-50%, -50%); opacity: 0.085;"></div>
+
+                  <!-- Header: Coat of Arms, Title, Ghana Flag -->
+                  <div id="ghaVoterFrontCoat" class="absolute pointer-events-none z-10" style="left: 4.5%; top: 5.5%; width: 11.2%; aspect-ratio: 120 / 110;"></div>
+
+                  <div class="absolute text-center z-10 leading-tight" style="left: 17%; right: 20%; top: 6.2%; color: #192447;">
+                    <div class="font-bold uppercase tracking-[0.015em] whitespace-nowrap" style="font-size: 3.15cqw; line-height: 1.15;">ELECTORAL COMMISSION OF GHANA</div>
+                    <div class="font-extrabold uppercase tracking-[0.04em] whitespace-nowrap" style="font-size: 4.65cqw; line-height: 1.15; margin-top: 0.35cqw;">VOTER CARD</div>
+                  </div>
+
+                  <div id="ghaVoterFrontFlag" class="absolute pointer-events-none z-10 shadow-2xs" style="right: 4.8%; top: 7.0%; width: 14.5%; aspect-ratio: 3 / 2;"></div>
+
+                  <!-- Left Bearer Portrait (Preserves complete photo & original background) -->
+                  <div id="ghaVoterPhotoWrap" class="absolute overflow-hidden z-10 flex items-center justify-center" style="left: 4.8%; top: 29.5%; width: 28.2%; height: 59.8%; border-radius: 1px; background: transparent;">
+                    <img id="ghaVoterPreviewPhoto" data-contain-portrait="1" data-box-aspect="0.731092" src="/assets/aistudio/ghana_voter_portrait.png" alt="Ghana Voter Card Bearer Portrait" class="max-w-full max-h-full object-contain object-center block" style="width: 100%; height: 100%; object-fit: contain; object-position: center; background: transparent;" onload="if(window.fitContainedPortraitImg)window.fitContainedPortraitImg(this)" />
+                  </div>
+
+                  <!-- Right Front Data Fields -->
+                  <div class="absolute whitespace-nowrap z-10 font-semibold" style="left: 35.8%; top: 29.8%; font-size: 2.35cqw; color: #243359; line-height: 1;">Surname</div>
+                  <div id="ghaVoterOutSurname" class="absolute whitespace-nowrap z-10 font-extrabold uppercase" style="left: 35.8%; top: 34.4%; font-size: 3.95cqw; color: #162347; line-height: 1; letter-spacing: 0.01em;">OWUSU</div>
+
+                  <div class="absolute whitespace-nowrap z-10 font-semibold" style="left: 35.8%; top: 41.8%; font-size: 2.35cqw; color: #243359; line-height: 1;">Othernames</div>
+                  <div id="ghaVoterOutOthernames" class="absolute whitespace-nowrap z-10 font-extrabold uppercase" style="left: 35.8%; top: 46.3%; font-size: 3.85cqw; color: #162347; line-height: 1; letter-spacing: 0.01em;">FELIX BONSU</div>
+
+                  <div class="absolute whitespace-nowrap z-10 font-semibold" style="left: 35.8%; top: 53.8%; font-size: 2.35cqw; color: #243359; line-height: 1;">Sex</div>
+                  <div id="ghaVoterOutSex" class="absolute whitespace-nowrap z-10 font-extrabold uppercase" style="left: 35.8%; top: 58.3%; font-size: 3.85cqw; color: #162347; line-height: 1;">MALE</div>
+
+                  <div class="absolute whitespace-nowrap z-10 font-semibold" style="left: 60.5%; top: 53.8%; font-size: 2.35cqw; color: #243359; line-height: 1;">Date of Birth</div>
+                  <div id="ghaVoterOutDob" class="absolute whitespace-nowrap z-10 font-extrabold" style="left: 60.5%; top: 58.3%; font-size: 3.85cqw; color: #162347; line-height: 1; letter-spacing: 0.01em;">1995/03/01</div>
+
+                  <div class="absolute whitespace-nowrap z-10 font-semibold" style="left: 35.8%; top: 66.0%; font-size: 2.35cqw; color: #243359; line-height: 1;">Polling Station Code</div>
+                  <div id="ghaVoterOutPollingCode" class="absolute whitespace-nowrap z-10 font-extrabold uppercase" style="left: 35.8%; top: 70.5%; font-size: 3.85cqw; color: #162347; line-height: 1; letter-spacing: 0.01em;">F130916</div>
+
+                  <div class="absolute whitespace-nowrap z-10 font-semibold" style="left: 60.5%; top: 66.0%; font-size: 2.35cqw; color: #243359; line-height: 1;">Date of Registration</div>
+                  <div id="ghaVoterOutRegDate" class="absolute whitespace-nowrap z-10 font-extrabold" style="left: 60.5%; top: 70.5%; font-size: 3.85cqw; color: #162347; line-height: 1; letter-spacing: 0.01em;">2020/07/15</div>
+
+                  <div class="absolute whitespace-nowrap z-10 font-semibold" style="left: 35.8%; top: 78.2%; font-size: 2.35cqw; color: #243359; line-height: 1;">Voter Identification Number</div>
+                  <div id="ghaVoterOutVin" class="absolute whitespace-nowrap z-10 font-extrabold" style="left: 35.8%; top: 83.2%; font-size: 4.35cqw; color: #162347; line-height: 1; letter-spacing: 0.02em;">8333004199</div>
+
+                  <!-- Dynamic QR Code Square -->
+                  <div id="ghaVoterQrContainer" class="absolute z-10 bg-white p-[0.4cqw] rounded-[2px] border border-slate-200/80" style="right: 2.6%; top: 54.5%; width: 13.8%; aspect-ratio: 1 / 1;"></div>
+
+                  <!-- Clear Specimen Stamp -->
+                  <div class="absolute z-10 font-bold uppercase tracking-[0.08em] pointer-events-none" style="right: 2.8%; bottom: 2.8%; font-size: 1.55cqw; color: rgba(30, 41, 59, 0.55); line-height: 1;">DEMO / SAMPLE · NOT VALID</div>
+                </article>
+              </div>
+
+              <!-- ================= 2. BACK SIDE CARD ================= -->
+              <div id="ghaVoterBackCardWrap" class="space-y-1.5">
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    BACK SIDE · VOTER REGISTRATION &amp; RESIDENTIAL DETAILS (FREE)
+                  </span>
+                  <span class="text-[10px] font-semibold text-slate-500 font-mono-code">DEMO / SAMPLE</span>
+                </div>
+
+                <article id="ghana-id-back" data-free-preview="true" class="relative w-full rounded-[14px] overflow-hidden shadow-2xl border border-slate-300 select-none" style="container-type: inline-size; aspect-ratio: 720 / 457; background: linear-gradient(155deg, #f9fbfe 0%, #f1f5fa 58%, #e9f0f8 100%); font-family: 'Inter', Arial, Helvetica, sans-serif;">
+                  <!-- Faint Centered Coat of Arms Security Watermark -->
+                  <div id="ghaVoterBackWatermark" class="absolute pointer-events-none select-none z-0" style="left: 50%; top: 60%; width: 34%; aspect-ratio: 120 / 110; transform: translate(-50%, -50%); opacity: 0.085;"></div>
+
+                  <!-- Header: Coat of Arms, Title, Ghana Flag -->
+                  <div id="ghaVoterBackCoat" class="absolute pointer-events-none z-10" style="left: 4.5%; top: 5.5%; width: 11.2%; aspect-ratio: 120 / 110;"></div>
+
+                  <div class="absolute text-center z-10 leading-tight" style="left: 17%; right: 20%; top: 6.2%; color: #192447;">
+                    <div class="font-bold uppercase tracking-[0.015em] whitespace-nowrap" style="font-size: 3.15cqw; line-height: 1.15;">ELECTORAL COMMISSION OF GHANA</div>
+                    <div class="font-extrabold uppercase tracking-[0.04em] whitespace-nowrap" style="font-size: 4.65cqw; line-height: 1.15; margin-top: 0.35cqw;">VOTER CARD</div>
+                  </div>
+
+                  <div id="ghaVoterBackFlag" class="absolute pointer-events-none z-10 shadow-2xs" style="right: 4.8%; top: 7.0%; width: 14.5%; aspect-ratio: 3 / 2;"></div>
+
+                  <!-- Back Body Rows matching reference spacing -->
+                  <div class="absolute whitespace-nowrap z-10" style="left: 7.0%; top: 32.5%; font-size: 3.15cqw; color: #1b2238; line-height: 1;">
+                    <span class="font-medium">Voter ID:</span>
+                    <span id="ghaVoterBackOutVin" class="font-semibold ml-[0.9cqw]">8333004199</span>
+                  </div>
+                  <div class="absolute whitespace-nowrap z-10" style="left: 53.5%; top: 32.5%; font-size: 3.15cqw; color: #1b2238; line-height: 1;">
+                    <span class="font-medium">Registration Date:</span>
+                    <span id="ghaVoterBackOutRegDate" class="font-semibold ml-[0.9cqw]">15/07/20</span>
+                  </div>
+
+                  <div class="absolute whitespace-nowrap z-10" style="left: 7.0%; top: 41.8%; font-size: 3.15cqw; color: #1b2238; line-height: 1;">
+                    <span class="font-medium">Age:</span>
+                    <span id="ghaVoterBackOutAge" class="font-semibold ml-[0.9cqw]">25</span>
+                  </div>
+                  <div class="absolute whitespace-nowrap z-10" style="left: 53.5%; top: 41.8%; font-size: 3.15cqw; color: #1b2238; line-height: 1;">
+                    <span class="font-medium">Sex:</span>
+                    <span id="ghaVoterBackOutSex" class="font-semibold uppercase ml-[0.9cqw]">MALE</span>
+                  </div>
+
+                  <div class="absolute whitespace-nowrap z-10" style="left: 7.0%; top: 51.3%; font-size: 3.15cqw; color: #1b2238; line-height: 1;">
+                    <span class="font-medium">Polling Station Code:</span>
+                    <span id="ghaVoterBackOutPollingCode" class="font-semibold uppercase ml-[0.9cqw]">F130916</span>
+                  </div>
+
+                  <div class="absolute whitespace-nowrap z-10" style="left: 7.0%; top: 60.8%; font-size: 3.15cqw; color: #1b2238; line-height: 1;">
+                    <span class="font-medium">Name:</span>
+                    <span id="ghaVoterBackOutName" class="font-semibold uppercase ml-[0.9cqw]">FELIX BONSU OWUSU</span>
+                  </div>
+
+                  <div class="absolute whitespace-nowrap z-10" style="left: 7.0%; top: 70.3%; font-size: 3.15cqw; color: #1b2238; line-height: 1;">
+                    <span class="font-medium">Residential Address:</span>
+                    <span id="ghaVoterBackOutAddress" class="font-semibold uppercase ml-[0.9cqw]">AH-1324-8920</span>
+                  </div>
+
+                  <div class="absolute whitespace-nowrap z-10" style="left: 7.0%; top: 79.8%; font-size: 3.15cqw; color: #1b2238; line-height: 1;">
+                    <span class="font-medium">Town:</span>
+                    <span id="ghaVoterBackOutTown" class="font-semibold uppercase ml-[0.9cqw]">ASAMANG</span>
+                  </div>
+                  <div class="absolute whitespace-nowrap z-10" style="left: 53.5%; top: 79.8%; font-size: 3.15cqw; color: #1b2238; line-height: 1;">
+                    <span class="font-medium">District:</span>
+                    <span id="ghaVoterBackOutDistrict" class="font-semibold uppercase ml-[0.9cqw]">ATWIMA NWABIAGYA</span>
+                  </div>
+
+                  <!-- Clear Specimen Stamp -->
+                  <div class="absolute z-10 font-bold uppercase tracking-[0.08em] pointer-events-none" style="right: 3.2%; bottom: 2.8%; font-size: 1.55cqw; color: rgba(30, 41, 59, 0.55); line-height: 1;">DEMO / SAMPLE · NOT VALID</div>
+                </article>
+              </div>
+
+            </div>
+          </section>
+        </main>
+      </div>
+
       <!-- ================= STEP 3H-7: REPUBLIC OF RWANDA (INDANGAMUNTU · NATIONAL IDENTITY CARD / RWA) VIEW ================= -->
       <div id="rwanda-doc-view" class="hidden">
         <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -41797,6 +42694,8 @@ EPSOM</div>
         'germany-passport-card',
         'canada-passport-card',
         'ghana-passport-card',
+        'ghana-id-front',
+        'ghana-id-back',
         'nepal-passport-card',
         'malawi-passport-card',
         'rwanda-id-front',
@@ -42242,6 +43141,7 @@ EPSOM</div>
           'updateDeuPreview', 'randomizeDeuPassport',
           'updateCanPreview', 'randomizeCanPassport',
           'updateGhaPreview', 'randomizeGhaPassport',
+          'updateGhanaVoterPreview', 'randomizeGhanaVoterCard', 'setGhanaVoterDisplayMode', 'resetGhanaVoterDetailsToSample',
           'updateNplPreview', 'randomizeNplPassport',
           'updateRwaIdPreview', 'randomizeRwaId', 'switchRwaSide',
           'updateUaeIdPreview', 'randomizeUaeId', 'switchUaeSide',
@@ -44949,6 +45849,8 @@ EPSOM</div>
         'germany-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
         'canada-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
         'ghana-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
+        'ghana-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
+        'ghana-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
         'ethiopia-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
         'nepal-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
         'malawi-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
@@ -45283,6 +46185,10 @@ EPSOM</div>
             getCleanElementText('canOutPassNo') || getCleanElementText('canInputPassNo'),
           'ghana-passport-card': () =>
             getCleanElementText('ghaOutPassNo') || getCleanElementText('ghaInputPassNo'),
+          'ghana-id-front': () =>
+            getCleanElementText('ghaVoterOutVin') || getCleanElementText('ghaVoterInputVin'),
+          'ghana-id-back': () =>
+            getCleanElementText('ghaVoterBackOutVin') || getCleanElementText('ghaVoterInputVin'),
           'rwanda-id-front': () =>
             getCleanElementText('rwaOutIdNo') || getCleanElementText('rwaInputIdNo'),
           'rwanda-id-back': () =>

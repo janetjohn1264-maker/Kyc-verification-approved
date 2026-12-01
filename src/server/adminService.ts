@@ -477,10 +477,12 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'vanuatu-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'solomonislands-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'kiribati-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
+  'ghana-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
 
   // National Identity Card — Back Side (100% FREE across all countries; unmasked preview)
   'kenya-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'kenya-nid-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+  'ghana-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'uganda-id-back-card': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'pak-showcase-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'pakistan-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
@@ -828,13 +830,13 @@ function createDefaultCountries(nowIso: string): AdminCountryConfig[] {
       key: 'ghana',
       name: 'Ghana',
       flag: '🇬🇭',
-      subtitle: 'Passport / Passeport (GHA)',
+      subtitle: 'Passport & Voter Card (GHA)',
       iso3: 'GHA',
-      authority: 'Ministry of Foreign Affairs & Regional Integration · Republic of Ghana',
-      portalName: 'Ghana Passport Office Portal',
+      authority: 'Ministry of Foreign Affairs & Regional Integration · Electoral Commission of Ghana',
+      portalName: 'Ghana Passport & Electoral Portal',
       portalUrl: 'https://passport.mfa.gov.gh',
-      idStandard: 'ECOWAS / Republic of Ghana Biometric e-Passport (GHA)',
-      enabledDocs: ['passport'],
+      idStandard: 'ECOWAS / Republic of Ghana Biometric e-Passport (GHA) & Electoral Commission Voter Card',
+      enabledDocs: ['passport', 'idcard'],
     },
     {
       key: 'rwanda',
@@ -1227,6 +1229,13 @@ export class KycAdminService {
                 return {
                   ...c,
                   enabledDocs: orderedKenyaDocs,
+                };
+              }
+              if (c.key === 'ghana' && Array.isArray(c.enabledDocs) && !c.enabledDocs.includes('idcard')) {
+                return {
+                  ...c,
+                  subtitle: 'Passport & Voter Card (GHA)',
+                  enabledDocs: [...c.enabledDocs, 'idcard'],
                 };
               }
               return c;
