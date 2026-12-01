@@ -480,6 +480,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'ghana-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
 
   // National Identity Card — Back Side (100% FREE across all countries; unmasked preview)
+  'ethiopia-fayda-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'kenya-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'kenya-nid-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'ghana-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
