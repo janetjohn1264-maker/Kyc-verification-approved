@@ -11,6 +11,7 @@ export type SifaloPaymentService = ReturnType<typeof createSifaloPaymentService>
 export type DocTypeKey =
   | 'passport'
   | 'idcard'
+  | 'nationalid'
   | 'driverlicense'
   | 'refugeecard'
   | 'proofofaccount'
@@ -321,6 +322,7 @@ const MAX_FAILED_LOGINS_PER_WINDOW = 10;
 const VALID_DOC_TYPES: DocTypeKey[] = [
   'passport',
   'idcard',
+  'nationalid',
   'driverlicense',
   'refugeecard',
   'proofofaccount',
@@ -332,6 +334,7 @@ const VALID_DOC_TYPES: DocTypeKey[] = [
 const DOC_TYPE_TO_PRODUCT_KEY: Record<DocTypeKey, UnlockProductKey> = {
   passport: 'passport',
   idcard: 'nationalIdentity',
+  nationalid: 'nationalIdentity',
   driverlicense: 'driverLicense',
   refugeecard: 'proofOfAddress',
   proofofaccount: 'proofOfAccount',
@@ -349,6 +352,13 @@ export const DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA: Record<DocTypeKey, Preview
     label: 'Lower Machine-Readable Zone (MRZ) & Security Strip',
   },
   idcard: {
+    enabled: true,
+    position: 'bottom',
+    height: '19%',
+    heightPercent: 19,
+    label: 'Lower Verification Bar & Machine-Readable Strip',
+  },
+  nationalid: {
     enabled: true,
     position: 'bottom',
     height: '19%',
@@ -446,6 +456,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
 
   // National Identity Card — Front Side
   'kenya-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
+  'kenya-nid-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'somali-smart-id-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
   'somalia-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
   'ethiopia-fayda-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
@@ -469,6 +480,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
 
   // National Identity Card — Back Side (TD1 3-line MRZ / Barcode zone at 68%–95%)
   'kenya-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
+  'kenya-nid-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
   'uganda-id-back-card': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
   'pak-showcase-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
   'pakistan-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
@@ -530,6 +542,18 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       icon: 'fa-solid fa-id-card',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.idcard },
+      updatedAt: nowIso,
+    },
+    {
+      docType: 'nationalid',
+      productKey: 'nationalIdentity',
+      name: 'Kenya National Identity Card',
+      categoryLabel: 'Kenya Maisha Namba National ID Card',
+      priceUsd: '0.50',
+      description: 'Republic of Kenya Maisha Namba dual-sided smart National Identity Card.',
+      icon: 'fa-solid fa-id-card',
+      enabled: true,
+      previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.nationalid },
       updatedAt: nowIso,
     },
     {
@@ -630,7 +654,7 @@ function createDefaultCountries(nowIso: string): AdminCountryConfig[] {
       portalName: 'Kenya eCitizen Immigration Portal',
       portalUrl: 'https://fns.immigration.go.ke',
       idStandard: 'East African Community Biometric e-Passport & Maisha Namba National ID',
-      enabledDocs: ['passport', 'idcard', 'proofofaccount'],
+      enabledDocs: ['passport', 'idcard', 'nationalid', 'proofofaccount'],
     },
     {
       key: 'somalia',
@@ -1139,6 +1163,7 @@ export class KycAdminService {
           const authoritativeDocPriceMap: Record<string, string> = {
             passport: '1.11',
             idcard: '0.50',
+            nationalid: '0.50',
             driverlicense: '0.50',
             refugeecard: '0.50',
             proofofaccount: '0.50',
@@ -1186,6 +1211,22 @@ export class KycAdminService {
                   ...c,
                   subtitle: 'Passport, National ID, Certificates & Bank Statement',
                   enabledDocs: mergedSomDocs,
+                };
+              }
+              if (c.key === 'kenya' && Array.isArray(c.enabledDocs) && !c.enabledDocs.includes('nationalid')) {
+                const orderedKenyaDocs: DocTypeKey[] = [];
+                for (const d of c.enabledDocs) {
+                  if (!orderedKenyaDocs.includes(d)) orderedKenyaDocs.push(d);
+                  if (d === 'idcard' && !orderedKenyaDocs.includes('nationalid')) {
+                    orderedKenyaDocs.push('nationalid');
+                  }
+                }
+                if (!orderedKenyaDocs.includes('nationalid')) {
+                  orderedKenyaDocs.push('nationalid');
+                }
+                return {
+                  ...c,
+                  enabledDocs: orderedKenyaDocs,
                 };
               }
               return c;

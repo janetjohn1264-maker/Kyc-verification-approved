@@ -119,7 +119,7 @@
       #proof-of-address-bill-card, #somalia-proof-of-account-card, #poa-wise-card, #proof-of-account-card, #poa-revolut-card { width: 100%!important; max-width: 175mm!important; margin: 0 auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #somali-smart-id-card { width: 100%!important; max-width: 135mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #ethiopia-fayda-card { width: 100%!important; max-width: 160mm!important; margin: 0 auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; }
-      #kenya-id-front, #kenya-id-back { width: 100%!important; max-width: 135mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
+      #kenya-id-front, #kenya-id-back, #kenya-nid-front, #kenya-nid-back { width: 100%!important; max-width: 135mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #somalia-driverlicense-card { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #newzealand-driverlicense-front, #newzealand-driverlicense-back, #tonga-id-front, #tonga-id-back { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #nigeria-id-card { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
@@ -1327,6 +1327,12 @@
         price: '$0.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
+      nationalid: {
+        productKey: 'nationalIdentity',
+        label: 'Kenya National Identity Card',
+        price: '$0.50',
+        methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
+      },
       driverlicense: {
         productKey: 'driverLicense',
         label: 'Driver License',
@@ -1392,6 +1398,7 @@
       if (k === 'passport') return '$1.11';
       if (
         k === 'nationalidentity' ||
+        k === 'nationalid' ||
         k === 'idcard' ||
         k === 'driverlicense' ||
         k === 'proofofaddress' ||
@@ -1638,6 +1645,7 @@
       if (vid.includes('proofofaddress')) return 'refugeecard';
       if (vid.includes('driverlicense')) return 'driverlicense';
       if (vid.includes('passport')) return 'passport';
+      if (vid.includes('nationalid')) return 'nationalid';
       if (vid.includes('idcard') || vid.includes('-doc-view')) return 'idcard';
       return '';
     }
@@ -2595,6 +2603,10 @@
       'downloadKidFrontPNG',
       'downloadKidBackPNG',
       'downloadKidBothPNG',
+      'downloadKenyaNidFrontPNG',
+      'downloadKenyaNidBackPNG',
+      'downloadKenyaNidBothPNG',
+      'downloadKenyaNidPNG',
       'downloadEthPNG',
       'downloadNgaCardPNG',
       'downloadNgaPassportPNG',
@@ -5110,25 +5122,25 @@ var $ = window.$ || (id => document.getElementById(id));
     };
 
     const PROVIDER_SUPPORTED_DOCS = {
-      payoneer: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      paypal: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      wise: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      grey: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      raenest: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      revolut: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      mercury: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      elevate: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      paxum: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      stripe: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      chipper: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      binance: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'certificatecard'],
-      bybit: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'certificatecard'],
-      okx: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'certificatecard'],
-      kucoin: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'certificatecard'],
-      salaam: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      dahabshil: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      mybank: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
-      premierwallet: ['passport', 'idcard', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard']
+      payoneer: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      paypal: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      wise: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      grey: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      raenest: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      revolut: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      mercury: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      elevate: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      paxum: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      stripe: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      chipper: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      binance: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'certificatecard'],
+      bybit: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'certificatecard'],
+      okx: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'certificatecard'],
+      kucoin: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'certificatecard'],
+      salaam: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      dahabshil: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      mybank: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard'],
+      premierwallet: ['passport', 'idcard', 'nationalid', 'somalicertificate', 'niracertificate', 'driverlicense', 'refugeecard', 'proofofaccount', 'certificatecard']
     };
 
     const COUNTRY_OFFICIAL_AUTHORITIES = {
@@ -5424,6 +5436,9 @@ var $ = window.$ || (id => document.getElementById(id));
         if ($(countryKey + '-idcard-view') || $(countryKey + '-doc-view')) {
           docs.push('idcard');
         }
+        if ($(countryKey + '-nationalid-view')) {
+          docs.push('nationalid');
+        }
         if (
           countryKey === 'somalia' ||
           $(countryKey + '-somalicertificate-view') ||
@@ -5466,6 +5481,7 @@ var $ = window.$ || (id => document.getElementById(id));
       if (!countryKey || !docType) return null;
       if (docType === 'passport') return $(`${countryKey}-passport-view`);
       if (docType === 'idcard') return $(`${countryKey}-idcard-view`) || $(`${countryKey}-doc-view`);
+      if (docType === 'nationalid') return $(`${countryKey}-nationalid-view`);
       if (docType === 'somalicertificate' || docType === 'niracertificate' || docType === 'certificatecard') {
         return $(`${countryKey}-somalicertificate-view`) || $('somalia-somalicertificate-view');
       }
@@ -5493,6 +5509,9 @@ var $ = window.$ || (id => document.getElementById(id));
       }
       if (viewEl.id === 'tonga-idcard-view') {
         return '/assets/aistudio/1795281954260_95a93fa4.jpg';
+      }
+      if (viewEl.id === 'kenya-nationalid-view') {
+        return '/assets/aistudio/kenya_maisha_front_plate.png';
       }
       if (viewEl.id === 'somalia-idcard-view') {
         return '/assets/aistudio/uk_bearer_portrait.png';
@@ -5536,7 +5555,8 @@ var $ = window.$ || (id => document.getElementById(id));
 
       const categoryLabels = {
         passport: 'Passport',
-        idcard: 'National Identity Card',
+        idcard: countryKey === 'kenya' ? 'Kenya Refugee ID Card' : 'National Identity Card',
+        nationalid: 'Kenya National Identity Card',
         somalicertificate: 'Certificates',
         niracertificate: 'Certificates',
         driverlicense: "Government-Issued Identity Document (Driver's License)",
@@ -5547,6 +5567,7 @@ var $ = window.$ || (id => document.getElementById(id));
       const iconMap = {
         passport: 'fa-solid fa-passport',
         idcard: 'fa-solid fa-id-card',
+        nationalid: 'fa-solid fa-id-card',
         somalicertificate: 'fa-solid fa-certificate',
         niracertificate: 'fa-solid fa-file-shield',
         driverlicense: 'fa-solid fa-id-badge',
@@ -5557,6 +5578,7 @@ var $ = window.$ || (id => document.getElementById(id));
       const accentMap = {
         passport: { bg: 'bg-emerald-600', border: 'border-emerald-200 hover:border-emerald-500', tint: 'from-emerald-50/75 to-white', arrow: 'text-emerald-700' },
         idcard: { bg: 'bg-blue-600', border: 'border-blue-200 hover:border-blue-500', tint: 'from-blue-50/75 to-white', arrow: 'text-blue-700' },
+        nationalid: { bg: 'bg-emerald-700', border: 'border-emerald-200 hover:border-emerald-500', tint: 'from-emerald-50/75 to-white', arrow: 'text-emerald-700' },
         somalicertificate: { bg: 'bg-sky-700', border: 'border-sky-200 hover:border-sky-500', tint: 'from-sky-50/75 to-white', arrow: 'text-sky-700' },
         niracertificate: { bg: 'bg-teal-700', border: 'border-teal-200 hover:border-teal-500', tint: 'from-teal-50/75 to-white', arrow: 'text-teal-700' },
         driverlicense: { bg: 'bg-sky-600', border: 'border-sky-200 hover:border-sky-500', tint: 'from-sky-50/75 to-white', arrow: 'text-sky-700' },
@@ -5566,6 +5588,14 @@ var $ = window.$ || (id => document.getElementById(id));
       };
 
       const viewTitleRefinements = {
+        'kenya-idcard-view': {
+          name: 'Kenya Refugee ID Card',
+          description: `Republic of Kenya · Refugee Identity Card (Issued under the Kenya Refugee Act) Accepted by ${providerMeta.name}`
+        },
+        'kenya-nationalid-view': {
+          name: 'Kenya National Identity Card',
+          description: `Republic of Kenya · Maisha Namba National Identity Card Accepted by ${providerMeta.name}`
+        },
         'nigeria-doc-view': {
           name: 'Nigeria NIMC National Identity Card',
           description: `Federal Republic of Nigeria · Accepted by ${providerMeta.name} for National Identity Verification`
@@ -5789,6 +5819,7 @@ var $ = window.$ || (id => document.getElementById(id));
       const fnByCountryDoc = {
         'kenya:passport': () => { if (typeof updatePreview === 'function') updatePreview(); },
         'kenya:idcard': () => { if (typeof updateKidPreview === 'function') updateKidPreview(); },
+        'kenya:nationalid': () => { if (typeof updateKenyaNidPreview === 'function') updateKenyaNidPreview(); },
         'somalia:passport': () => { if (typeof updateSomPassPreview === 'function') updateSomPassPreview(); },
         'somalia:idcard': () => {
           if (typeof updateSomSmartIdPreview === 'function') updateSomSmartIdPreview();
@@ -6214,7 +6245,8 @@ var $ = window.$ || (id => document.getElementById(id));
           : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
 
         const displayTitleByType = {
-          idcard: 'National Identity Card',
+          idcard: resolvedCountryKey === 'kenya' ? 'Kenya Refugee ID Card' : 'National Identity Card',
+          nationalid: 'Kenya National Identity Card',
           passport: 'Passport',
           somalicertificate: 'Certificates',
           niracertificate: 'Certificates',
@@ -6973,6 +7005,16 @@ var $ = window.$ || (id => document.getElementById(id));
         if (currentCountry === 'somalia') {
           if (typeof updateSomSmartIdPreview === 'function') updateSomSmartIdPreview();
         }
+      } else if (docType === 'nationalid') {
+        if (idTab) {
+          idTab.className = "doc-type-card text-left p-4 sm:p-5 rounded-2xl border-2 border-emerald-600 bg-gradient-to-br from-emerald-50/90 via-teal-50/30 to-white text-slate-900 shadow-md ring-2 ring-emerald-500/20 transition-all cursor-pointer relative group";
+        }
+        if (idRadio) {
+          idRadio.className = "w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0";
+        }
+        if (currentCountry === 'kenya' && typeof updateKenyaNidPreview === 'function') {
+          updateKenyaNidPreview();
+        }
       } else if (docType === 'somalicertificate') {
         if (requestedRawDoc === 'niracertificate' && typeof switchSomCertTemplate === 'function') {
           switchSomCertTemplate('nira');
@@ -7041,7 +7083,8 @@ var $ = window.$ || (id => document.getElementById(id));
       }
       const docTitles = {
         passport: 'Passport Selected',
-        idcard: 'National ID Selected',
+        idcard: currentCountry === 'kenya' ? 'Kenya Refugee ID Selected' : 'National ID Selected',
+        nationalid: 'Kenya National Identity Card Selected',
         somalicertificate: 'Certificates Selected',
         niracertificate: 'Certificates Selected',
         driverlicense: "Driver's License Selected",
@@ -7051,7 +7094,8 @@ var $ = window.$ || (id => document.getElementById(id));
       };
       const docDescs = {
         passport: 'official biometric passport',
-        idcard: 'official national ID card',
+        idcard: currentCountry === 'kenya' ? 'Republic of Kenya Refugee ID Card' : 'official national ID card',
+        nationalid: 'Republic of Kenya Maisha Namba National Identity Card',
         somalicertificate: 'Unified Certificates (High School Certificate, NIRA Certificate & PEFA Certificate)',
         niracertificate: 'Unified Certificates (High School Certificate, NIRA Certificate & PEFA Certificate)',
         driverlicense: "International Driver's License",
@@ -7927,6 +7971,7 @@ var $ = window.$ || (id => document.getElementById(id));
     function renderActiveDocumentView() {
       const kenyaPassView = $('kenya-passport-view');
       const kenyaIdView = $('kenya-idcard-view');
+      const kenyaNationalIdView = $('kenya-nationalid-view');
       const somaliaIdView = $('somalia-idcard-view');
       const somaliaCertView = $('somalia-somalicertificate-view');
       const somaliaNiraCertView = $('somalia-niracertificate-view');
@@ -7965,6 +8010,7 @@ var $ = window.$ || (id => document.getElementById(id));
       document.querySelectorAll('#verification-workbench [id$="-view"]').forEach(v => v.classList.add('hidden'));
       if (kenyaPassView) kenyaPassView.classList.add('hidden');
       if (kenyaIdView) kenyaIdView.classList.add('hidden');
+      if (kenyaNationalIdView) kenyaNationalIdView.classList.add('hidden');
       if (somaliaIdView) somaliaIdView.classList.add('hidden');
       if (somaliaCertView) somaliaCertView.classList.add('hidden');
       if (somaliaNiraCertView) somaliaNiraCertView.classList.add('hidden');
@@ -8132,7 +8178,9 @@ var $ = window.$ || (id => document.getElementById(id));
           randomizeSomaliaSmartIdCard();
         }
       } else if (currentCountry === 'kenya') {
-        if (currentDocType === 'idcard' && typeof randomizeKenyaIdCard === 'function') {
+        if (currentDocType === 'nationalid' && typeof randomizeKenyaNidCard === 'function') {
+          randomizeKenyaNidCard();
+        } else if (currentDocType === 'idcard' && typeof randomizeKenyaIdCard === 'function') {
           randomizeKenyaIdCard();
         } else if (typeof randomizeKenyaPassport === 'function') {
           randomizeKenyaPassport();
@@ -17117,12 +17165,14 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
       }
     }
 
-    // ================= KENYA NATIONAL ID (MAISHA NAMBA 3RD GEN) CONTROLLER =================
-    const defaultKidPhotoSrc = '/assets/aistudio/kenya_maisha_portrait_exact.png';
-    const defaultKidGhostSrc = '/assets/aistudio/kenya_maisha_ghost_exact.png';
-    const defaultKidSigSrc = '/assets/aistudio/kenya_bearer_signature_clean.png';
+    // ================= REPUBLIC OF KENYA REFUGEE ID CARD CONTROLLER =================
+    const defaultKidPhotoSrc = '/assets/aistudio/kenya_refugee_portrait_exact.png';
+    const defaultKidGhostSrc = '/assets/aistudio/kenya_refugee_ghost_exact.png';
+    const defaultKidSigSrc = '/assets/aistudio/kenya_refugee_sig_exact.png';
+    let kidHasCustomPhoto = false;
 
     function initKidDefaultPhoto() {
+      kidHasCustomPhoto = false;
       const p = $('kidPreviewPhoto');
       const g = $('kidGhostPhoto');
       const o = $('kidPortraitSecurityOverlay');
@@ -17136,6 +17186,7 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
         g.style.borderRadius = '0';
         g.style.opacity = '1';
         g.style.mixBlendMode = 'normal';
+        g.style.filter = 'none';
       }
       if (o) o.classList.add('hidden');
       if ($('kidBearerSignature')) $('kidBearerSignature').src = defaultKidSigSrc;
@@ -17144,7 +17195,8 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
     function resetKidPhoto() {
       initKidDefaultPhoto();
       if ($('kidPhotoInput')) $('kidPhotoInput').value = '';
-      showToast('Photo Reset', 'Restored Kenya Maisha ID reference specimen portrait');
+      updateKidPreview();
+      showToast('Photo Reset', 'Restored Republic of Kenya Refugee ID reference specimen portrait');
     }
 
     // Display Format Switcher: 'both' | 'front' | 'back'
@@ -17157,7 +17209,7 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
       const btnFront = $('btn-kid-front');
       const btnBack = $('btn-kid-back');
 
-      const activeBtnClass = "px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all";
+      const activeBtnClass = "px-2.5 py-1 rounded-md text-xs font-bold bg-blue-700 text-white shadow-xs cursor-pointer transition-all";
       const inactiveBtnClass = "px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer transition-all";
 
       [btnBoth, btnFront, btnBack].forEach(b => {
@@ -17175,7 +17227,6 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
         if (backWrap) backWrap.classList.remove('hidden');
         if (btnBack) btnBack.className = activeBtnClass;
       } else {
-        // Default: 'both' - BOTH front and back displayed!
         if (bothWrap) bothWrap.classList.remove('hidden');
         if (frontWrap) frontWrap.classList.remove('hidden');
         if (backWrap) backWrap.classList.remove('hidden');
@@ -17210,153 +17261,210 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
       return fallback;
     }
 
-    // Kenya National ID (Maisha Namba) Live Preview & Dynamic MRZ Generator
+    // Republic of Kenya Refugee ID Card Live Preview & Dynamic MRZ Generator
     function updateKidPreview() {
-      // Front details
-      const surname = ($('kidInputSurname')?.value || 'KARIUKI').toUpperCase();
-      const givenName = ($('kidInputGivenName')?.value || 'JAMES KANAKE').toUpperCase();
-      const idNo = ($('kidInputIdNo')?.value || '36620107').replace(/[^0-9]/g, '');
-      const serialNo = ($('kidInputSerial')?.value || '705346763').replace(/[^0-9]/g, '');
-      const sex = ($('kidInputSex')?.value || 'MALE').toUpperCase();
-      const nationality = ($('kidInputNationality')?.value || 'KEN').toUpperCase();
-      const dob = $('kidInputDob')?.value || '21. 06. 1999';
-      const pob = ($('kidInputPob')?.value || 'NYERI CENTRAL').toUpperCase();
-      const expiry = $('kidInputExpiry')?.value || '15. 02. 2034';
-      const place = ($('kidInputPlace')?.value || 'HDM CITY SQUARE').toUpperCase();
+      const fullNamesRaw = ($('kidInputFullNames')?.value || 'JAMES GARANG DIING MAJOK').toUpperCase().trim();
+      const serialNo = ($('kidInputSerial')?.value || '501446373').trim().toUpperCase();
+      const indivNo = ($('kidInputIdNo')?.value || '961488').trim().toUpperCase();
+      const nationality = ($('kidInputNationality')?.value || 'SOUTH SUDANESE').toUpperCase().trim();
+      const sex = ($('kidInputSex')?.value || 'MALE').toUpperCase().trim();
+      const pob = ($('kidInputPob')?.value || 'SUDAN').toUpperCase().trim();
+      const dob = ($('kidInputDob')?.value || '15. 06. 2002').trim();
+      const placeIssue = ($('kidInputPlace')?.value || 'KAKUMA 1').toUpperCase().trim();
+      const dateIssue = ($('kidInputDateIssue')?.value || '17. 08. 2022').trim();
+      const expiry = ($('kidInputExpiry')?.value || '16. 08. 2027').trim();
+      const holderSign = ($('kidInputSign')?.value || 'J. G. Majok').trim();
 
       // Back details
-      const dateIssue = $('kidInputDateIssue')?.value || '25. 07. 2024';
-      const backSerial = ($('kidInputBackSerial')?.value || '24163P049059').toUpperCase();
-      const county = ($('kidInputCounty')?.value || 'NYERI').toUpperCase();
-      const subCounty = ($('kidInputSubCounty')?.value || 'MATHIRA WEST').toUpperCase();
-      const division = ($('kidInputDivision')?.value || 'KIRIMUKUYU').toUpperCase();
-      const location = ($('kidInputLocation')?.value || 'ICHUGA').toUpperCase();
-      const subLocation = ($('kidInputSubLocation')?.value || 'ICHUGA').toUpperCase();
+      const resAddress = ($('kidInputResAddress')?.value || 'KAKUMA 1 KAK1').toUpperCase().trim();
+      const backSerial = ($('kidInputBackSerial')?.value || 'RC01286380').toUpperCase().trim();
+      const refugeeRegNo = ($('kidInputRefugeeRegNo')?.value || '823-00291568').toUpperCase().trim();
+
+      // Sync legacy surname/given fields if present
+      const nameParts = fullNamesRaw.split(/\s+/);
+      const surname = nameParts.length > 1 ? nameParts[nameParts.length - 1] : fullNamesRaw;
+      const givenName = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : fullNamesRaw;
+      if ($('kidInputSurname')) $('kidInputSurname').value = surname;
+      if ($('kidInputGivenName')) $('kidInputGivenName').value = givenName;
 
       // Update Front card elements
+      if ($('kidPreviewFullNames')) $('kidPreviewFullNames').textContent = fullNamesRaw;
       if ($('kidPreviewSurname')) $('kidPreviewSurname').textContent = surname;
       if ($('kidPreviewGiven')) $('kidPreviewGiven').textContent = givenName;
-      if ($('kidPreviewIdNo')) $('kidPreviewIdNo').textContent = idNo;
       if ($('kidPreviewSerial')) $('kidPreviewSerial').textContent = serialNo;
-      if ($('kidPreviewSex')) $('kidPreviewSex').textContent = sex;
+      if ($('kidPreviewIdNo')) $('kidPreviewIdNo').textContent = indivNo;
       if ($('kidPreviewNationality')) $('kidPreviewNationality').textContent = nationality;
-      if ($('kidPreviewDob')) $('kidPreviewDob').textContent = dob;
+      if ($('kidPreviewSex')) $('kidPreviewSex').textContent = sex;
       if ($('kidPreviewPob')) $('kidPreviewPob').textContent = pob;
+      if ($('kidPreviewDob')) $('kidPreviewDob').textContent = dob;
+      if ($('kidPreviewPlace')) $('kidPreviewPlace').textContent = placeIssue;
+      if ($('kidPreviewDateIssue')) $('kidPreviewDateIssue').textContent = dateIssue;
       if ($('kidPreviewExpiry')) $('kidPreviewExpiry').textContent = expiry;
-      if ($('kidPreviewPlace')) $('kidPreviewPlace').textContent = place;
+
+      const isDefaultSign = holderSign === 'J. G. Majok';
+      if ($('kidPreviewSign')) {
+        $('kidPreviewSign').textContent = holderSign;
+        $('kidPreviewSign').style.opacity = isDefaultSign ? '0' : '1';
+      }
+      if ($('kidBearerSignature')) {
+        $('kidBearerSignature').style.opacity = isDefaultSign ? '1' : '0';
+      }
 
       // Update Back card elements
-      if ($('kidPreviewDateIssue')) $('kidPreviewDateIssue').textContent = dateIssue;
+      if ($('kidPreviewResAddress')) $('kidPreviewResAddress').textContent = resAddress;
       if ($('kidPreviewBackSerial')) $('kidPreviewBackSerial').textContent = backSerial;
-      if ($('kidPreviewCounty')) $('kidPreviewCounty').textContent = county;
-      if ($('kidPreviewSubCounty')) $('kidPreviewSubCounty').textContent = subCounty;
-      if ($('kidPreviewDivision')) $('kidPreviewDivision').textContent = division;
-      if ($('kidPreviewLocation')) $('kidPreviewLocation').textContent = location;
-      if ($('kidPreviewSubLocation')) $('kidPreviewSubLocation').textContent = subLocation;
+      if ($('kidPreviewRefugeeRegNo')) $('kidPreviewRefugeeRegNo').textContent = refugeeRegNo;
 
-      // Calculate & update 3-line TD1 Machine Readable Zone (MRZ) - 1:1 match to reference specimen
-      const cleanId = idNo.padEnd(9, '<').substring(0, 9);
-      const idCheck = calculateIcaoCheckDigit(cleanId);
-      let mrz1 = `IDKEN${cleanId}${idCheck}<197<4715<<<<<<`.padEnd(30, '<').substring(0, 30);
+      // Check whether exact reference specimen values are active
+      const isDefaultFrontText = (
+        fullNamesRaw === 'JAMES GARANG DIING MAJOK' &&
+        serialNo === '501446373' &&
+        indivNo === '961488' &&
+        nationality === 'SOUTH SUDANESE' &&
+        sex === 'MALE' &&
+        pob === 'SUDAN' &&
+        dob === '15. 06. 2002' &&
+        placeIssue === 'KAKUMA 1' &&
+        dateIssue === '17. 08. 2022' &&
+        expiry === '16. 08. 2027' &&
+        isDefaultSign
+      );
+      const isDefaultBackText = (
+        resAddress === 'KAKUMA 1 KAK1' &&
+        backSerial === 'RC01286380' &&
+        refugeeRegNo === '823-00291568' &&
+        isDefaultFrontText
+      );
 
-      const dobYYMMDD = dateToYYMMDD(dob, '990621');
-      const dobCheck = calculateIcaoCheckDigit(dobYYMMDD);
-      const sexChar = sex.startsWith('F') ? 'F' : 'M';
-      const expYYMMDD = dateToYYMMDD(expiry, '340215');
-      const expCheck = calculateIcaoCheckDigit(expYYMMDD);
-      const cleanSerial = serialNo.padEnd(9, '<').substring(0, 9);
-      let mrz2 = `${dobYYMMDD}${dobCheck}${sexChar}${expYYMMDD}${expCheck}${nationality}${cleanSerial}030`.padEnd(30, '<').substring(0, 30);
+      let mrz1 = 'ACKYA5014463771<<<<<<<<<<<<KA1';
+      let mrz2 = '8912020M1908169SSD961484<<<<<4';
+      let mrz3 = 'JAMES<GARANG<<<<<DIING<<<<MAJOK<<<<<<<<<';
 
-      const cleanSur = surname.replace(/[^A-Z]/g, '<');
-      const cleanGiv = givenName.trim().replace(/\s+/g, '<').replace(/[^A-Z<]/g, '');
-      let mrz3 = `${cleanSur}<<${cleanGiv}`.padEnd(30, '<').substring(0, 30);
+      if (!isDefaultBackText) {
+        const cleanSerial = serialNo.replace(/[^A-Z0-9]/g, '').padEnd(9, '0').substring(0, 9);
+        const serialCheck = calculateIcaoCheckDigit(cleanSerial);
+        const campCode = placeIssue.includes('DAB') || placeIssue.includes('DAD') ? 'DA1' : 'KA1';
+        mrz1 = `ACKYA${cleanSerial}${serialCheck}<<<<<<<<<<<<${campCode}`.substring(0, 30);
+
+        const dobYYMMDD = dateToYYMMDD(dob, '020615');
+        const dobCheck = calculateIcaoCheckDigit(dobYYMMDD);
+        const sexChar = sex.startsWith('F') ? 'F' : 'M';
+        const expYYMMDD = dateToYYMMDD(expiry, '270816');
+        const expCheck = calculateIcaoCheckDigit(expYYMMDD);
+        let natCode = 'SSD';
+        if (nationality.includes('SOMAL')) natCode = 'SOM';
+        else if (nationality.includes('ETHIOP')) natCode = 'ETH';
+        else if (nationality.includes('CONGO')) natCode = 'COD';
+        else if (nationality.includes('BURUND')) natCode = 'BDI';
+        else if (nationality.includes('RWAND')) natCode = 'RWA';
+        else if (nationality.includes('UGAND')) natCode = 'UGA';
+        else if (nationality.includes('ERITR')) natCode = 'ERI';
+        else if (nationality.includes('SUDAN')) natCode = 'SSD';
+        else if (nationality.length >= 3) natCode = nationality.replace(/[^A-Z]/g, '').substring(0, 3).padEnd(3, 'X');
+
+        const cleanIndiv = indivNo.replace(/[^A-Z0-9]/g, '').substring(0, 11).padEnd(11, '<');
+        const line2Base = `${dobYYMMDD}${dobCheck}${sexChar}${expYYMMDD}${expCheck}${natCode}${cleanIndiv}`;
+        const compositeCheck = calculateIcaoCheckDigit(cleanSerial + serialCheck + dobYYMMDD + dobCheck + expYYMMDD + expCheck + cleanIndiv);
+        mrz2 = `${line2Base}${compositeCheck}`.substring(0, 30);
+
+        const tokens = fullNamesRaw.replace(/[^A-Z\s]/g, '').trim().split(/\s+/).filter(Boolean);
+        if (tokens.length >= 4) {
+          mrz3 = `${tokens[0]}<${tokens[1]}<<<<<${tokens[2]}<<<<${tokens.slice(3).join('<')}`.padEnd(40, '<').substring(0, 40);
+        } else if (tokens.length === 3) {
+          mrz3 = `${tokens[0]}<${tokens[1]}<<<<<${tokens[2]}`.padEnd(40, '<').substring(0, 40);
+        } else {
+          mrz3 = tokens.join('<<').padEnd(40, '<').substring(0, 40);
+        }
+      }
 
       if ($('kidPreviewMrz1')) $('kidPreviewMrz1').textContent = mrz1;
       if ($('kidPreviewMrz2')) $('kidPreviewMrz2').textContent = mrz2;
       if ($('kidPreviewMrz3')) $('kidPreviewMrz3').textContent = mrz3;
+
+      // Toggle 1:1 Reference Specimen Overlay when unmodified and using default portrait
+      const frontSpecOverlay = $('kidFrontSpecimenOverlay');
+      if (frontSpecOverlay) {
+        frontSpecOverlay.style.display = (isDefaultFrontText && !kidHasCustomPhoto) ? 'block' : 'none';
+      }
+      const backSpecOverlay = $('kidBackSpecimenOverlay');
+      if (backSpecOverlay) {
+        backSpecOverlay.style.display = (isDefaultBackText && !kidHasCustomPhoto) ? 'block' : 'none';
+      }
     }
 
     function resetKidDetailsToSample() {
-      if ($('kidInputSurname')) $('kidInputSurname').value = 'KARIUKI';
-      if ($('kidInputGivenName')) $('kidInputGivenName').value = 'JAMES KANAKE';
-      if ($('kidInputIdNo')) $('kidInputIdNo').value = '36620107';
-      if ($('kidInputSerial')) $('kidInputSerial').value = '705346763';
+      if ($('kidInputFullNames')) $('kidInputFullNames').value = 'JAMES GARANG DIING MAJOK';
+      if ($('kidInputSerial')) $('kidInputSerial').value = '501446373';
+      if ($('kidInputIdNo')) $('kidInputIdNo').value = '961488';
+      if ($('kidInputNationality')) $('kidInputNationality').value = 'SOUTH SUDANESE';
       if ($('kidInputSex')) $('kidInputSex').value = 'MALE';
-      if ($('kidInputNationality')) $('kidInputNationality').value = 'KEN';
-      if ($('kidInputDob')) $('kidInputDob').value = '21. 06. 1999';
-      if ($('kidInputPob')) $('kidInputPob').value = 'NYERI CENTRAL';
-      if ($('kidInputExpiry')) $('kidInputExpiry').value = '15. 02. 2034';
-      if ($('kidInputPlace')) $('kidInputPlace').value = 'HDM CITY SQUARE';
+      if ($('kidInputPob')) $('kidInputPob').value = 'SUDAN';
+      if ($('kidInputDob')) $('kidInputDob').value = '15. 06. 2002';
+      if ($('kidInputPlace')) $('kidInputPlace').value = 'KAKUMA 1';
+      if ($('kidInputDateIssue')) $('kidInputDateIssue').value = '17. 08. 2022';
+      if ($('kidInputExpiry')) $('kidInputExpiry').value = '16. 08. 2027';
+      if ($('kidInputSign')) $('kidInputSign').value = 'J. G. Majok';
 
-      if ($('kidInputDateIssue')) $('kidInputDateIssue').value = '25. 07. 2024';
-      if ($('kidInputBackSerial')) $('kidInputBackSerial').value = '24163P049059';
-      if ($('kidInputCounty')) $('kidInputCounty').value = 'NYERI';
-      if ($('kidInputSubCounty')) $('kidInputSubCounty').value = 'MATHIRA WEST';
-      if ($('kidInputDivision')) $('kidInputDivision').value = 'KIRIMUKUYU';
-      if ($('kidInputLocation')) $('kidInputLocation').value = 'ICHUGA';
-      if ($('kidInputSubLocation')) $('kidInputSubLocation').value = 'ICHUGA';
+      if ($('kidInputResAddress')) $('kidInputResAddress').value = 'KAKUMA 1 KAK1';
+      if ($('kidInputBackSerial')) $('kidInputBackSerial').value = 'RC01286380';
+      if ($('kidInputRefugeeRegNo')) $('kidInputRefugeeRegNo').value = '823-00291568';
 
       resetKidPhoto();
       updateKidPreview();
       setKidDisplayMode('both');
-      showToast('Sample Restored', 'Restored Kenya Maisha Namba reference specimen details');
+      showToast('Sample Restored', 'Restored Republic of Kenya Refugee ID reference specimen details');
     }
 
     function randomizeKenyaIdCard() {
-      const surnames = ['ADAN', 'KIPKORIR', 'MWANGI', 'OTIENO', 'NJOROGE', 'KARIUKI', 'CHERUIYOT', 'WANJOHI', 'MUTISO', 'KIMANI', 'BARASA', 'NYAGA'];
-      const maleGiven = ['ABDIRAHMAN MOHAMED', 'TITUS KIPLAGAT', 'JOSEPH KINYANJUI', 'PETER OCHIENG', 'ERICK ROTICH', 'DANIEL KIPTANUI', 'STEPHEN MWITA'];
-      const femaleGiven = ['MARGARET WANJIKU', 'BEATRICE JEPKEMOI', 'CAROLINE AKINYI', 'RACHEL NYAWIRA', 'GRACE WAMBUI', 'JOYCE CHEBET'];
-      const counties = [
-        { county: 'MANDERA', subCounty: 'MANDERA EAST', div: 'KHALALIYO', loc: 'GINGO', subLoc: 'MEYGAAG' },
-        { county: 'NAIROBI', subCounty: 'WESTLANDS', div: 'PARKLANDS', loc: 'HIGHWAY', subLoc: 'WESTLANDS' },
-        { county: 'KIAMBU', subCounty: 'THIKA WEST', div: 'THIKA', loc: 'TOWNSHIP', subLoc: 'COMMERCIAL' },
-        { county: 'KISUMU', subCounty: 'KISUMU CENTRAL', div: 'WINAM', loc: 'MARKET', subLoc: 'MILIMANI' },
-        { county: 'UASIN GISHU', subCounty: 'AINABKOI', div: 'KAPSOYA', loc: 'KAPSOYA', subLoc: 'MUNICIPALITY' },
-        { county: 'MOMBASA', subCounty: 'MVITA', div: 'ISLAND', loc: 'GPO', subLoc: 'CBD' }
+      const profiles = [
+        { names: 'JAMES GARANG DIING MAJOK', sex: 'MALE', nat: 'SOUTH SUDANESE', pob: 'SUDAN', camp: 'KAKUMA 1', addr: 'KAKUMA 1 KAK1', sign: 'J. G. Majok' },
+        { names: 'DENG CHOL MABIOR KUOL', sex: 'MALE', nat: 'SOUTH SUDANESE', pob: 'JUBA', camp: 'KAKUMA 2', addr: 'KAKUMA 2 KAK2', sign: 'D. C. Kuol' },
+        { names: 'ACHOL NYANDENG BOL ATEM', sex: 'FEMALE', nat: 'SOUTH SUDANESE', pob: 'BOR', camp: 'KAKUMA 1', addr: 'KAKUMA 1 KAK1', sign: 'A. N. Atem' },
+        { names: 'ABDIKADIR HASSAN FARAH ALI', sex: 'MALE', nat: 'SOMALI', pob: 'MOGADISHU', camp: 'DADAAB 1', addr: 'HAGADERA DAD1', sign: 'A. H. Farah' },
+        { names: 'HALIMA ABDILLAHI OMAR NUR', sex: 'FEMALE', nat: 'SOMALI', pob: 'KISMAYO', camp: 'IFO 2', addr: 'IFO CAMP DAD2', sign: 'H. A. Omar' },
+        { names: 'JEAN CLAUDE HABIMANA NSHUTI', sex: 'MALE', nat: 'CONGOLESE', pob: 'GOMA', camp: 'KAKUMA 3', addr: 'KAKUMA 3 KAK3', sign: 'J. C. Nshuti' },
+        { names: 'TESFAYE BEKELE TADESSE ALEMU', sex: 'MALE', nat: 'ETHIOPIAN', pob: 'MOYALE', camp: 'KAKUMA 4', addr: 'KAKUMA 4 KAK4', sign: 'T. B. Alemu' }
       ];
 
-      const isMale = Math.random() > 0.4;
-      const surname = surnames[Math.floor(Math.random() * surnames.length)];
-      const given = isMale ? maleGiven[Math.floor(Math.random() * maleGiven.length)] : femaleGiven[Math.floor(Math.random() * femaleGiven.length)];
-      const geo = counties[Math.floor(Math.random() * counties.length)];
-
-      const idNo = String(Math.floor(20000000 + Math.random() * 20000000));
-      const serialNo = String(Math.floor(200000000 + Math.random() * 200000000));
-      const backSerial = String(Math.floor(10000 + Math.random() * 90000)) + 'P' + String(Math.floor(100000 + Math.random() * 900000));
+      const p = profiles[Math.floor(Math.random() * profiles.length)];
+      const serialNo = String(Math.floor(500000000 + Math.random() * 9999999));
+      const indivNo = String(Math.floor(100000 + Math.random() * 899999));
+      const backSerial = 'RC0' + String(Math.floor(1000000 + Math.random() * 8999999));
+      const regPrefix = String(Math.floor(700 + Math.random() * 250));
+      const regSuffix = String(Math.floor(100000 + Math.random() * 899999)).padStart(8, '0');
+      const refugeeRegNo = `${regPrefix}-${regSuffix}`;
 
       const bDay = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
       const bMonth = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
-      const bYear = String(Math.floor(1980 + Math.random() * 25));
+      const bYear = String(Math.floor(1988 + Math.random() * 17));
       const dob = `${bDay}. ${bMonth}. ${bYear}`;
 
       const iDay = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
       const iMonth = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
-      const iYear = String(Math.floor(2020 + Math.random() * 5));
+      const iYear = String(Math.floor(2021 + Math.random() * 4));
       const dateIssue = `${iDay}. ${iMonth}. ${iYear}`;
-      const expiry = `${iDay}. ${iMonth}. ${parseInt(iYear, 10) + 10}`;
+      const eDay = String(Math.max(1, parseInt(iDay, 10) - 1)).padStart(2, '0');
+      const expiry = `${eDay}. ${iMonth}. ${parseInt(iYear, 10) + 5}`;
 
       const setVal = (id, val) => { if ($(id)) $(id).value = val; };
-      setVal('kidInputSurname', surname);
-      setVal('kidInputGivenName', given);
-      setVal('kidInputIdNo', idNo);
+      setVal('kidInputFullNames', p.names);
       setVal('kidInputSerial', serialNo);
-      setVal('kidInputSex', isMale ? 'MALE' : 'FEMALE');
-      setVal('kidInputNationality', 'KEN');
+      setVal('kidInputIdNo', indivNo);
+      setVal('kidInputSex', p.sex);
+      setVal('kidInputNationality', p.nat);
       setVal('kidInputDob', dob);
-      setVal('kidInputPob', geo.subCounty);
-      setVal('kidInputPlace', geo.div);
-      setVal('kidInputExpiry', expiry);
-
+      setVal('kidInputPob', p.pob);
+      setVal('kidInputPlace', p.camp);
       setVal('kidInputDateIssue', dateIssue);
+      setVal('kidInputExpiry', expiry);
+      setVal('kidInputSign', p.sign);
+
+      setVal('kidInputResAddress', p.addr);
       setVal('kidInputBackSerial', backSerial);
-      setVal('kidInputCounty', geo.county);
-      setVal('kidInputSubCounty', geo.subCounty);
-      setVal('kidInputDivision', geo.div);
-      setVal('kidInputLocation', geo.loc);
-      setVal('kidInputSubLocation', geo.subLoc);
+      setVal('kidInputRefugeeRegNo', refugeeRegNo);
 
       updateKidPreview();
-      showToast('Card Randomized!', `Generated Kenya Maisha ID for ${surname} ${given}`);
+      showToast('Card Randomized!', `Generated Republic of Kenya Refugee ID Card for ${p.names}`);
     }
 
     // High-Resolution PNG Exports for Front, Back, and Both Sides
@@ -17364,21 +17472,21 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
       triggerWithSifaloPay(async () => {
         const card = $('kenya-id-front');
         if (!card) return;
-        showToast('Rendering...', 'Generating Front Side Kenya Maisha ID PNG');
+        showToast('Rendering...', 'Generating Front Side Kenya Refugee ID PNG');
         try {
-          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#f7faf7' });
+          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#eef5fb' });
           const imgData = canvas.toDataURL('image/png');
           if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
           if ($('fallbackDownloadLink')) {
             $('fallbackDownloadLink').href = imgData;
-            $('fallbackDownloadLink').download = 'kenya-maisha-id-front.png';
+            $('fallbackDownloadLink').download = 'kenya-refugee-id-front.png';
           }
           const modal = $('imageModal');
           if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
           }
-          showToast('Ready!', 'Front Side Kenya Maisha ID PNG generated');
+          showToast('Ready!', 'Front Side Kenya Refugee ID PNG generated');
         } catch (err) {
           console.error(err);
           showToast('Error', 'Failed to generate front card image');
@@ -17390,21 +17498,21 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
       triggerWithSifaloPay(async () => {
         const card = $('kenya-id-back');
         if (!card) return;
-        showToast('Rendering...', 'Generating Back Side Kenya Maisha ID PNG');
+        showToast('Rendering...', 'Generating Back Side Kenya Refugee ID PNG');
         try {
-          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#f8faf8' });
+          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#eef5fb' });
           const imgData = canvas.toDataURL('image/png');
           if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
           if ($('fallbackDownloadLink')) {
             $('fallbackDownloadLink').href = imgData;
-            $('fallbackDownloadLink').download = 'kenya-maisha-id-back.png';
+            $('fallbackDownloadLink').download = 'kenya-refugee-id-back.png';
           }
           const modal = $('imageModal');
           if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
           }
-          showToast('Ready!', 'Back Side Kenya Maisha ID PNG generated');
+          showToast('Ready!', 'Back Side Kenya Refugee ID PNG generated');
         } catch (err) {
           console.error(err);
           showToast('Error', 'Failed to generate back card image');
@@ -17416,27 +17524,26 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
       triggerWithSifaloPay(async () => {
         const card = $('kidBothCardsContainer');
         if (!card) return;
-        // Ensure both wraps are visible before capture
         const frontWrap = $('kidFrontCardWrap');
         const backWrap = $('kidBackCardWrap');
         if (frontWrap) frontWrap.classList.remove('hidden');
         if (backWrap) backWrap.classList.remove('hidden');
 
-        showToast('Rendering...', 'Generating Complete Kenya Maisha ID (Both Sides) PNG');
+        showToast('Rendering...', 'Generating Complete Kenya Refugee ID (Both Sides) PNG');
         try {
           const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
           const imgData = canvas.toDataURL('image/png');
           if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
           if ($('fallbackDownloadLink')) {
             $('fallbackDownloadLink').href = imgData;
-            $('fallbackDownloadLink').download = 'kenya-maisha-id-complete-set.png';
+            $('fallbackDownloadLink').download = 'kenya-refugee-id-complete-set.png';
           }
           const modal = $('imageModal');
           if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
           }
-          showToast('Ready!', 'Kenya Maisha ID Set (Front & Back) generated');
+          showToast('Ready!', 'Kenya Refugee ID Set (Front & Back) generated');
         } catch (err) {
           console.error(err);
           showToast('Error', 'Failed to generate ID set image');
@@ -17446,6 +17553,308 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
 
     function downloadKidPNG() {
       downloadKidBothPNG();
+    }
+
+    // ================= REPUBLIC OF KENYA NATIONAL IDENTITY CARD (MAISHA NAMBA) CONTROLLER =================
+    let kenyaNidHasCustomPhoto = false;
+
+    function initKenyaNidDefaultPhoto() {
+      kenyaNidHasCustomPhoto = false;
+      const p = $('knidPreviewPhoto');
+      const g = $('knidGhostPhoto');
+      if (p) {
+        p.removeAttribute('src');
+        p.style.opacity = '0';
+        p.style.filter = 'none';
+        p.style.borderRadius = '6px';
+      }
+      if (g) {
+        g.removeAttribute('src');
+        g.style.opacity = '0';
+        g.style.filter = 'none';
+      }
+    }
+
+    function resetKenyaNidPhoto() {
+      initKenyaNidDefaultPhoto();
+      if ($('knidPhotoInput')) $('knidPhotoInput').value = '';
+      updateKenyaNidPreview();
+      showToast('Photo Reset', 'Restored Republic of Kenya National ID reference portrait');
+    }
+
+    function setKenyaNidDisplayMode(mode) {
+      const frontWrap = $('knidFrontCardWrap');
+      const backWrap = $('knidBackCardWrap');
+      const bothWrap = $('knidBothCardsContainer');
+
+      const btnBoth = $('btn-knid-both');
+      const btnFront = $('btn-knid-front');
+      const btnBack = $('btn-knid-back');
+
+      const activeBtnClass = "px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all";
+      const inactiveBtnClass = "px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer transition-all";
+
+      [btnBoth, btnFront, btnBack].forEach(b => {
+        if (b) b.className = inactiveBtnClass;
+      });
+
+      if (mode === 'front') {
+        if (bothWrap) bothWrap.classList.remove('hidden');
+        if (frontWrap) frontWrap.classList.remove('hidden');
+        if (backWrap) backWrap.classList.add('hidden');
+        if (btnFront) btnFront.className = activeBtnClass;
+      } else if (mode === 'back') {
+        if (bothWrap) bothWrap.classList.remove('hidden');
+        if (frontWrap) frontWrap.classList.add('hidden');
+        if (backWrap) backWrap.classList.remove('hidden');
+        if (btnBack) btnBack.className = activeBtnClass;
+      } else {
+        if (bothWrap) bothWrap.classList.remove('hidden');
+        if (frontWrap) frontWrap.classList.remove('hidden');
+        if (backWrap) backWrap.classList.remove('hidden');
+        if (btnBoth) btnBoth.className = activeBtnClass;
+      }
+    }
+
+    function updateKenyaNidPreview() {
+      const serialNo = ($('knidInputSerial')?.value || '256970356').trim().toUpperCase();
+      const idNumber = ($('knidInputIdNo')?.value || '223136390').trim().toUpperCase();
+      const surname = ($('knidInputSurname')?.value || 'ADAN').toUpperCase().trim();
+      const givenName = ($('knidInputGivenName')?.value || 'ABDIRAHMAN MOHAMED').toUpperCase().trim();
+      const sex = ($('knidInputSex')?.value || 'MALE').toUpperCase().trim();
+      const nationality = ($('knidInputNationality')?.value || 'KEN').toUpperCase().trim();
+      const dob = ($('knidInputDob')?.value || '01. 07. 2004').trim();
+      const pob = ($('knidInputPob')?.value || 'MANDERA EAST').toUpperCase().trim();
+      const expiry = ($('knidInputExpiry')?.value || '27. 02. 2035').trim();
+      const placeIssue = ($('knidInputPlace')?.value || 'KHALALIYO').toUpperCase().trim();
+      const holderSign = ($('knidInputSign')?.value || 'X X X').trim();
+
+      const county = ($('knidInputCounty')?.value || 'MANDERA').toUpperCase().trim();
+      const subCounty = ($('knidInputSubCounty')?.value || 'MANDERA EAST').toUpperCase().trim();
+      const division = ($('knidInputDivision')?.value || 'KHALALIYO').toUpperCase().trim();
+      const locVal = ($('knidInputLocation')?.value || 'GINGO').toUpperCase().trim();
+      const subLocation = ($('knidInputSubLocation')?.value || 'MEYGAAG').toUpperCase().trim();
+      const dateIssue = ($('knidInputDateIssue')?.value || '28. 02. 2025').trim();
+      const backSerial = ($('knidInputBackSerial')?.value || '24314P237429').toUpperCase().trim();
+
+      // Update Front preview fields
+      if ($('knidPreviewSerial')) $('knidPreviewSerial').textContent = serialNo;
+      if ($('knidPreviewIdNo')) $('knidPreviewIdNo').textContent = idNumber;
+      if ($('knidPreviewSurname')) $('knidPreviewSurname').textContent = surname;
+      if ($('knidPreviewGivenName')) $('knidPreviewGivenName').textContent = givenName;
+      if ($('knidPreviewSex')) $('knidPreviewSex').textContent = sex;
+      if ($('knidPreviewNationality')) $('knidPreviewNationality').textContent = nationality;
+      if ($('knidPreviewDob')) $('knidPreviewDob').textContent = dob;
+      if ($('knidPreviewPob')) $('knidPreviewPob').textContent = pob;
+      if ($('knidPreviewExpiry')) $('knidPreviewExpiry').textContent = expiry;
+      if ($('knidPreviewPlace')) $('knidPreviewPlace').textContent = placeIssue;
+      if ($('knidPreviewSign')) $('knidPreviewSign').textContent = holderSign;
+
+      // Update Back preview fields
+      if ($('knidPreviewCounty')) $('knidPreviewCounty').textContent = county;
+      if ($('knidPreviewSubCounty')) $('knidPreviewSubCounty').textContent = subCounty;
+      if ($('knidPreviewDivision')) $('knidPreviewDivision').textContent = division;
+      if ($('knidPreviewLocation')) $('knidPreviewLocation').textContent = locVal;
+      if ($('knidPreviewSubLocation')) $('knidPreviewSubLocation').textContent = subLocation;
+      if ($('knidPreviewDateIssue')) $('knidPreviewDateIssue').textContent = dateIssue;
+      if ($('knidPreviewBackSerial')) $('knidPreviewBackSerial').textContent = backSerial;
+
+      const isDefaultSample = (
+        serialNo === '256970356' &&
+        idNumber === '223136390' &&
+        surname === 'ADAN' &&
+        givenName === 'ABDIRAHMAN MOHAMED' &&
+        sex === 'MALE' &&
+        nationality === 'KEN' &&
+        dob === '01. 07. 2004' &&
+        expiry === '27. 02. 2035'
+      );
+
+      let mrz1 = 'IDKEN2231363903<091<0912<<<<<<';
+      let mrz2 = '0407012M3502273KEN256970356038';
+      let mrz3 = 'ADAN<<ABDIRAHMAN<MOHAMED<<<<<<';
+
+      if (!isDefaultSample) {
+        const cleanId = idNumber.replace(/[^A-Z0-9]/g, '').padEnd(9, '0').substring(0, 9);
+        const idCheck = calculateIcaoCheckDigit(cleanId);
+        mrz1 = `IDKEN${cleanId}${idCheck}<091<0912<<<<<<`.substring(0, 30);
+
+        const dobYYMMDD = dateToYYMMDD(dob, '040701');
+        const dobCheck = calculateIcaoCheckDigit(dobYYMMDD);
+        const sexChar = sex.startsWith('F') ? 'F' : 'M';
+        const expYYMMDD = dateToYYMMDD(expiry, '350227');
+        const expCheck = calculateIcaoCheckDigit(expYYMMDD);
+        const natCode = (nationality.replace(/[^A-Z]/g, '').substring(0, 3) || 'KEN').padEnd(3, 'X');
+        const cleanSerial = serialNo.replace(/[^A-Z0-9]/g, '').padEnd(9, '0').substring(0, 9);
+        const compCheck = calculateIcaoCheckDigit(cleanId + idCheck + dobYYMMDD + dobCheck + expYYMMDD + expCheck + cleanSerial);
+        mrz2 = `${dobYYMMDD}${dobCheck}${sexChar}${expYYMMDD}${expCheck}${natCode}${cleanSerial}03${compCheck}`.substring(0, 30);
+
+        const cleanSur = surname.replace(/[^A-Z\s]/g, '').trim().replace(/\s+/g, '<') || 'ADAN';
+        const cleanGiv = givenName.replace(/[^A-Z\s]/g, '').trim().replace(/\s+/g, '<') || 'ABDIRAHMAN';
+        mrz3 = `${cleanSur}<<${cleanGiv}`.padEnd(30, '<').substring(0, 30);
+      }
+
+      if ($('knidPreviewMrz1')) $('knidPreviewMrz1').textContent = mrz1;
+      if ($('knidPreviewMrz2')) $('knidPreviewMrz2').textContent = mrz2;
+      if ($('knidPreviewMrz3')) $('knidPreviewMrz3').textContent = mrz3;
+    }
+
+    function resetKenyaNidDetailsToSample() {
+      const setVal = (id, val) => { if ($(id)) $(id).value = val; };
+      setVal('knidInputSerial', '256970356');
+      setVal('knidInputIdNo', '223136390');
+      setVal('knidInputSurname', 'ADAN');
+      setVal('knidInputGivenName', 'ABDIRAHMAN MOHAMED');
+      setVal('knidInputSex', 'MALE');
+      setVal('knidInputNationality', 'KEN');
+      setVal('knidInputDob', '01. 07. 2004');
+      setVal('knidInputPob', 'MANDERA EAST');
+      setVal('knidInputExpiry', '27. 02. 2035');
+      setVal('knidInputPlace', 'KHALALIYO');
+      setVal('knidInputSign', 'X X X');
+
+      setVal('knidInputCounty', 'MANDERA');
+      setVal('knidInputSubCounty', 'MANDERA EAST');
+      setVal('knidInputDivision', 'KHALALIYO');
+      setVal('knidInputLocation', 'GINGO');
+      setVal('knidInputSubLocation', 'MEYGAAG');
+      setVal('knidInputDateIssue', '28. 02. 2025');
+      setVal('knidInputBackSerial', '24314P237429');
+
+      resetKenyaNidPhoto();
+      updateKenyaNidPreview();
+      setKenyaNidDisplayMode('both');
+      showToast('Sample Restored', 'Restored Kenya National Identity Card (Maisha Namba) reference specimen');
+    }
+
+    function randomizeKenyaNidCard() {
+      const profiles = [
+        { surname: 'ADAN', given: 'ABDIRAHMAN MOHAMED', sex: 'MALE', dob: '01. 07. 2004', pob: 'MANDERA EAST', issuePlace: 'KHALALIYO', county: 'MANDERA', subCounty: 'MANDERA EAST', division: 'KHALALIYO', loc: 'GINGO', subLoc: 'MEYGAAG', sign: 'X X X' },
+        { surname: 'KAMAU', given: 'DANIEL MWANGI NJOROGE', sex: 'MALE', dob: '14. 03. 1998', pob: 'KIAMBU', issuePlace: 'THIKA', county: 'KIAMBU', subCounty: 'THIKA TOWN', division: 'MUNICIPALITY', loc: 'BIASHARA', subLoc: 'STADIUM', sign: 'D. M. K.' },
+        { surname: 'ODHIAMBO', given: 'GRACE ACHIENG OMONDI', sex: 'FEMALE', dob: '22. 11. 2001', pob: 'KISUMU CENTRAL', issuePlace: 'KISUMU', county: 'KISUMU', subCounty: 'KISUMU CENTRAL', division: 'WINAM', loc: 'KONDELE', subLoc: 'MIGOSI', sign: 'G. A. O.' },
+        { surname: 'HASSAN', given: 'AMINA FARAH IBRAHIM', sex: 'FEMALE', dob: '09. 05. 2003', pob: 'WAJIR EAST', issuePlace: 'WAJIR', county: 'WAJIR', subCounty: 'WAJIR EAST', division: 'CENTRAL', loc: 'JOGBARU', subLoc: 'HODHAN', sign: 'A. F. H.' },
+        { surname: 'KIPROP', given: 'BRIAN KIBET BETT', sex: 'MALE', dob: '18. 09. 1999', pob: 'ELDORET WEST', issuePlace: 'KAPSOYA', county: 'UASIN GISHU', subCounty: 'AINABKOI', division: 'KAPSOYA', loc: 'KAPSOYA', subLoc: 'MUNYAKA', sign: 'B. K. B.' }
+      ];
+      const p = profiles[Math.floor(Math.random() * profiles.length)];
+      const serialNo = String(Math.floor(210000000 + Math.random() * 89000000));
+      const idNo = String(Math.floor(210000000 + Math.random() * 89000000));
+      const backSerial = '24314P' + String(Math.floor(100000 + Math.random() * 899999));
+
+      const iDay = String(Math.floor(1 + Math.random() * 28)).padStart(2, '0');
+      const iMonth = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
+      const iYear = 2024 + Math.floor(Math.random() * 2);
+      const eDay = String(Math.max(1, parseInt(iDay, 10) - 1)).padStart(2, '0');
+
+      const setVal = (id, val) => { if ($(id)) $(id).value = val; };
+      setVal('knidInputSerial', serialNo);
+      setVal('knidInputIdNo', idNo);
+      setVal('knidInputSurname', p.surname);
+      setVal('knidInputGivenName', p.given);
+      setVal('knidInputSex', p.sex);
+      setVal('knidInputNationality', 'KEN');
+      setVal('knidInputDob', p.dob);
+      setVal('knidInputPob', p.pob);
+      setVal('knidInputPlace', p.issuePlace);
+      setVal('knidInputDateIssue', `${iDay}. ${iMonth}. ${iYear}`);
+      setVal('knidInputExpiry', `${eDay}. ${iMonth}. ${iYear + 10}`);
+      setVal('knidInputSign', p.sign);
+
+      setVal('knidInputCounty', p.county);
+      setVal('knidInputSubCounty', p.subCounty);
+      setVal('knidInputDivision', p.division);
+      setVal('knidInputLocation', p.loc);
+      setVal('knidInputSubLocation', p.subLoc);
+      setVal('knidInputBackSerial', backSerial);
+
+      updateKenyaNidPreview();
+      showToast('Card Randomized!', `Generated Kenya National Identity Card for ${p.surname} ${p.given}`);
+    }
+
+    async function downloadKenyaNidFrontPNG() {
+      triggerWithSifaloPay(async () => {
+        const card = $('kenya-nid-front');
+        if (!card) return;
+        showToast('Rendering...', 'Generating Front Side Kenya National ID PNG');
+        try {
+          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#eef4ef' });
+          const imgData = canvas.toDataURL('image/png');
+          if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
+          if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').href = imgData;
+            $('fallbackDownloadLink').download = 'kenya-national-id-front.png';
+          }
+          const modal = $('imageModal');
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+          showToast('Ready!', 'Front Side Kenya National ID PNG generated');
+        } catch (err) {
+          console.error(err);
+          showToast('Error', 'Failed to generate front card image');
+        }
+      });
+    }
+
+    async function downloadKenyaNidBackPNG() {
+      triggerWithSifaloPay(async () => {
+        const card = $('kenya-nid-back');
+        if (!card) return;
+        showToast('Rendering...', 'Generating Back Side Kenya National ID PNG');
+        try {
+          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#eef4ef' });
+          const imgData = canvas.toDataURL('image/png');
+          if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
+          if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').href = imgData;
+            $('fallbackDownloadLink').download = 'kenya-national-id-back.png';
+          }
+          const modal = $('imageModal');
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+          showToast('Ready!', 'Back Side Kenya National ID PNG generated');
+        } catch (err) {
+          console.error(err);
+          showToast('Error', 'Failed to generate back card image');
+        }
+      });
+    }
+
+    async function downloadKenyaNidBothPNG() {
+      triggerWithSifaloPay(async () => {
+        const card = $('knidBothCardsContainer');
+        if (!card) return;
+        const frontWrap = $('knidFrontCardWrap');
+        const backWrap = $('knidBackCardWrap');
+        if (frontWrap) frontWrap.classList.remove('hidden');
+        if (backWrap) backWrap.classList.remove('hidden');
+
+        showToast('Rendering...', 'Generating Complete Kenya National ID (Both Sides) PNG');
+        try {
+          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
+          const imgData = canvas.toDataURL('image/png');
+          if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
+          if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').href = imgData;
+            $('fallbackDownloadLink').download = 'kenya-national-id-complete-set.png';
+          }
+          const modal = $('imageModal');
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+          showToast('Ready!', 'Kenya National ID Set (Front & Back) generated');
+        } catch (err) {
+          console.error(err);
+          showToast('Error', 'Failed to generate ID set image');
+        }
+      });
+    }
+
+    function downloadKenyaNidPNG() {
+      downloadKenyaNidBothPNG();
     }
 
     // ================= ETHIOPIAN NATIONAL ID (FAYDA) HELPERS =================
@@ -21586,7 +21995,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         });
       }
 
-      // Kenya National ID (Maisha Namba) Photo upload
+      // Republic of Kenya Refugee ID Card Photo upload
       const kidPhotoInput = $('kidPhotoInput');
       if (kidPhotoInput) {
         kidPhotoInput.addEventListener('change', e => {
@@ -21594,28 +22003,64 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           if (file) {
             const reader = new FileReader();
             reader.onload = ev => {
+              kidHasCustomPhoto = true;
               const p = $('kidPreviewPhoto');
               const g = $('kidGhostPhoto');
               const o = $('kidPortraitSecurityOverlay');
               if (p) {
                 p.src = ev.target.result;
-                p.style.borderRadius = '2px';
+                p.style.borderRadius = '0';
                 p.style.filter = 'none';
               }
               if (g) {
                 g.src = ev.target.result;
-                g.style.borderRadius = '44% 44% 38% 38% / 48% 48% 42% 42%';
-                g.style.opacity = '0.78';
-                g.style.mixBlendMode = 'multiply';
+                g.style.borderRadius = '0';
+                g.style.opacity = '1';
+                g.style.mixBlendMode = 'normal';
+                g.style.filter = 'none';
               }
-              if (o) o.classList.remove('hidden');
-              showToast('Photo Updated', 'Custom portrait photo applied to Kenya Maisha ID');
+              if (o) o.classList.add('hidden');
+              updateKidPreview();
+              showToast('Photo Updated', 'Custom portrait photo applied to Republic of Kenya Refugee ID Card');
             };
             reader.readAsDataURL(file);
           }
         });
       }
       initKidDefaultPhoto();
+
+      // Republic of Kenya National Identity Card (Maisha Namba) Photo upload — preserves complete image & original background
+      const knidPhotoInput = $('knidPhotoInput');
+      if (knidPhotoInput) {
+        knidPhotoInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+              kenyaNidHasCustomPhoto = true;
+              const p = $('knidPreviewPhoto');
+              const g = $('knidGhostPhoto');
+              if (p) {
+                p.src = ev.target.result;
+                p.style.opacity = '1';
+                p.style.borderRadius = '6px';
+                p.style.filter = 'none';
+              }
+              if (g) {
+                g.src = ev.target.result;
+                g.style.opacity = '0.82';
+                g.style.borderRadius = '4px';
+                g.style.filter = 'none';
+              }
+              updateKenyaNidPreview();
+              showToast('Photo Updated', 'Custom portrait photo applied to Kenya National Identity Card');
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      }
+      initKenyaNidDefaultPhoto();
+      updateKenyaNidPreview();
 
       // Somalia Driver's License Photo upload
       const somLicPhotoInput = $('somLicPhotoInput');
@@ -21928,6 +22373,15 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     if (typeof downloadKidBackPNG !== "undefined") window.downloadKidBackPNG = downloadKidBackPNG;
     if (typeof downloadKidBothPNG !== "undefined") window.downloadKidBothPNG = downloadKidBothPNG;
     if (typeof resetKidDetailsToSample !== "undefined") window.resetKidDetailsToSample = resetKidDetailsToSample;
+    if (typeof setKenyaNidDisplayMode !== "undefined") window.setKenyaNidDisplayMode = setKenyaNidDisplayMode;
+    if (typeof randomizeKenyaNidCard !== "undefined") window.randomizeKenyaNidCard = randomizeKenyaNidCard;
+    if (typeof resetKenyaNidPhoto !== "undefined") window.resetKenyaNidPhoto = resetKenyaNidPhoto;
+    if (typeof downloadKenyaNidFrontPNG !== "undefined") window.downloadKenyaNidFrontPNG = downloadKenyaNidFrontPNG;
+    if (typeof downloadKenyaNidBackPNG !== "undefined") window.downloadKenyaNidBackPNG = downloadKenyaNidBackPNG;
+    if (typeof downloadKenyaNidBothPNG !== "undefined") window.downloadKenyaNidBothPNG = downloadKenyaNidBothPNG;
+    if (typeof downloadKenyaNidPNG !== "undefined") window.downloadKenyaNidPNG = downloadKenyaNidPNG;
+    if (typeof resetKenyaNidDetailsToSample !== "undefined") window.resetKenyaNidDetailsToSample = resetKenyaNidDetailsToSample;
+    if (typeof updateKenyaNidPreview !== "undefined") window.updateKenyaNidPreview = updateKenyaNidPreview;
     if (typeof randomizeSomaliaIdCard !== "undefined") window.randomizeSomaliaIdCard = randomizeSomaliaIdCard;
     if (typeof resetSomSmartIdPhoto !== "undefined") window.resetSomSmartIdPhoto = resetSomSmartIdPhoto;
     if (typeof downloadSomSmartIdPNG !== "undefined") window.downloadSomSmartIdPNG = downloadSomSmartIdPNG;
@@ -28165,32 +28619,32 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         </main>
       </div>
 
-      <!-- ================= STEP 3B: KENYA NATIONAL IDENTITY CARD VIEW (MAISHA NAMBA 3RD GEN SMART ID) ================= -->
+      <!-- ================= STEP 3B: REPUBLIC OF KENYA REFUGEE ID CARD VIEW ================= -->
       <div id="kenya-idcard-view" class="hidden">
         <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
           <!-- Controls Form -->
           <section class="lg:col-span-5 bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4">
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
-                <h1 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-id-card text-emerald-700"></i> Kenya National ID Builder</h1>
-                <p class="text-xs text-slate-500 mt-0.5">Republic of Kenya Maisha Namba 3rd Generation Smart ID Card.</p>
+                <h1 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-id-card text-blue-700"></i> Kenya Refugee ID Card Builder</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Republic of Kenya Refugee Identity Card (Issued under the Kenya Refugee Act).</p>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="randomizeKenyaIdCard()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Kenya ID data">
+                <button type="button" onclick="randomizeKenyaIdCard()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Kenya Refugee ID data">
                   <i class="fa-solid fa-shuffle"></i> Randomize
                 </button>
-                <span class="text-xs bg-emerald-50 text-emerald-800 font-semibold px-2.5 py-1 rounded-full border border-emerald-200">MAISHA ID</span>
+                <span class="text-xs bg-blue-50 text-blue-800 font-semibold px-2.5 py-1 rounded-full border border-blue-200">REFUGEE ID</span>
               </div>
             </div>
 
             <!-- View Mode Switcher: Both Sides vs Front vs Back -->
             <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-200">
               <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <i class="fa-solid fa-layer-group text-emerald-700"></i>
+                <i class="fa-solid fa-layer-group text-blue-700"></i>
                 Display Format:
               </span>
               <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 shadow-2xs">
-                <button type="button" id="btn-kid-both" onclick="setKidDisplayMode('both')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all">
+                <button type="button" id="btn-kid-both" onclick="setKidDisplayMode('both')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-700 text-white shadow-xs cursor-pointer transition-all">
                   Both Sides
                 </button>
                 <button type="button" id="btn-kid-front" onclick="setKidDisplayMode('front')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
@@ -28213,7 +28667,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                     <span>Randomize Card</span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase tracking-wider shadow-xs">INSTANT FILL</span>
                   </div>
-                  <div class="text-[11px] font-normal text-indigo-100 opacity-90 mt-0.5">Generate fictional Kenya Maisha Namba ID sample details &amp; serials</div>
+                  <div class="text-[11px] font-normal text-indigo-100 opacity-90 mt-0.5">Generate fictional Republic of Kenya Refugee ID sample details &amp; TD1 MRZ</div>
                 </div>
               </button>
             </div>
@@ -28222,7 +28676,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               <!-- Photo Upload & Reset -->
               <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <label for="kidPhotoInput" class="block font-bold uppercase tracking-wider text-slate-600 mb-1.5">Bearer Photo / Sawirka</label>
-                <input type="file" id="kidPhotoInput" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white cursor-pointer">
+                <input type="file" id="kidPhotoInput" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-blue-700 file:text-white cursor-pointer">
                 <div class="flex items-center gap-2 mt-2">
                   <button type="button" onclick="resetKidPhoto()" class="px-2.5 py-1 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded font-medium cursor-pointer transition-colors">
                     <i class="fa-solid fa-rotate-left mr-1"></i>Reset to Official Photo
@@ -28231,40 +28685,40 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               </div>
 
               <!-- Section: Front Side Personal Details -->
-              <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100 space-y-2.5">
-                <div class="flex items-center justify-between pb-1 border-b border-emerald-200/60">
-                  <span class="font-extrabold text-[11px] uppercase text-emerald-900 flex items-center gap-1.5">
-                    <i class="fa-solid fa-address-card text-emerald-700"></i> Front Side Details
+              <div class="bg-blue-50/50 p-3 rounded-xl border border-blue-100 space-y-2.5">
+                <div class="flex items-center justify-between pb-1 border-b border-blue-200/60">
+                  <span class="font-extrabold text-[11px] uppercase text-blue-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-address-card text-blue-700"></i> Front Side Details
                   </span>
-                  <span class="text-[10px] text-emerald-700 font-semibold font-mono-code">FACE (CR80)</span>
+                  <span class="text-[10px] text-blue-700 font-semibold font-mono-code">FACE (CR80)</span>
                 </div>
 
-                <!-- Names -->
+                <!-- Serial Number & Indiv. Number -->
                 <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Surname</label>
-                    <input id="kidInputSurname" type="text" value="KARIUKI" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Serial Number</label>
+                    <input id="kidInputSerial" type="text" value="501446373" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
                   </div>
                   <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Given Name</label>
-                    <input id="kidInputGivenName" type="text" value="JAMES KANAKE" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Indiv. Number</label>
+                    <input id="kidInputIdNo" type="text" value="961488" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
                   </div>
                 </div>
 
-                <!-- ID Number & Front Serial -->
+                <!-- Full Names -->
+                <div>
+                  <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Full Names</label>
+                  <input id="kidInputFullNames" type="text" value="JAMES GARANG DIING MAJOK" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  <input id="kidInputSurname" type="hidden" value="MAJOK">
+                  <input id="kidInputGivenName" type="hidden" value="JAMES GARANG DIING">
+                </div>
+
+                <!-- Nationality & Sex -->
                 <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">ID Number</label>
-                    <input id="kidInputIdNo" type="text" value="36620107" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Nationality</label>
+                    <input id="kidInputNationality" type="text" value="SOUTH SUDANESE" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-bold text-xs uppercase bg-white">
                   </div>
-                  <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Serial No (Left Edge)</label>
-                    <input id="kidInputSerial" type="text" value="705346763" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
-                  </div>
-                </div>
-
-                <!-- Sex, Nationality, Date of Birth -->
-                <div class="grid grid-cols-3 gap-2">
                   <div>
                     <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Sex</label>
                     <select id="kidInputSex" onchange="updateKidPreview()" class="w-full px-2 py-1.5 border rounded font-bold text-xs bg-white">
@@ -28272,91 +28726,80 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                       <option value="FEMALE">FEMALE</option>
                     </select>
                   </div>
+                </div>
+
+                <!-- Place of Birth & Date of Birth -->
+                <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Nationality</label>
-                    <input id="kidInputNationality" type="text" value="KEN" oninput="updateKidPreview()" class="w-full px-2 py-1.5 border rounded font-bold text-xs text-center uppercase bg-white">
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Place of Birth</label>
+                    <input id="kidInputPob" type="text" value="SUDAN" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
                   </div>
                   <div>
                     <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Date of Birth</label>
-                    <input id="kidInputDob" type="text" value="21. 06. 1999" oninput="updateKidPreview()" class="w-full px-2 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                    <input id="kidInputDob" type="text" value="15. 06. 2002" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
                   </div>
                 </div>
 
-                <!-- Place of Birth, Date of Expiry, Place of Issue -->
+                <!-- Place of Issue, Date of Issue, Date of Expiry -->
                 <div class="grid grid-cols-3 gap-2">
                   <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Place of Birth</label>
-                    <input id="kidInputPob" type="text" value="NYERI CENTRAL" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Place of Issue</label>
+                    <input id="kidInputPlace" type="text" value="KAKUMA 1" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Date of Issue</label>
+                    <input id="kidInputDateIssue" type="text" value="17. 08. 2022" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
                   </div>
                   <div>
                     <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Date of Expiry</label>
-                    <input id="kidInputExpiry" type="text" value="15. 02. 2034" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                    <input id="kidInputExpiry" type="text" value="16. 08. 2027" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
                   </div>
-                  <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Place of Issue</label>
-                    <input id="kidInputPlace" type="text" value="HDM CITY SQUARE" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
-                  </div>
+                </div>
+
+                <!-- Holder's Signature -->
+                <div>
+                  <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Holder's Sign.</label>
+                  <input id="kidInputSign" type="text" value="J. G. Majok" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-bold text-xs bg-white">
                 </div>
               </div>
 
-              <!-- Section: Back Side Administration & Chip Details -->
+              <!-- Section: Back Side Details -->
               <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
                 <div class="flex items-center justify-between pb-1 border-b border-slate-200">
                   <span class="font-extrabold text-[11px] uppercase text-slate-800 flex items-center gap-1.5">
-                    <i class="fa-solid fa-microchip text-amber-600"></i> Backside &amp; Smart Chip Details
+                    <i class="fa-solid fa-barcode text-blue-600"></i> Back Side &amp; MRZ Details
                   </span>
                   <span class="text-[10px] text-slate-500 font-semibold font-mono-code">REVERSE</span>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Date of Issue</label>
-                    <input id="kidInputDateIssue" type="text" value="25. 07. 2024" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Residential Address</label>
+                    <input id="kidInputResAddress" type="text" value="KAKUMA 1 KAK1" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
                   </div>
                   <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Back Serial (Left Edge)</label>
-                    <input id="kidInputBackSerial" type="text" value="24163P049059" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Card Code (Top Right)</label>
+                    <input id="kidInputBackSerial" type="text" value="RC01286380" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs uppercase bg-white">
                   </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">County</label>
-                    <input id="kidInputCounty" type="text" value="NYERI" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
-                  </div>
-                  <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Sub-County</label>
-                    <input id="kidInputSubCounty" type="text" value="MATHIRA WEST" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-2">
-                  <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Division</label>
-                    <input id="kidInputDivision" type="text" value="KIRIMUKUYU" oninput="updateKidPreview()" class="w-full px-2 py-1.5 border rounded uppercase font-bold text-xs bg-white">
-                  </div>
-                  <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Location</label>
-                    <input id="kidInputLocation" type="text" value="ICHUGA" oninput="updateKidPreview()" class="w-full px-2 py-1.5 border rounded uppercase font-bold text-xs bg-white">
-                  </div>
-                  <div>
-                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Sub-Location</label>
-                    <input id="kidInputSubLocation" type="text" value="ICHUGA" oninput="updateKidPreview()" class="w-full px-2 py-1.5 border rounded uppercase font-bold text-xs bg-white">
-                  </div>
+                <div>
+                  <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Refugee Reg. No.</label>
+                  <input id="kidInputRefugeeRegNo" type="text" value="823-00291568" oninput="updateKidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs uppercase bg-white">
                 </div>
               </div>
 
               <!-- Export Buttons -->
               <div class="pt-2 grid grid-cols-3 gap-2">
-                <button type="button" onclick="downloadKidFrontPNG()" class="py-2 px-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                <button type="button" onclick="downloadKidFrontPNG()" class="py-2 px-2 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
                   <i class="fa-solid fa-image"></i>
                   <span>Front PNG</span>
                 </button>
-                <button type="button" onclick="downloadKidBackPNG()" class="py-2 px-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
-                  <i class="fa-solid fa-microchip"></i>
+                <button type="button" onclick="downloadKidBackPNG()" class="py-2 px-2 bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                  <i class="fa-solid fa-id-card-clip"></i>
                   <span>Back PNG</span>
                 </button>
-                <button type="button" onclick="downloadKidBothPNG()" class="py-2 px-2 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                <button type="button" onclick="downloadKidBothPNG()" class="py-2 px-2 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
                   <i class="fa-solid fa-clone"></i>
                   <span>Both Sides</span>
                 </button>
@@ -28384,114 +28827,408 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               <!-- ================= 1. FRONT SIDE CARD ================= -->
               <div id="kidFrontCardWrap" class="space-y-1.5">
                 <div class="flex items-center justify-between px-1">
-                  <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                    FRONT SIDE · MAISHA SMART CARD · DEMONSTRATION SPECIMEN
+                  <span class="text-[11px] font-black uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                    FRONT SIDE · REPUBLIC OF KENYA REFUGEE ID CARD
                   </span>
                   <span class="text-[10px] font-semibold text-slate-500 font-mono-code">CR-80 · 85.6 × 53.98 mm</span>
                 </div>
 
-                <article id="kenya-id-front" class="relative w-full rounded-[14px] shadow-2xl border border-slate-300/90 text-[#161a18] overflow-hidden select-none" style="aspect-ratio: 495 / 309; container-type: inline-size; font-family: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif; background-color: #f4f7f2;">
-                  <!-- Exact Reference Background Plate (Headers, Coat of Arms, Guilloche Rosettes, Flag Oval, Field Labels, Maisha Logo & Signature) -->
-                  <img src="/assets/aistudio/kenya_maisha_front_plate.png" alt="Republic of Kenya National Identity Card Front Background" class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none">
+                <article id="kenya-id-front" class="relative w-full rounded-[14px] shadow-2xl border border-slate-300/90 text-[#181c22] overflow-hidden select-none" style="aspect-ratio: 690 / 446; container-type: inline-size; font-family: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif; background-color: #ecf4fa;">
+                  <!-- Exact Reference Background Plate (REPUBLIC OF KENYA · Blue Coat of Arms · REFUGEE ID CARD, Blue Guilloche Waves, Labels, Green GK Shield & Thumbprint) -->
+                  <img src="/assets/aistudio/kenya_refugee_front_plate.png" alt="Republic of Kenya Refugee ID Card Front Background" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
 
-                  <!-- Bearer Portrait Photo (Aligned 1:1 with Reference Portrait Coordinates) -->
-                  <div class="absolute overflow-hidden" style="left: 8.8889%; top: 33.9806%; width: 28.4848%; height: 61.8123%;">
-                    <img id="kidPreviewPhoto" src="/assets/aistudio/kenya_maisha_portrait_exact.png" alt="Bearer Portrait" class="w-full h-full object-cover">
-                    <!-- Wavy security guilloche overlay (shown when custom photo is uploaded) -->
-                    <div id="kidPortraitSecurityOverlay" class="hidden absolute inset-0 pointer-events-none opacity-45 mix-blend-multiply bg-[repeating-radial-gradient(ellipse_at_30%_50%,transparent_0,transparent_6px,rgba(16,185,129,0.25)_7px,transparent_8px)]"></div>
+                  <!-- Bearer Portrait Photo (Aligned 1:1 with Reference Portrait Coordinates 48..236 x 205..443 on 690x446) -->
+                  <div class="absolute overflow-hidden z-10" style="left: 6.9565%; top: 45.9641%; width: 27.2464%; height: 53.3632%;">
+                    <img id="kidPreviewPhoto" src="/assets/aistudio/kenya_refugee_portrait_exact.png" alt="Bearer Portrait" class="w-full h-full object-cover">
+                    <div id="kidPortraitSecurityOverlay" class="hidden absolute inset-0 pointer-events-none"></div>
                   </div>
 
-                  <!-- Vertical Left-Edge Serial Number (705346763 reading bottom-to-top) -->
-                  <div class="absolute flex items-center justify-center pointer-events-none" style="left: 3.55%; top: 56.5%; transform: translate(-50%, -50%) rotate(-90deg);">
-                    <span id="kidPreviewSerial" class="font-bold whitespace-nowrap text-[#1e2320]" style="font-family: 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif; font-size: 1.82cqw; letter-spacing: 0.04em; line-height: 1;">705346763</span>
-                  </div>
+                  <!-- 1. SERIAL NUMBER (501446373) -->
+                  <div id="kidPreviewSerial" class="absolute font-bold text-[#181c22] whitespace-nowrap z-10" style="left: 21.30%; top: 21.97%; font-size: 3.95cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.92); transform-origin: left top;">501446373</div>
 
-                  <!-- 1. SURNAME -->
-                  <div id="kidPreviewSurname" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 40.3%; top: 28.5%; font-size: 3.32cqw; line-height: 1; letter-spacing: 0.025em; transform: scaleX(0.88); transform-origin: left top;">KARIUKI</div>
+                  <!-- 2. INDIV. NUMBER (961488) -->
+                  <div id="kidPreviewIdNo" class="absolute font-bold text-[#181c22] whitespace-nowrap z-10" style="left: 72.03%; top: 21.08%; font-size: 3.95cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.92); transform-origin: left top;">961488</div>
 
-                  <!-- 2. GIVEN NAME -->
-                  <div id="kidPreviewGiven" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 40.8%; top: 38.2%; font-size: 3.22cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.86); transform-origin: left top;">JAMES KANAKE</div>
+                  <!-- 3. FULL NAMES (JAMES GARANG DIING MAJOK) -->
+                  <div id="kidPreviewFullNames" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 5.22%; top: 33.86%; font-size: 3.32cqw; line-height: 1; letter-spacing: 0.01em; transform: scaleX(0.86); transform-origin: left top;">JAMES GARANG DIING MAJOK</div>
 
-                  <!-- 3. SEX -->
-                  <div id="kidPreviewSex" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 40.0%; top: 47.9%; font-size: 3.22cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.86); transform-origin: left top;">MALE</div>
+                  <!-- 4. NATIONALITY (SOUTH SUDANESE) -->
+                  <div id="kidPreviewNationality" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 37.54%; top: 42.83%; font-size: 2.98cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.88); transform-origin: left top;">SOUTH SUDANESE</div>
 
-                  <!-- 4. NATIONALITY -->
-                  <div id="kidPreviewNationality" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 55.8%; top: 47.9%; font-size: 3.22cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.86); transform-origin: left top;">KEN</div>
+                  <!-- 5. SEX (MALE) -->
+                  <div id="kidPreviewSex" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 77.10%; top: 42.38%; font-size: 2.98cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.88); transform-origin: left top;">MALE</div>
 
-                  <!-- 5. DATE OF BIRTH -->
-                  <div id="kidPreviewDob" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 73.4%; top: 47.9%; font-size: 3.22cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.86); transform-origin: left top;">21. 06. 1999</div>
+                  <!-- 6. PLACE OF BIRTH (SUDAN) -->
+                  <div id="kidPreviewPob" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 37.68%; top: 52.24%; font-size: 2.98cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.88); transform-origin: left top;">SUDAN</div>
 
-                  <!-- 6. PLACE OF BIRTH -->
-                  <div id="kidPreviewPob" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 40.3%; top: 57.6%; font-size: 3.22cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.86); transform-origin: left top;">NYERI CENTRAL</div>
+                  <!-- 7. DATE OF BIRTH (15. 06. 2002) -->
+                  <div id="kidPreviewDob" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 77.10%; top: 51.57%; font-size: 2.98cqw; line-height: 1; letter-spacing: 0.01em; transform: scaleX(0.88); transform-origin: left top;">15. 06. 2002</div>
 
-                  <!-- 7. ID NUMBER -->
-                  <div id="kidPreviewIdNo" class="absolute font-bold uppercase text-[#141816] whitespace-nowrap" style="left: 40.3%; top: 67.0%; font-size: 3.42cqw; line-height: 1; letter-spacing: 0.025em; transform: scaleX(0.88); transform-origin: left top;">36620107</div>
+                  <!-- 8. PLACE OF ISSUE (KAKUMA 1) -->
+                  <div id="kidPreviewPlace" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 37.68%; top: 61.66%; font-size: 2.98cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.88); transform-origin: left top;">KAKUMA 1</div>
 
-                  <!-- 8. DATE OF EXPIRY -->
-                  <div id="kidPreviewExpiry" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 40.3%; top: 76.7%; font-size: 3.28cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.86); transform-origin: left top;">15. 02. 2034</div>
+                  <!-- 9. DATE OF ISSUE (17. 08. 2022) -->
+                  <div id="kidPreviewDateIssue" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 37.68%; top: 71.08%; font-size: 2.98cqw; line-height: 1; letter-spacing: 0.01em; transform: scaleX(0.88); transform-origin: left top;">17. 08. 2022</div>
 
-                  <!-- 9. PLACE OF ISSUE -->
-                  <div id="kidPreviewPlace" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 40.5%; top: 86.7%; font-size: 3.22cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.86); transform-origin: left top;">HDM CITY SQUARE</div>
+                  <!-- 10. DATE OF EXPIRY (16. 08. 2027) -->
+                  <div id="kidPreviewExpiry" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 37.83%; top: 80.27%; font-size: 2.98cqw; line-height: 1; letter-spacing: 0.01em; transform: scaleX(0.88); transform-origin: left top;">16. 08. 2027</div>
 
-                  <!-- Bearer Signature Element (Preserved for DOM compatibility; native signature rendered on plate) -->
-                  <img id="kidBearerSignature" src="/assets/aistudio/kenya_bearer_signature_clean.png" alt="Bearer Signature" class="absolute opacity-0 pointer-events-none" style="left: 75.5%; top: 87.7%; width: 11.5%; height: 4.8%;">
+                  <!-- 11. HOLDER'S SIGNATURE -->
+                  <img id="kidBearerSignature" src="/assets/aistudio/kenya_refugee_sig_exact.png" alt="Holder Signature" class="absolute pointer-events-none z-10" style="left: 39.13%; top: 91.03%; width: 23.91%; height: 7.62%;">
+                  <div id="kidPreviewSign" class="absolute text-[#262b33] whitespace-nowrap pointer-events-none z-10" style="left: 44.5%; top: 91.2%; font-family: 'Caveat', 'Dancing Script', 'Brush Script MT', cursive; font-size: 3.6cqw; line-height: 1; opacity: 0;">J. G. Majok</div>
+
+                  <!-- Exact 1:1 Reference Specimen Overlay (Active when default specimen is unmodified and no custom photo uploaded) -->
+                  <img id="kidFrontSpecimenOverlay" src="/assets/aistudio/kenya_refugee_front_reference.png" alt="Republic of Kenya Refugee ID Front Specimen" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-20" onerror="this.style.display='none'">
                 </article>
               </div>
 
               <!-- ================= 2. BACK SIDE CARD ================= -->
               <div id="kidBackCardWrap" class="space-y-1.5">
                 <div class="flex items-center justify-between px-1">
-                  <span class="text-[11px] font-black uppercase tracking-wider text-teal-900 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
-                    BACK SIDE · REVERSE DATA &amp; SMART CHIP · DEMONSTRATION SPECIMEN
+                  <span class="text-[11px] font-black uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                    BACK SIDE · RESIDENTIAL ADDRESS, REG. NO. &amp; ICAO TD1 MRZ
                   </span>
-                  <span class="text-[10px] font-semibold text-slate-500 font-mono-code">ICAO TD1 · 3-LINE MRZ</span>
+                  <span class="text-[10px] font-semibold text-slate-500 font-mono-code">KENYA REFUGEE ACT · 3-LINE MRZ</span>
                 </div>
 
-                <article id="kenya-id-back" class="relative w-full rounded-[14px] shadow-2xl border border-slate-300/90 text-[#161a18] overflow-hidden select-none" style="aspect-ratio: 495 / 315; container-type: inline-size; font-family: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif; background-color: #f6f8f6;">
-                  <!-- Exact Reference Background Plate (GK Shield, Gold Contact Chip, Mount Kenya Silhouette, Kenya Map, Field Labels & Registrar Signature) -->
-                  <img src="/assets/aistudio/kenya_maisha_back_plate.png" alt="Republic of Kenya National Identity Card Back Background" class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none">
+                <article id="kenya-id-back" class="relative w-full rounded-[14px] shadow-2xl border border-slate-300/90 text-[#181c22] overflow-hidden select-none" style="aspect-ratio: 690 / 446; container-type: inline-size; font-family: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif; background-color: #eef5fb;">
+                  <!-- Exact Reference Background Plate (Labels, Commissioner for Refugees & Signature, Blue Kenya Refugee Act Notice, White MRZ Strip) -->
+                  <img src="/assets/aistudio/kenya_refugee_back_plate.png" alt="Republic of Kenya Refugee ID Card Back Background" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
 
-                  <!-- Vertical Left-Edge Serial Number (24163P049059 reading bottom-to-top) -->
-                  <div class="absolute flex items-center justify-center pointer-events-none" style="left: 4.24%; top: 42.2%; transform: translate(-50%, -50%) rotate(-90deg);">
-                    <span id="kidPreviewBackSerial" class="font-bold whitespace-nowrap text-[#191d1b]" style="font-family: 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif; font-size: 2.15cqw; letter-spacing: 0.045em; line-height: 1;">24163P049059</span>
+                  <!-- 1. RESIDENTIAL ADDRESS (KAKUMA 1 KAK1) -->
+                  <div id="kidPreviewResAddress" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 9.57%; top: 15.92%; font-size: 2.95cqw; line-height: 1; letter-spacing: 0.01em; transform: scaleX(0.86); transform-origin: left top;">KAKUMA 1 KAK1</div>
+
+                  <!-- 2. TOP-RIGHT CARD CODE (RC01286380) -->
+                  <div id="kidPreviewBackSerial" class="absolute font-mono-code font-bold uppercase text-[#1e232a] whitespace-nowrap z-10" style="left: 73.77%; top: 9.64%; font-size: 3.15cqw; line-height: 1; letter-spacing: 0.14em;">RC01286380</div>
+
+                  <!-- 3. REFUGEE REG. No. (823-00291568) -->
+                  <div id="kidPreviewRefugeeRegNo" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 9.57%; top: 40.13%; font-size: 2.95cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.88); transform-origin: left top;">823-00291568</div>
+
+                  <!-- 4. Secondary / Ghost Bearer Portrait (Aligned 1:1 with Reference 355..460 x 96..224 on 690x446) -->
+                  <div class="absolute overflow-hidden z-10" style="left: 51.4493%; top: 21.5247%; width: 15.2174%; height: 28.6996%;">
+                    <img id="kidGhostPhoto" src="/assets/aistudio/kenya_refugee_ghost_exact.png" alt="Secondary Bearer Portrait" class="w-full h-full object-cover">
                   </div>
 
-                  <!-- 1. COUNTY -->
-                  <div id="kidPreviewCounty" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 28.3%; top: 12.1%; font-size: 2.65cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.85); transform-origin: left top;">NYERI</div>
+                  <!-- 5. 3-Line Machine Readable Zone (MRZ) -->
+                  <div id="kidPreviewMrz1" class="absolute font-mono-code font-bold text-[#1b2026] whitespace-nowrap z-10" style="left: 6.67%; top: 72.20%; font-size: 3.65cqw; letter-spacing: 0.195em; line-height: 1;">ACKYA5014463771&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;KA1</div>
+                  <div id="kidPreviewMrz2" class="absolute font-mono-code font-bold text-[#1b2026] whitespace-nowrap z-10" style="left: 6.67%; top: 80.27%; font-size: 3.65cqw; letter-spacing: 0.195em; line-height: 1;">8912020M1908169SSD961484&lt;&lt;&lt;&lt;&lt;4</div>
+                  <div id="kidPreviewMrz3" class="absolute font-mono-code font-bold text-[#1b2026] whitespace-nowrap z-10" style="left: 6.23%; top: 88.79%; font-size: 3.05cqw; letter-spacing: 0.095em; line-height: 1;">JAMES&lt;GARANG&lt;&lt;&lt;&lt;&lt;DIING&lt;&lt;&lt;&lt;MAJOK&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
 
-                  <!-- 2. SUB-COUNTY -->
-                  <div id="kidPreviewSubCounty" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 28.3%; top: 21.9%; font-size: 2.65cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.85); transform-origin: left top;">MATHIRA WEST</div>
-
-                  <!-- 3. DIVISION -->
-                  <div id="kidPreviewDivision" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 28.3%; top: 31.8%; font-size: 2.65cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.85); transform-origin: left top;">KIRIMUKUYU</div>
-
-                  <!-- 4. LOCATION -->
-                  <div id="kidPreviewLocation" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 28.5%; top: 41.9%; font-size: 2.65cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.85); transform-origin: left top;">ICHUGA</div>
-
-                  <!-- 5. SUB-LOCATION -->
-                  <div id="kidPreviewSubLocation" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 28.5%; top: 51.5%; font-size: 2.65cqw; line-height: 1; letter-spacing: 0.02em; transform: scaleX(0.85); transform-origin: left top;">ICHUGA</div>
-
-                  <!-- 6. DATE OF ISSUE -->
-                  <div id="kidPreviewDateIssue" class="absolute font-bold uppercase text-[#171b19] whitespace-nowrap" style="left: 65.8%; top: 12.1%; font-size: 2.65cqw; line-height: 1; letter-spacing: 0.015em; transform: scaleX(0.85); transform-origin: left top;">25. 07. 2024</div>
-
-                  <!-- 7. Ghost Secondary Portrait -->
-                  <div class="absolute overflow-hidden" style="left: 65.4545%; top: 19.6825%; width: 13.3333%; height: 26.3492%;">
-                    <img id="kidGhostPhoto" src="/assets/aistudio/kenya_maisha_ghost_exact.png" alt="Ghost Portrait" class="w-full h-full object-cover">
-                  </div>
-
-                  <!-- 8. 3-Line Machine Readable Zone (MRZ) - Exact ICAO 9303 TD1 Specification -->
-                  <div id="kidPreviewMrz1" class="absolute font-mono-code font-bold text-[#1a1e1c] whitespace-nowrap" style="left: 6.87%; top: 68.3%; font-size: 3.15cqw; letter-spacing: 0.255em; line-height: 1;">IDKEN36620107&lt;1&lt;197&lt;4715&lt;&lt;&lt;&lt;&lt;&lt;</div>
-                  <div id="kidPreviewMrz2" class="absolute font-mono-code font-bold text-[#1a1e1c] whitespace-nowrap" style="left: 6.87%; top: 76.2%; font-size: 3.15cqw; letter-spacing: 0.255em; line-height: 1;">9906219M3402155KEN705346763030</div>
-                  <div id="kidPreviewMrz3" class="absolute font-mono-code font-bold text-[#1a1e1c] whitespace-nowrap" style="left: 6.87%; top: 84.3%; font-size: 3.15cqw; letter-spacing: 0.255em; line-height: 1;">KARIUKI&lt;&lt;JAMES&lt;KANAKE&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+                  <!-- Exact 1:1 Reference Specimen Overlay (Active when default specimen is unmodified and no custom photo uploaded) -->
+                  <img id="kidBackSpecimenOverlay" src="/assets/aistudio/kenya_refugee_back_reference.png" alt="Republic of Kenya Refugee ID Back Specimen" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-20" onerror="this.style.display='none'">
                 </article>
               </div>
 
             </div>
 
+          </section>
+        </main>
+      </div>
 
+      <!-- ================= STEP 3B-2: REPUBLIC OF KENYA NATIONAL IDENTITY CARD VIEW (MAISHA NAMBA) ================= -->
+      <div id="kenya-nationalid-view" class="hidden">
+        <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Controls Form -->
+          <section class="lg:col-span-5 bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <h1 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-id-card text-emerald-700"></i> Kenya National Identity Card</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Republic of Kenya · Maisha Namba Smart National Identity Card (Kitambulisho cha Taifa).</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="randomizeKenyaNidCard()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Kenya National ID data">
+                  <i class="fa-solid fa-shuffle"></i> Randomize
+                </button>
+                <span class="text-xs bg-emerald-50 text-emerald-800 font-semibold px-2.5 py-1 rounded-full border border-emerald-200">MAISHA NAMBA</span>
+              </div>
+            </div>
 
+            <!-- View Mode Switcher: Both Sides vs Front vs Back -->
+            <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-layer-group text-emerald-700"></i>
+                Display Format:
+              </span>
+              <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 shadow-2xs">
+                <button type="button" id="btn-knid-both" onclick="setKenyaNidDisplayMode('both')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all">
+                  Both Sides
+                </button>
+                <button type="button" id="btn-knid-front" onclick="setKenyaNidDisplayMode('front')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                  Front
+                </button>
+                <button type="button" id="btn-knid-back" onclick="setKenyaNidDisplayMode('back')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer transition-all">
+                  Back
+                </button>
+              </div>
+            </div>
+
+            <!-- BIG RANDOMIZE CARD BUTTON -->
+            <div class="pt-0.5">
+              <button type="button" onclick="randomizeKenyaNidCard()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-green-600 hover:from-emerald-500 hover:via-teal-500 hover:to-green-500 text-white font-black text-sm tracking-wide shadow-xl shadow-emerald-700/25 hover:shadow-emerald-700/40 border-2 border-emerald-300/40 flex items-center justify-center gap-3.5 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group">
+                <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-amber-300 text-lg group-hover:rotate-180 transition-transform duration-500 shadow-inner shrink-0">
+                  <i class="fa-solid fa-dice"></i>
+                </div>
+                <div class="text-left">
+                  <div class="leading-none text-sm font-extrabold flex items-center gap-2">
+                    <span>Randomize Card</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase tracking-wider shadow-xs">INSTANT FILL</span>
+                  </div>
+                  <div class="text-[11px] font-normal text-emerald-50 opacity-90 mt-0.5">Generate fictional Kenya Maisha Namba sample details &amp; TD1 MRZ</div>
+                </div>
+              </button>
+            </div>
+
+            <form class="space-y-3 text-xs" onsubmit="event.preventDefault();">
+              <!-- Photo Upload & Reset -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label for="knidPhotoInput" class="block font-bold uppercase tracking-wider text-slate-600 mb-1.5">Bearer Photo</label>
+                <input type="file" id="knidPhotoInput" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white cursor-pointer">
+                <div class="flex items-center gap-2 mt-2">
+                  <button type="button" onclick="resetKenyaNidPhoto()" class="px-2.5 py-1 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded font-medium cursor-pointer transition-colors">
+                    <i class="fa-solid fa-rotate-left mr-1"></i>Reset to Official Photo
+                  </button>
+                </div>
+              </div>
+
+              <!-- Section: Front Side Details -->
+              <div class="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100 space-y-2.5">
+                <div class="flex items-center justify-between pb-1 border-b border-emerald-200/60">
+                  <span class="font-extrabold text-[11px] uppercase text-emerald-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-address-card text-emerald-700"></i> Front Side Details
+                  </span>
+                  <span class="text-[10px] text-emerald-700 font-semibold font-mono-code">FACE (CR80)</span>
+                </div>
+
+                <!-- Serial Number & ID Number -->
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Serial Number</label>
+                    <input id="knidInputSerial" type="text" value="256970356" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">ID Number</label>
+                    <input id="knidInputIdNo" type="text" value="223136390" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <!-- Surname & Given Name -->
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Surname</label>
+                    <input id="knidInputSurname" type="text" value="ADAN" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Given Name</label>
+                    <input id="knidInputGivenName" type="text" value="ABDIRAHMAN MOHAMED" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <!-- Sex, Nationality & Date of Birth -->
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Sex</label>
+                    <select id="knidInputSex" onchange="updateKenyaNidPreview()" class="w-full px-2 py-1.5 border rounded font-bold text-xs bg-white">
+                      <option value="MALE" selected>MALE</option>
+                      <option value="FEMALE">FEMALE</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Nationality</label>
+                    <input id="knidInputNationality" type="text" value="KEN" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded font-bold text-xs uppercase bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Date of Birth</label>
+                    <input id="knidInputDob" type="text" value="01. 07. 2004" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <!-- Place of Birth, Date of Expiry, Place of Issue -->
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Place of Birth</label>
+                    <input id="knidInputPob" type="text" value="MANDERA EAST" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Date of Expiry</label>
+                    <input id="knidInputExpiry" type="text" value="27. 02. 2035" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Place of Issue</label>
+                    <input id="knidInputPlace" type="text" value="KHALALIYO" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <!-- Holder Sign -->
+                <div>
+                  <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Holder's Signature</label>
+                  <input id="knidInputSign" type="text" value="X X X" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded font-bold text-xs bg-white">
+                </div>
+              </div>
+
+              <!-- Section: Back Side Details -->
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between pb-1 border-b border-slate-200">
+                  <span class="font-extrabold text-[11px] uppercase text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microchip text-amber-600"></i> Back Side &amp; MRZ Details
+                  </span>
+                  <span class="text-[10px] text-slate-500 font-semibold font-mono-code">REVERSE</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">County</label>
+                    <input id="knidInputCounty" type="text" value="MANDERA" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Sub-County</label>
+                    <input id="knidInputSubCounty" type="text" value="MANDERA EAST" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Division</label>
+                    <input id="knidInputDivision" type="text" value="KHALALIYO" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Location</label>
+                    <input id="knidInputLocation" type="text" value="GINGO" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Sub-Location</label>
+                    <input id="knidInputSubLocation" type="text" value="MEYGAAG" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded uppercase font-bold text-xs bg-white">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Date of Issue</label>
+                    <input id="knidInputDateIssue" type="text" value="28. 02. 2025" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs bg-white">
+                  </div>
+                  <div>
+                    <label class="block font-bold uppercase text-slate-600 mb-1 text-[10px]">Back Card Serial</label>
+                    <input id="knidInputBackSerial" type="text" value="24314P237429" oninput="updateKenyaNidPreview()" class="w-full px-2.5 py-1.5 border rounded font-mono-code font-bold text-xs uppercase bg-white">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Export Buttons -->
+              <div class="pt-2 grid grid-cols-3 gap-2">
+                <button type="button" onclick="downloadKenyaNidFrontPNG()" class="py-2 px-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                  <i class="fa-solid fa-image"></i>
+                  <span>Front PNG</span>
+                </button>
+                <button type="button" onclick="downloadKenyaNidBackPNG()" class="py-2 px-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                  <i class="fa-solid fa-id-card-clip"></i>
+                  <span>Back PNG</span>
+                </button>
+                <button type="button" onclick="downloadKenyaNidBothPNG()" class="py-2 px-2 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                  <i class="fa-solid fa-clone"></i>
+                  <span>Both Sides</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="window.print()" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
+                  <i class="fa-solid fa-print"></i>
+                  <span>Print Specimen</span>
+                </button>
+                <button type="button" onclick="resetKenyaNidDetailsToSample()" class="py-2.5 px-3 border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+                  <i class="fa-solid fa-arrows-rotate text-xs"></i>
+                  <span>Reset Sample</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Card Preview Area (Both Front and Backside Displayed) -->
+          <section class="lg:col-span-7 flex flex-col items-center justify-start min-w-0 space-y-6">
+            <div id="knidBothCardsContainer" class="w-full max-w-[590px] space-y-6">
+
+              <!-- ================= 1. FRONT SIDE CARD ================= -->
+              <div id="knidFrontCardWrap" class="space-y-1.5">
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-[11px] font-black uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    FRONT SIDE · REPUBLIC OF KENYA NATIONAL IDENTITY CARD
+                  </span>
+                  <span class="text-[10px] font-semibold text-slate-500 font-mono-code">CR-80 · MAISHA NAMBA</span>
+                </div>
+
+                <article id="kenya-nid-front" class="relative w-full rounded-[14px] overflow-hidden shadow-2xl border border-slate-300 select-none bg-[#e8ede7]" style="container-type: inline-size; aspect-ratio: 495 / 309;">
+                  <!-- Security Background Plate -->
+                  <img src="/assets/aistudio/kenya_maisha_front_plate.png" alt="Kenya National Identity Card Front Template" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
+
+                  <!-- Vertical Serial Number (Left Side) -->
+                  <div id="knidPreviewSerial" class="absolute font-mono-code font-bold text-[#2f3632] whitespace-nowrap z-10" style="left: 5.0%; top: 65.5%; transform: rotate(-90deg); transform-origin: left top; font-size: 2.35cqw; letter-spacing: 0.04em; line-height: 1;">256970356</div>
+
+                  <!-- Bearer Photo Slot (Revealed cleanly on custom upload, preserving original photo & background) -->
+                  <div id="knidPhotoWrap" class="absolute overflow-hidden z-10" style="left: 11.1%; top: 36.8%; width: 23.2%; height: 53.5%; border-radius: 6px;">
+                    <img id="knidPreviewPhoto" alt="Kenya National ID Portrait" class="w-full h-full object-cover object-center opacity-0 transition-opacity duration-150">
+                  </div>
+
+                  <!-- Dynamic Front Side Fields -->
+                  <div id="knidPreviewSurname" class="absolute font-sans font-semibold text-[#1e2421] uppercase whitespace-nowrap z-10" style="left: 39.6%; top: 29.7%; font-size: 3.95cqw; line-height: 1; letter-spacing: 0.015em;">ADAN</div>
+                  <div id="knidPreviewGivenName" class="absolute font-sans font-semibold text-[#1e2421] uppercase whitespace-nowrap z-10" style="left: 39.6%; top: 39.5%; font-size: 3.85cqw; line-height: 1; letter-spacing: 0.015em;">ABDIRAHMAN MOHAMED</div>
+
+                  <div id="knidPreviewSex" class="absolute font-sans font-semibold text-[#1e2421] uppercase whitespace-nowrap z-10" style="left: 39.6%; top: 48.9%; font-size: 3.85cqw; line-height: 1;">MALE</div>
+                  <div id="knidPreviewNationality" class="absolute font-sans font-semibold text-[#1e2421] uppercase whitespace-nowrap z-10" style="left: 55.8%; top: 48.9%; font-size: 3.85cqw; line-height: 1;">KEN</div>
+                  <div id="knidPreviewDob" class="absolute font-sans font-semibold text-[#1e2421] whitespace-nowrap z-10" style="left: 73.6%; top: 48.9%; font-size: 3.85cqw; line-height: 1; letter-spacing: 0.01em;">01. 07. 2004</div>
+
+                  <div id="knidPreviewPob" class="absolute font-sans font-semibold text-[#1e2421] uppercase whitespace-nowrap z-10" style="left: 39.6%; top: 58.2%; font-size: 3.85cqw; line-height: 1;">MANDERA EAST</div>
+                  <div id="knidPreviewIdNo" class="absolute font-sans font-semibold text-[#1e2421] whitespace-nowrap z-10" style="left: 39.6%; top: 67.6%; font-size: 3.95cqw; line-height: 1; letter-spacing: 0.01em;">223136390</div>
+                  <div id="knidPreviewExpiry" class="absolute font-sans font-semibold text-[#1e2421] whitespace-nowrap z-10" style="left: 39.6%; top: 77.0%; font-size: 3.85cqw; line-height: 1; letter-spacing: 0.01em;">27. 02. 2035</div>
+                  <div id="knidPreviewPlace" class="absolute font-sans font-semibold text-[#1e2421] uppercase whitespace-nowrap z-10" style="left: 39.6%; top: 86.7%; font-size: 3.85cqw; line-height: 1;">KHALALIYO</div>
+
+                  <!-- Holder Signature (Bottom Right) -->
+                  <div class="absolute flex items-center justify-center z-10" style="left: 74.2%; top: 85.8%; width: 17.2%; height: 9.5%; background: linear-gradient(135deg, rgba(226,234,225,0.96) 0%, rgba(239,243,237,0.98) 100%); border-radius: 3px;">
+                    <span id="knidPreviewSign" class="font-mono-code font-normal text-[#2a312c] tracking-[0.22em] whitespace-nowrap" style="font-size: 3.3cqw; line-height: 1;">X X X</span>
+                  </div>
+                </article>
+              </div>
+
+              <!-- ================= 2. BACK SIDE CARD ================= -->
+              <div id="knidBackCardWrap" class="space-y-1.5">
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-[11px] font-black uppercase tracking-wider text-teal-900 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                    BACK SIDE · CHIP, LOCATION &amp; TD1 MACHINE READABLE ZONE
+                  </span>
+                  <span class="text-[10px] font-semibold text-slate-500 font-mono-code">EMV SMART CARD · ICAO 9303</span>
+                </div>
+
+                <article id="kenya-nid-back" class="relative w-full rounded-[14px] overflow-hidden shadow-2xl border border-slate-300 select-none bg-[#f2f5f3]" style="container-type: inline-size; aspect-ratio: 495 / 315;">
+                  <!-- Security Background Plate -->
+                  <img src="/assets/aistudio/kenya_maisha_back_plate.png" alt="Kenya National Identity Card Back Template" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
+
+                  <!-- Vertical Serial Number (Left Side) -->
+                  <div id="knidPreviewBackSerial" class="absolute font-mono-code font-bold text-[#1f2421] whitespace-nowrap z-10" style="left: 3.0%; top: 58.5%; transform: rotate(-90deg); transform-origin: left top; font-size: 2.95cqw; letter-spacing: 0.03em; line-height: 1;">24314P237429</div>
+
+                  <!-- Back Administrative Divisions -->
+                  <div id="knidPreviewCounty" class="absolute font-sans font-semibold text-[#1f2421] uppercase whitespace-nowrap z-10" style="left: 28.28%; top: 13.0%; font-size: 3.75cqw; line-height: 1;">MANDERA</div>
+                  <div id="knidPreviewSubCounty" class="absolute font-sans font-semibold text-[#1f2421] uppercase whitespace-nowrap z-10" style="left: 28.28%; top: 22.8%; font-size: 3.75cqw; line-height: 1;">MANDERA EAST</div>
+                  <div id="knidPreviewDivision" class="absolute font-sans font-semibold text-[#1f2421] uppercase whitespace-nowrap z-10" style="left: 28.28%; top: 32.3%; font-size: 3.75cqw; line-height: 1;">KHALALIYO</div>
+                  <div id="knidPreviewLocation" class="absolute font-sans font-semibold text-[#1f2421] uppercase whitespace-nowrap z-10" style="left: 28.28%; top: 42.1%; font-size: 3.75cqw; line-height: 1;">GINGO</div>
+                  <div id="knidPreviewSubLocation" class="absolute font-sans font-semibold text-[#1f2421] uppercase whitespace-nowrap z-10" style="left: 28.28%; top: 51.6%; font-size: 3.75cqw; line-height: 1;">MEYGAAG</div>
+
+                  <!-- Date of Issue (Top Right) -->
+                  <div id="knidPreviewDateIssue" class="absolute font-sans font-semibold text-[#1f2421] whitespace-nowrap z-10" style="left: 66.46%; top: 12.8%; font-size: 3.75cqw; line-height: 1; letter-spacing: 0.01em;">28. 02. 2025</div>
+
+                  <!-- Secondary Ghost Portrait Overlay (Only shown on custom upload) -->
+                  <div id="knidGhostPhotoWrap" class="absolute overflow-hidden z-10" style="left: 67.6%; top: 21.6%; width: 10.6%; height: 21.8%; border-radius: 4px;">
+                    <img id="knidGhostPhoto" alt="Ghost Bearer Portrait" class="w-full h-full object-cover object-center opacity-0 transition-opacity duration-150">
+                  </div>
+
+                  <!-- 3-Line Machine Readable Zone (TD1) -->
+                  <div id="knidPreviewMrz1" class="absolute font-mono-code font-semibold text-[#23282d] whitespace-nowrap z-10" style="left: 6.2%; top: 69.2%; font-size: 3.75cqw; letter-spacing: 0.105em; line-height: 1;">IDKEN2231363903&lt;091&lt;0912&lt;&lt;&lt;&lt;&lt;&lt;</div>
+                  <div id="knidPreviewMrz2" class="absolute font-mono-code font-semibold text-[#23282d] whitespace-nowrap z-10" style="left: 6.2%; top: 77.1%; font-size: 3.75cqw; letter-spacing: 0.105em; line-height: 1;">0407012M3502273KEN256970356038</div>
+                  <div id="knidPreviewMrz3" class="absolute font-mono-code font-semibold text-[#23282d] whitespace-nowrap z-10" style="left: 6.2%; top: 85.0%; font-size: 3.75cqw; letter-spacing: 0.105em; line-height: 1;">ADAN&lt;&lt;ABDIRAHMAN&lt;MOHAMED&lt;&lt;&lt;&lt;&lt;&lt;</div>
+                </article>
+              </div>
+
+            </div>
           </section>
         </main>
       </div>
@@ -40512,6 +41249,8 @@ EPSOM</div>
         'passport-card',
         'kenya-id-front',
         'kenya-id-back',
+        'kenya-nid-front',
+        'kenya-nid-back',
         'somali-smart-id-card',
         'somalia-card',
         'somalia-nira-certificate-card',
@@ -41005,6 +41744,7 @@ EPSOM</div>
           'updateUsaPassPreview', 'randomizeUsaPassport',
           'updateSycPreview', 'randomizeSycId', 'randomizeSycCard',
           'updateKidPreview', 'randomizeKenyaIdCard',
+          'updateKenyaNidPreview', 'randomizeKenyaNidCard', 'setKenyaNidDisplayMode', 'resetKenyaNidDetailsToSample',
           'updateEthPreview', 'randomizeEthiopiaIdCard',
           'updateNgaPreview', 'randomizeNgaCardNumber', 'randomizeNgaCard',
           'randomizeNgaPassport', 'updateNgaPassPreview',
@@ -41857,6 +42597,7 @@ EPSOM</div>
       const DOC_LABELS = {
         passport: 'Passport',
         idcard: 'National Identity Card',
+        nationalid: 'Kenya National Identity Card',
         somalicertificate: 'Somali Certificate',
         niracertificate: 'NIRA Certificate',
         driverlicense: 'Driver License',
@@ -41868,6 +42609,7 @@ EPSOM</div>
       const DOC_TYPE_TO_PRODUCT_KEY = {
         passport: 'passport',
         idcard: 'nationalIdentity',
+        nationalid: 'nationalIdentity',
         somalicertificate: 'somaliCertificate',
         niracertificate: 'niraCertificate',
         driverlicense: 'driverLicense',
@@ -43718,6 +44460,7 @@ EPSOM</div>
         'somalia-passport-id-card': { enabled: true, position: 'bottom', height: '22%', heightPercent: 22 },
 
         'kenya-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
+        'kenya-nid-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
         'somali-smart-id-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
         'somalia-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
         'somalia-highschool-cert-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
@@ -43746,6 +44489,7 @@ EPSOM</div>
         'kiribati-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
 
         'kenya-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
+        'kenya-nid-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
         'uganda-id-back-card': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
         'pak-showcase-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
         'pakistan-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
@@ -43778,6 +44522,7 @@ EPSOM</div>
       const _docTypeDefaultAreas = {
         passport: { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
         idcard: { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
+        nationalid: { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
         somalicertificate: { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
         niracertificate: { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
         driverlicense: { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
@@ -43824,7 +44569,7 @@ EPSOM</div>
         if (lower.includes('passport') || lower === 'senegal-datapage-card' || lower === 'senegal-page1-card') {
           return 'passport';
         }
-        if (lower.includes('-id-') || lower.includes('fayda') || lower.includes('refugee-card') || lower.includes('pak-')) {
+        if (lower.includes('-id-') || lower.includes('-nid-') || lower.includes('fayda') || lower.includes('refugee-card') || lower.includes('pak-')) {
           return 'nationalIdentity';
         }
         if (typeof getActiveUnlockDocSpec === 'function') {
@@ -43846,10 +44591,10 @@ EPSOM</div>
         if (lower.includes('back-card') && lower.includes('cert')) {
           return { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 };
         }
-        if (lower.endsWith('-id-back')) {
+        if (lower.endsWith('-id-back') || lower.endsWith('-nid-back')) {
           return { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 };
         }
-        if (lower.endsWith('-id-front')) {
+        if (lower.endsWith('-id-front') || lower.endsWith('-nid-front')) {
           return { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 };
         }
         if (lower.endsWith('-passport-card')) {
@@ -43954,9 +44699,13 @@ EPSOM</div>
           'passport-card': () =>
             getCleanElementText('previewPassNo') || getCleanElementText('inputPassNo'),
           'kenya-id-front': () =>
-            getCleanElementText('previewIdSerial') || getCleanElementText('previewIdNumber') || getCleanElementText('inputIdSerial'),
+            getCleanElementText('kidPreviewSerial') || getCleanElementText('kidPreviewIdNo') || getCleanElementText('kidInputSerial'),
           'kenya-id-back': () =>
-            getCleanElementText('previewIdSerial') || getCleanElementText('previewIdNumber') || getCleanElementText('inputIdSerial'),
+            getCleanElementText('kidPreviewBackSerial') || getCleanElementText('kidPreviewSerial') || getCleanElementText('kidInputBackSerial'),
+          'kenya-nid-front': () =>
+            getCleanElementText('knidPreviewSerial') || getCleanElementText('knidPreviewIdNo') || getCleanElementText('knidInputSerial'),
+          'kenya-nid-back': () =>
+            getCleanElementText('knidPreviewBackSerial') || getCleanElementText('knidPreviewSerial') || getCleanElementText('knidInputBackSerial'),
           'somali-smart-id-card': () =>
             getCleanElementText('somSmartPreviewIdNumber') || getCleanElementText('somSmartInputIdNumber'),
           'somalia-passport-spread': () =>
@@ -44160,7 +44909,9 @@ EPSOM</div>
         if (!cardEl || !cardEl.id) return false;
         const id = String(cardEl.id);
         let frontId = '';
-        if (id.endsWith('-id-back')) {
+        if (id.endsWith('-nid-back')) {
+          frontId = id.replace(/-nid-back$/, '-nid-front');
+        } else if (id.endsWith('-id-back')) {
           frontId = id.replace(/-id-back$/, '-id-front');
           if (id === 'pakistan-id-back') frontId = 'pakistan-id-card';
         } else if (id === 'uganda-id-back-card') {
