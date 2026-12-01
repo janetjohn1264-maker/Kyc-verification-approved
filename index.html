@@ -1512,6 +1512,242 @@
     }
     window.isProductUnlockedInUi = isProductUnlockedInUi;
 
+    const KNOWN_DUAL_SIDED_BACK_CARD_IDS = new Set([
+      'kenya-id-back',
+      'kenya-nid-back',
+      'uganda-id-back-card',
+      'pak-showcase-back',
+      'pakistan-id-back',
+      'pak-single-back-card',
+      'seychelles-id-back',
+      'rwanda-id-back',
+      'uae-id-back',
+      'turkey-id-back',
+      'fiji-id-back',
+      'papuanewguinea-id-back',
+      'samoa-id-back',
+      'tonga-id-back',
+      'vanuatu-id-back',
+      'solomonislands-id-back',
+      'kiribati-id-back',
+      'newzealand-driverlicense-back',
+      'somalia-highschool-cert-back-card',
+      'certcard-highschool-back-specimen'
+    ]);
+
+    function isElVisiblyRenderedInView(el, boundaryEl) {
+      if (!el) return false;
+      let curr = el;
+      while (curr && curr !== boundaryEl && curr !== document.body) {
+        if (
+          (curr.classList && curr.classList.contains('hidden')) ||
+          (curr.style && curr.style.display === 'none')
+        ) {
+          return false;
+        }
+        curr = curr.parentElement;
+      }
+      if (boundaryEl && ((boundaryEl.classList && boundaryEl.classList.contains('hidden')) || (boundaryEl.style && boundaryEl.style.display === 'none'))) {
+        return false;
+      }
+      return true;
+    }
+
+    function isDualSidedBackCardEl(cardEl) {
+      if (!cardEl || !cardEl.id) return false;
+      const id = String(cardEl.id).trim();
+      const lower = id.toLowerCase();
+      if (KNOWN_DUAL_SIDED_BACK_CARD_IDS.has(id) || KNOWN_DUAL_SIDED_BACK_CARD_IDS.has(lower)) {
+        return true;
+      }
+      if (lower.includes('back-card') && lower.includes('cert')) {
+        return true;
+      }
+      if (
+        lower.endsWith('-id-back') ||
+        lower.endsWith('-nid-back') ||
+        lower.endsWith('-driverlicense-back')
+      ) {
+        const frontId = id.replace(/-(nid|id|driverlicense)-back$/i, '-$1-front');
+        const viewEl = typeof cardEl.closest === 'function' ? cardEl.closest('[id$="-view"]') : null;
+        if (
+          document.getElementById(frontId) ||
+          (viewEl && viewEl.querySelector('[id$="-id-front"], [id$="-nid-front"], [id$="-driverlicense-front"], [id$="-front-card"]'))
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+    window.isDualSidedBackCardEl = isDualSidedBackCardEl;
+
+    function isDualSidedViewShowingBackOnly(viewEl) {
+      if (!viewEl || !viewEl.id) return false;
+      const vid = viewEl.id;
+      if (vid === 'somalia-somalicertificate-view' || vid === 'somalicertificate-doc-view') {
+        const hsFront = document.getElementById('somHsFrontPreviewSection');
+        const hsBack = document.getElementById('somHsBackPreviewSection');
+        const niraWrap = document.getElementById('somNiraCertCardContainer');
+        const niraVisible = Boolean(niraWrap && !niraWrap.classList.contains('hidden'));
+        if (!niraVisible && hsFront && hsFront.classList.contains('hidden') && hsBack && !hsBack.classList.contains('hidden')) {
+          return true;
+        }
+      }
+      if (vid === 'uganda-doc-view' || vid === 'uganda-idcard-view') {
+        return typeof currentUgaViewMode === 'string' && currentUgaViewMode === 'back';
+      }
+      if (vid === 'pakistan-doc-view') {
+        return typeof pakCurrentViewMode === 'string' && pakCurrentViewMode === 'back';
+      }
+      if (vid === 'rwanda-doc-view' || vid === 'rwanda-idcard-view') {
+        return typeof rwaCurrentSide === 'string' && rwaCurrentSide === 'back';
+      }
+      if (vid === 'uae-doc-view') {
+        return typeof uaeCurrentSide === 'string' && uaeCurrentSide === 'back';
+      }
+      if (vid === 'turkey-doc-view') {
+        return typeof turCurrentSide === 'string' && turCurrentSide === 'back';
+      }
+      if (vid === 'seychelles-doc-view' || vid === 'seychelles-idcard-view') {
+        const fw = document.getElementById('sycFrontWrap');
+        const bw = document.getElementById('sycBackWrap');
+        return Boolean(fw && fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
+      if (vid === 'kenya-idcard-view') {
+        const fw = document.getElementById('kidFrontCardWrap');
+        const bw = document.getElementById('kidBackCardWrap');
+        return Boolean(fw && fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
+      if (vid === 'kenya-nationalid-view') {
+        const fw = document.getElementById('knidFrontCardWrap');
+        const bw = document.getElementById('knidBackCardWrap');
+        return Boolean(fw && fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
+      if (vid === 'newzealand-driverlicense-view') {
+        const fw = document.getElementById('nzDlFrontCardWrap');
+        const bw = document.getElementById('nzDlBackCardWrap');
+        return Boolean(fw && fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
+      const visibleCards = Array.from(
+        viewEl.querySelectorAll(
+          'article[id], [id$="-passport-card"], [id$="-id-front"], [id$="-id-back"], [id$="-nid-front"], [id$="-nid-back"], [id$="-driverlicense-front"], [id$="-driverlicense-back"], .kyc-protected-surface[id]'
+        )
+      ).filter((el) => isElVisiblyRenderedInView(el, viewEl));
+      if (visibleCards.length > 0 && visibleCards.every((el) => isDualSidedBackCardEl(el))) {
+        return true;
+      }
+      return false;
+    }
+    window.isDualSidedViewShowingBackOnly = isDualSidedViewShowingBackOnly;
+
+    function isDualSidedViewShowingBothSides(viewEl) {
+      if (!viewEl || !viewEl.id) return false;
+      const vid = viewEl.id;
+      if (vid === 'uganda-doc-view' || vid === 'uganda-idcard-view') {
+        return typeof currentUgaViewMode === 'string' && (currentUgaViewMode === 'showcase' || currentUgaViewMode === 'dual');
+      }
+      if (vid === 'pakistan-doc-view') {
+        return typeof pakCurrentViewMode === 'string' && (pakCurrentViewMode === 'showcase' || pakCurrentViewMode === 'dual');
+      }
+      if (vid === 'rwanda-doc-view' || vid === 'rwanda-idcard-view') {
+        return typeof rwaCurrentSide === 'string' && rwaCurrentSide === 'both';
+      }
+      if (vid === 'uae-doc-view') {
+        return typeof uaeCurrentSide === 'string' && uaeCurrentSide === 'both';
+      }
+      if (vid === 'turkey-doc-view') {
+        return typeof turCurrentSide === 'string' && turCurrentSide === 'both';
+      }
+      if (vid === 'seychelles-doc-view' || vid === 'seychelles-idcard-view') {
+        const fw = document.getElementById('sycFrontWrap');
+        const bw = document.getElementById('sycBackWrap');
+        return Boolean(fw && !fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
+      if (vid === 'kenya-idcard-view') {
+        const fw = document.getElementById('kidFrontCardWrap');
+        const bw = document.getElementById('kidBackCardWrap');
+        return Boolean(fw && !fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
+      if (vid === 'kenya-nationalid-view') {
+        const fw = document.getElementById('knidFrontCardWrap');
+        const bw = document.getElementById('knidBackCardWrap');
+        return Boolean(fw && !fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
+      if (vid === 'newzealand-driverlicense-view') {
+        const fw = document.getElementById('nzDlFrontCardWrap');
+        const bw = document.getElementById('nzDlBackCardWrap');
+        return Boolean(fw && !fw.classList.contains('hidden') && bw && !bw.classList.contains('hidden'));
+      }
+      const visibleCards = Array.from(
+        viewEl.querySelectorAll(
+          'article[id], [id$="-id-front"], [id$="-id-back"], [id$="-nid-front"], [id$="-nid-back"], [id$="-driverlicense-front"], [id$="-driverlicense-back"], .kyc-protected-surface[id]'
+        )
+      ).filter((el) => isElVisiblyRenderedInView(el, viewEl));
+      return visibleCards.some((el) => isDualSidedBackCardEl(el)) && visibleCards.some((el) => !isDualSidedBackCardEl(el));
+    }
+
+    function isBackSideDownloadButton(btn) {
+      if (!btn || typeof btn.getAttribute !== 'function') return false;
+      if (btn.getAttribute('data-free-back-download') === 'true') {
+        return true;
+      }
+      const onclickRaw = String(btn.getAttribute('onclick') || '').trim();
+      if (onclickRaw) {
+        if (
+          /^exportFreeCertBackPNG\s*\(/i.test(onclickRaw) ||
+          /^downloadKidBackPNG\s*\(/i.test(onclickRaw) ||
+          /^downloadKenyaNidBackPNG\s*\(/i.test(onclickRaw) ||
+          /^download[A-Za-z0-9_]*BackPNG\s*\(/i.test(onclickRaw) ||
+          /^downloadUaeCardPNG\s*\(\s*['"]back['"]/i.test(onclickRaw) ||
+          /^downloadTurCardPNG\s*\(\s*['"]back['"]/i.test(onclickRaw) ||
+          /^downloadNzDlPNG\s*\(\s*['"]back['"]/i.test(onclickRaw) ||
+          /^downloadSycCardPNG\s*\(\s*['"]back['"]/i.test(onclickRaw) ||
+          /^downloadRwaCardPNG\s*\(\s*['"]back['"]/i.test(onclickRaw) ||
+          /^downloadOceaniaPNG\s*\([^)]*,\s*['"]idcard['"]\s*,\s*['"]back['"]/i.test(onclickRaw) ||
+          /^downloadUgandaPNG\s*\(\s*['"]uganda-id-back-card['"]/i.test(onclickRaw) ||
+          /^downloadPakCardPNG\s*\(\s*['"](pakistan-id-back|pak-single-back-card|pak-showcase-back)['"]/i.test(onclickRaw) ||
+          /^downloadSomPNG\s*\(\s*['"][^'"]*back[^'"]*['"]/i.test(onclickRaw)
+        ) {
+          return true;
+        }
+        // Mode-aware single download buttons with NO explicit side/card argument
+        if (
+          /^(downloadUgandaPNG|downloadPakCardPNG|downloadSycCardPNG|downloadRwaCardPNG|downloadUaeCardPNG|downloadTurCardPNG)\s*\(\s*\)\s*;?$/i.test(onclickRaw)
+        ) {
+          const viewEl = typeof btn.closest === 'function' ? btn.closest('[id$="-view"]') : null;
+          if (viewEl && isDualSidedViewShowingBackOnly(viewEl)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    window.isBackSideDownloadButton = isBackSideDownloadButton;
+
+    function isBothSidesDownloadButton(btn) {
+      if (!btn || typeof btn.getAttribute !== 'function') return false;
+      const onclickRaw = String(btn.getAttribute('onclick') || '').trim();
+      const origLabel = (btn.dataset && btn.dataset.kycOrigLabelText)
+        ? btn.dataset.kycOrigLabelText
+        : String(btn.textContent || '').replace(/\s+/g, ' ').trim();
+      if (
+        /^downloadKidBothPNG\s*\(/i.test(onclickRaw) ||
+        /^downloadKenyaNidBothPNG\s*\(/i.test(onclickRaw) ||
+        /^downloadKidPNG\s*\(/i.test(onclickRaw) ||
+        /^downloadKenyaNidPNG\s*\(/i.test(onclickRaw) ||
+        /both\s*sides/i.test(origLabel)
+      ) {
+        return true;
+      }
+      if (/^(downloadUgandaPNG|downloadPakCardPNG|downloadRwaCardPNG)\s*\(\s*\)\s*;?$/i.test(onclickRaw)) {
+        const viewEl = typeof btn.closest === 'function' ? btn.closest('[id$="-view"]') : null;
+        if (viewEl && isDualSidedViewShowingBothSides(viewEl)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     function isActivePrintViewFreeOnly(triggerBtn) {
       try {
         if (triggerBtn && typeof triggerBtn.getAttribute === 'function') {
@@ -1540,41 +1776,19 @@
         }
         if (!viewEl) return false;
 
-        // Check High School Certificate Back Side (FREE) view when Front Side is hidden
-        if (viewEl.id === 'somalicertificate-doc-view') {
-          const hsFrontSection = document.getElementById('somHsFrontPreviewSection');
-          const hsBackSection = document.getElementById('somHsBackPreviewSection');
-          if (
-            hsFrontSection &&
-            hsFrontSection.classList.contains('hidden') &&
-            hsBackSection &&
-            !hsBackSection.classList.contains('hidden')
-          ) {
-            return true;
-          }
+        if (isDualSidedViewShowingBackOnly(viewEl)) {
+          return true;
         }
 
         const visibleCards = Array.from(
           viewEl.querySelectorAll(
-            'article[id], [id$="-passport-card"], [id$="-id-front"], [id$="-id-back"], .kyc-protected-surface[id]'
+            'article[id], [id$="-passport-card"], [id$="-id-front"], [id$="-id-back"], [id$="-nid-front"], [id$="-nid-back"], [id$="-driverlicense-front"], [id$="-driverlicense-back"], .kyc-protected-surface[id]'
           )
-        ).filter((el) => {
-          let curr = el;
-          while (curr && curr !== viewEl && curr !== document.body) {
-            if (
-              (curr.classList && curr.classList.contains('hidden')) ||
-              (curr.style && curr.style.display === 'none')
-            ) {
-              return false;
-            }
-            curr = curr.parentElement;
-          }
-          return true;
-        });
+        ).filter((el) => isElVisiblyRenderedInView(el, viewEl));
 
         if (visibleCards.length > 0) {
           const allVisibleAreFree = visibleCards.every(
-            (el) => el.getAttribute('data-free-preview') === 'true'
+            (el) => el.getAttribute('data-free-preview') === 'true' || isDualSidedBackCardEl(el)
           );
           if (allVisibleAreFree) return true;
         }
@@ -1591,6 +1805,7 @@
         baseText = (btn.textContent || '')
           .replace(/🔒/g, '')
           .replace(/\bUnlocked\b/gi, '')
+          .replace(/\bFree\b/gi, '')
           .replace(/\$[0-9]+(\.[0-9]{2})?/g, '')
           .replace(/\s+/g, ' ')
           .trim();
@@ -1725,25 +1940,42 @@
     }
     window.getActiveUnlockDocSpec = getActiveUnlockDocSpec;
 
-    function formatDynamicDownloadButtonHtml(btn, btnSpec, unlocked) {
+    function formatDynamicDownloadButtonHtml(btn, btnSpec, unlocked, isFreeBack, isBothSides) {
       let baseText = '';
       if (btn && btn.dataset && btn.dataset.kycOrigLabelText) {
         baseText = btn.dataset.kycOrigLabelText;
       } else if (btn) {
-        baseText = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        baseText = (btn.textContent || '')
+          .replace(/\bFREE\b/gi, '')
+          .replace(/🔒/g, '')
+          .replace(/\$[0-9]+(\.[0-9]{2})?/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
         if (btn.dataset) {
           btn.dataset.kycOrigLabelText = baseText;
         }
       }
+      const isCompactInlineLink =
+        btn &&
+        typeof btn.getAttribute === 'function' &&
+        (btn.classList.contains('text-[11px]') || /^text-(cyan|emerald|sky|teal|blue)-/.test(btn.className || ''));
+      const docTitle = (btnSpec && btnSpec.label) ? btnSpec.label : 'Document';
+
+      if (isFreeBack) {
+        if (isCompactInlineLink) {
+          return `<span class="inline-flex items-center gap-1.5 font-extrabold text-emerald-700"><i class="fa-solid fa-download"></i><span>Download Back</span><span data-kyc-btn-badge="1" class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 text-[9px] font-black uppercase tracking-wider leading-none">FREE</span></span>`;
+        }
+        return `<span class="inline-flex items-center justify-center gap-1.5 flex-wrap"><span class="text-sm leading-none" aria-hidden="true">📥</span><span class="font-extrabold tracking-tight">Download ${docTitle} (Back)</span><span data-kyc-btn-badge="1" class="ml-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300 text-[10px] font-black uppercase tracking-wider leading-none shrink-0">FREE</span></span>`;
+      }
+
       let sideSuffix = '';
-      if (/both\s*sides/i.test(baseText)) {
-        sideSuffix = ' (Both Sides)';
+      if (isBothSides || /both\s*sides/i.test(baseText)) {
+        sideSuffix = unlocked ? ' (Both Sides)' : ' (Both Sides · Front Paid)';
       } else if (/\bfront\b/i.test(baseText)) {
         sideSuffix = ' (Front)';
       } else if (/\bback\b/i.test(baseText)) {
         sideSuffix = ' (Back)';
       }
-      const docTitle = (btnSpec && btnSpec.label) ? btnSpec.label : 'Document';
       const priceText = (btnSpec && btnSpec.price)
         ? btnSpec.price
         : getAuthoritativeDocumentPrice(btnSpec && btnSpec.productKey);
@@ -1755,6 +1987,26 @@
 
     function triggerActiveDocumentSavePngCard(cardBtn) {
       try {
+        const wb = document.getElementById('verification-workbench');
+        let activeViewEl = null;
+        if (wb && !wb.classList.contains('hidden')) {
+          const visibleViews = wb.querySelectorAll('[id$="-view"]:not(.hidden)');
+          for (let i = 0; i < visibleViews.length; i++) {
+            if (visibleViews[i].id && visibleViews[i].id !== 'wb-no-document-view') {
+              activeViewEl = visibleViews[i];
+              break;
+            }
+          }
+        }
+        if (activeViewEl && isDualSidedViewShowingBackOnly(activeViewEl)) {
+          const allDlBtns = activeViewEl.querySelectorAll('button[onclick^="download"], button[onclick^="exportFreeCertBackPNG"], #downloadBtn');
+          for (let i = 0; i < allDlBtns.length; i++) {
+            if (isBackSideDownloadButton(allDlBtns[i]) && typeof allDlBtns[i].click === 'function') {
+              allDlBtns[i].click();
+              return;
+            }
+          }
+        }
         const targetBtn = findRestoredSavePngTriggerButton(null);
         if (targetBtn && typeof targetBtn.click === 'function') {
           targetBtn.click();
@@ -1779,9 +2031,29 @@
         const spec = getActiveUnlockDocSpec();
         const unlocked = isProductUnlockedInUi(spec.productKey);
 
+        const wb = document.getElementById('verification-workbench');
+        let activeViewEl = null;
+        let hasVisibleDocView = false;
+        if (wb && !wb.classList.contains('hidden')) {
+          const visibleViews = wb.querySelectorAll('[id$="-view"]:not(.hidden)');
+          for (let i = 0; i < visibleViews.length; i++) {
+            if (visibleViews[i].id && visibleViews[i].id !== 'wb-no-document-view') {
+              hasVisibleDocView = true;
+              activeViewEl = visibleViews[i];
+              break;
+            }
+          }
+        }
+
+        const activeViewBackOnly = Boolean(activeViewEl && isDualSidedViewShowingBackOnly(activeViewEl));
+        const activeViewBothSides = Boolean(!activeViewBackOnly && activeViewEl && isDualSidedViewShowingBothSides(activeViewEl));
+
         const barBadge = document.getElementById('wbBarUnlockStatusBadge');
         if (barBadge) {
-          if (unlocked) {
+          if (activeViewBackOnly) {
+            barBadge.className = 'inline-flex items-center gap-1.5 font-extrabold text-[11px] text-emerald-900 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-xl shadow-2xs';
+            barBadge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Free Back Side · No Payment</span>`;
+          } else if (unlocked) {
             barBadge.className = 'inline-flex items-center gap-1.5 font-extrabold text-[11px] text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-xl shadow-2xs';
             barBadge.innerHTML = `<i class="fa-solid fa-unlock text-emerald-600"></i><span>Unlocked · ${spec.label}</span>`;
           } else {
@@ -1790,7 +2062,6 @@
           }
         }
 
-        const wb = document.getElementById('verification-workbench');
         const downloadCard = document.getElementById('wbActiveDocDownloadCard');
         const downloadCardTitle = document.getElementById('wbActiveDocDownloadCardTitle');
         const downloadCardSub = document.getElementById('wbActiveDocDownloadCardSub');
@@ -1798,29 +2069,30 @@
         const downloadCardBtnLabel = document.getElementById('wbActiveDocDownloadCardBtnLabel');
         const downloadCardBtnPrice = document.getElementById('wbActiveDocDownloadCardBtnPrice');
 
-        let hasVisibleDocView = false;
-        if (wb && !wb.classList.contains('hidden')) {
-          const visibleViews = wb.querySelectorAll('[id$="-view"]:not(.hidden)');
-          for (let i = 0; i < visibleViews.length; i++) {
-            if (visibleViews[i].id && visibleViews[i].id !== 'wb-no-document-view') {
-              hasVisibleDocView = true;
-              break;
-            }
-          }
-        }
-
         if (downloadCard) {
           downloadCard.classList.toggle('hidden', !hasVisibleDocView);
           if (downloadCardTitle) {
-            downloadCardTitle.textContent = `📥 Download ${spec.label}`;
+            downloadCardTitle.textContent = activeViewBackOnly
+              ? `📥 Download ${spec.label} (Back Side · Free)`
+              : (activeViewBothSides ? `📥 Download ${spec.label} (Front Paid + Back Free)` : `📥 Download ${spec.label}`);
           }
           if (downloadCardSub) {
-            downloadCardSub.textContent = unlocked
-              ? `Unlocked & ready — export or print your high-resolution ${spec.label} immediately.`
-              : `High-resolution PNG export & printing for your configured ${spec.label} (${spec.price} USD or active access plan).`;
+            if (activeViewBackOnly) {
+              downloadCardSub.textContent = `The back side of ${spec.label} is 100% free — download or print immediately with no payment required.`;
+            } else if (unlocked) {
+              downloadCardSub.textContent = `Unlocked & ready — export or print your high-resolution ${spec.label} immediately.`;
+            } else if (activeViewBothSides) {
+              downloadCardSub.textContent = `Back side is free individually. Combined Both Sides export includes the paid Front Side (${spec.price} USD or active access plan).`;
+            } else {
+              downloadCardSub.textContent = `High-resolution PNG export & printing for your configured ${spec.label} (${spec.price} USD or active access plan).`;
+            }
           }
           if (downloadCardStatusBadge) {
-            if (unlocked) {
+            if (activeViewBackOnly) {
+              downloadCardStatusBadge.className =
+                'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-extrabold';
+              downloadCardStatusBadge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Back Side · 100% Free</span>`;
+            } else if (unlocked) {
               downloadCardStatusBadge.className =
                 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-extrabold';
               downloadCardStatusBadge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Unlocked · Ready to Download & Print</span>`;
@@ -1831,10 +2103,16 @@
             }
           }
           if (downloadCardBtnLabel) {
-            downloadCardBtnLabel.textContent = `Download ${spec.label}`;
+            downloadCardBtnLabel.textContent = activeViewBackOnly
+              ? `Download ${spec.label} (Back)`
+              : (activeViewBothSides && !unlocked ? `Download ${spec.label} (Both Sides · Front Paid)` : `Download ${spec.label}`);
           }
           if (downloadCardBtnPrice) {
-            if (unlocked) {
+            if (activeViewBackOnly) {
+              downloadCardBtnPrice.className =
+                'px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300 text-[11px] font-black uppercase tracking-wider';
+              downloadCardBtnPrice.textContent = 'FREE';
+            } else if (unlocked) {
               downloadCardBtnPrice.className =
                 'px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200 text-[11px] font-extrabold uppercase tracking-wider';
               downloadCardBtnPrice.textContent = 'Unlocked';
@@ -1850,13 +2128,16 @@
           const buttons = wb.querySelectorAll('button[onclick^="download"], #downloadBtn');
           for (let i = 0; i < buttons.length; i++) {
             const btn = buttons[i];
-            if (btn.getAttribute('data-free-back-download') === 'true') continue;
             const btnSpec = getActiveUnlockDocSpec(btn);
-            const btnUnlocked = isProductUnlockedInUi(btnSpec.productKey);
-            btn.dataset.kycUnlockState = btnUnlocked ? 'unlocked' : 'locked';
-            btn.classList.add('rounded-2xl', 'shadow-md', 'hover:shadow-lg', 'active:scale-[0.99]', 'transition-all', 'duration-150');
+            const isFreeBack = isBackSideDownloadButton(btn);
+            const isBothSides = !isFreeBack && isBothSidesDownloadButton(btn);
+            const btnUnlocked = isFreeBack || isProductUnlockedInUi(btnSpec.productKey);
+            btn.dataset.kycUnlockState = isFreeBack ? 'free' : (btnUnlocked ? 'unlocked' : 'locked');
+            if (!btn.classList.contains('text-[11px]')) {
+              btn.classList.add('rounded-2xl', 'shadow-md', 'hover:shadow-lg', 'active:scale-[0.99]', 'transition-all', 'duration-150');
+            }
             if (!btn.dataset.kycBusyMode) {
-              btn.innerHTML = formatDynamicDownloadButtonHtml(btn, btnSpec, btnUnlocked);
+              btn.innerHTML = formatDynamicDownloadButtonHtml(btn, btnSpec, btnUnlocked, isFreeBack, isBothSides);
             }
           }
 
@@ -1872,9 +2153,11 @@
             pBtn.dataset.kycPrintState = pUnlocked ? 'unlocked' : 'locked';
             pBtn.setAttribute(
               'title',
-              pUnlocked
-                ? `Print ${pSpec.label}`
-                : `Complete ${pSpec.price} Sifalo Pay checkout to unlock Print`
+              pFreeOnly
+                ? `Print ${pSpec.label} Back Side (Free)`
+                : (pUnlocked
+                    ? `Print ${pSpec.label}`
+                    : `Complete ${pSpec.price} Sifalo Pay checkout to unlock Print`)
             );
             if (!pBtn.dataset.kycBusyMode) {
               pBtn.innerHTML = formatDynamicPrintButtonHtml(pBtn, pSpec, pUnlocked, pFreeOnly);
@@ -2456,6 +2739,7 @@
       const prevFallbackHref = fallbackLink ? (fallbackLink.getAttribute('href') || '') : '';
       if (fallbackLink) {
         fallbackLink.dataset.kycRenderedTurn = '';
+        fallbackLink.dataset.freeBackSide = '';
       }
 
       try {
@@ -3949,6 +4233,14 @@
       const clickedBtn = getClickedTriggerButton();
       const docSpec = getActiveUnlockDocSpec(clickedBtn);
       const isPrintAction = Boolean(downloadCallback._isKycPrintCallback);
+      if (!isPrintAction && clickedBtn && typeof isBackSideDownloadButton === 'function' && isBackSideDownloadButton(clickedBtn)) {
+        try {
+          return await downloadCallback();
+        } catch (err) {
+          console.error(err);
+          return;
+        }
+      }
       const actionDescriptor = isPrintAction
         ? {
             type: 'print',
@@ -11040,6 +11332,8 @@ var $ = window.$ || (id => document.getElementById(id));
         if (frontCard) frontCard.classList.remove('hidden');
         if (backCard) backCard.classList.remove('hidden');
       }
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
     }
 
     function resetRwaIdSpecimen() {
@@ -11185,9 +11479,19 @@ var $ = window.$ || (id => document.getElementById(id));
       }
     }
 
-    function downloadRwaCardPNG() {
+    function downloadRwaCardPNG(requestedSide) {
+      const sideToExport = requestedSide || (rwaCurrentSide === 'back' ? 'back' : 'front');
+      if (sideToExport === 'back') {
+        const f = readRwaFields();
+        const cleanId = (f.idNo || 'RWA').replace(/\s+/g, '-');
+        return exportFreeDocumentBackPNG('rwanda-id-back', `rwanda-id-${cleanId}-back.png`, {
+          scale: 3,
+          backgroundColor: '#ffffff',
+          label: 'Rwanda National ID Back Side'
+        });
+      }
       triggerWithSifaloPay(() => {
-        const target = (rwaCurrentSide === 'back') ? $('rwanda-id-back') : $('rwanda-id-front');
+        const target = $('rwanda-id-front');
         if (!target) return;
         if (typeof html2canvas !== 'function') {
           showToast('Export Error', 'Rendering engine unavailable');
@@ -11197,7 +11501,7 @@ var $ = window.$ || (id => document.getElementById(id));
         return html2canvas(target, { scale: 3, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
           const f = readRwaFields();
           const cleanId = (f.idNo || 'RWA').replace(/\s+/g, '-');
-          const filename = `rwanda-id-${cleanId}-${rwaCurrentSide}.png`;
+          const filename = `rwanda-id-${cleanId}-${sideToExport}.png`;
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Rwanda National ID PNG downloaded successfully');
         }).catch(function () {
@@ -11592,6 +11896,8 @@ var $ = window.$ || (id => document.getElementById(id));
       });
 
       updateUaeIdPreview();
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
     }
 
     function randomizeUaeId() {
@@ -11719,9 +12025,18 @@ var $ = window.$ || (id => document.getElementById(id));
     }
 
     function downloadUaeCardPNG(requestedSide) {
+      const sideToExport = requestedSide || (uaeCurrentSide === 'back' ? 'back' : 'front');
+      if (sideToExport === 'back') {
+        const f = readUaeFields();
+        const cleanId = (f.idNo || 'UAE-EID').replace(/\s+/g, '-');
+        return exportFreeDocumentBackPNG('uae-id-back', `uae-resident-id-${cleanId}-back.png`, {
+          scale: 3,
+          backgroundColor: '#ffffff',
+          label: 'UAE Resident ID Back Side'
+        });
+      }
       triggerWithSifaloPay(() => {
-        const sideToExport = requestedSide || (uaeCurrentSide === 'back' ? 'back' : 'front');
-        const target = (sideToExport === 'back') ? $('uae-id-back') : $('uae-id-front');
+        const target = $('uae-id-front');
         if (!target) return;
         if (typeof html2canvas !== 'function') {
           showToast('Export Error', 'Rendering engine unavailable');
@@ -12092,6 +12407,8 @@ var $ = window.$ || (id => document.getElementById(id));
       });
 
       updateTurIdPreview();
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
     }
 
     function randomizeTurId() {
@@ -12215,9 +12532,18 @@ var $ = window.$ || (id => document.getElementById(id));
     }
 
     function downloadTurCardPNG(requestedSide) {
+      const sideToExport = requestedSide || (turCurrentSide === 'back' ? 'back' : 'front');
+      if (sideToExport === 'back') {
+        const f = readTurFields();
+        const cleanId = (f.idNo || 'TUR-ID').replace(/\s+/g, '-');
+        return exportFreeDocumentBackPNG('turkey-id-back', `turkey-kimlik-karti-${cleanId}-back.png`, {
+          scale: 3,
+          backgroundColor: '#ffffff',
+          label: 'Turkey Identity Card Back Side'
+        });
+      }
       triggerWithSifaloPay(() => {
-        const sideToExport = requestedSide || (turCurrentSide === 'back' ? 'back' : 'front');
-        const target = (sideToExport === 'back') ? $('turkey-id-back') : $('turkey-id-front');
+        const target = $('turkey-id-front');
         if (!target) return;
         if (typeof html2canvas !== 'function') {
           showToast('Export Error', 'Rendering engine unavailable');
@@ -14344,6 +14670,8 @@ var $ = window.$ || (id => document.getElementById(id));
       if (normalized === 'specimen') {
         if (liveWrap) liveWrap.classList.add('hidden');
         if (refWrap) refWrap.classList.remove('hidden');
+        if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+        if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
         return;
       }
 
@@ -14381,6 +14709,8 @@ var $ = window.$ || (id => document.getElementById(id));
         if (frontLabel) frontLabel.classList.toggle('hidden', normalized === 'back');
         if (backLabel) backLabel.classList.toggle('hidden', normalized === 'front');
       }
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
     }
 
     function setUgandaPortrait(srcUrl, isRefExact = false) {
@@ -14734,6 +15064,13 @@ var $ = window.$ || (id => document.getElementById(id));
     }
 
     async function downloadUgandaPNG(specificCardId) {
+      if (specificCardId === 'uganda-id-back-card' || (!specificCardId && currentUgaViewMode === 'back')) {
+        return exportFreeDocumentBackPNG('uganda-id-back-card', 'uganda-national-id-back.png', {
+          scale: 3,
+          backgroundColor: '#ffffff',
+          label: 'Uganda National ID Back Side'
+        });
+      }
       triggerWithSifaloPay(async () => {
         let target = null;
         let bgColor = '#ffffff';
@@ -14741,8 +15078,6 @@ var $ = window.$ || (id => document.getElementById(id));
           target = $(specificCardId);
         } else if (currentUgaViewMode === 'front' && $('uganda-refugee-card')) {
           target = $('uganda-refugee-card');
-        } else if (currentUgaViewMode === 'back' && $('uganda-id-back-card')) {
-          target = $('uganda-id-back-card');
         } else if ($('uga-showcase-canvas-inner') && !$('uga-live-card-wrapper').classList.contains('hidden')) {
           target = $('uga-showcase-canvas-inner');
           bgColor = currentUgaViewMode === 'showcase' ? '#a48f6c' : '#ffffff';
@@ -14764,6 +15099,7 @@ var $ = window.$ || (id => document.getElementById(id));
           const imgData = canvas.toDataURL('image/png');
           if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
           if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').dataset.freeBackSide = '';
             $('fallbackDownloadLink').href = imgData;
             $('fallbackDownloadLink').download = 'uganda-national-id-card.png';
           }
@@ -14858,6 +15194,8 @@ var $ = window.$ || (id => document.getElementById(id));
           btnSpecimen.classList.remove('bg-white', 'text-slate-700', 'hover:bg-slate-100');
         }
       }
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
       showToast('View Changed', 'Switched Pakistan CNIC presentation mode');
     }
 
@@ -15280,6 +15618,19 @@ var $ = window.$ || (id => document.getElementById(id));
     }
 
     async function downloadPakCardPNG(targetCardId) {
+      const isPakBack =
+        targetCardId === 'pakistan-id-back' ||
+        targetCardId === 'pak-single-back-card' ||
+        targetCardId === 'pak-showcase-back' ||
+        (!targetCardId && pakCurrentViewMode === 'back');
+      if (isPakBack) {
+        const backId = targetCardId || 'pak-single-back-card';
+        return exportFreeDocumentBackPNG(backId, 'pakistan-cnic-back-specimen.png', {
+          scale: 3,
+          backgroundColor: '#ffffff',
+          label: 'Pakistan CNIC Back Side'
+        });
+      }
       triggerWithSifaloPay(async () => {
         let targetEl = null;
         if (targetCardId) {
@@ -15288,8 +15639,6 @@ var $ = window.$ || (id => document.getElementById(id));
           targetEl = $('pak-showcase-canvas-inner');
         } else if (pakCurrentViewMode === 'front') {
           targetEl = $('pak-single-front-card');
-        } else if (pakCurrentViewMode === 'back') {
-          targetEl = $('pak-single-back-card');
         } else {
           targetEl = $('pak-view-dual-inner');
         }
@@ -15309,6 +15658,7 @@ var $ = window.$ || (id => document.getElementById(id));
           const imgData = canvas.toDataURL('image/png');
           if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
           if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').dataset.freeBackSide = '';
             $('fallbackDownloadLink').href = imgData;
             $('fallbackDownloadLink').download = `pakistan-cnic-${pakCurrentViewMode}-specimen.png`;
           }
@@ -16884,6 +17234,8 @@ var $ = window.$ || (id => document.getElementById(id));
         if (frontWrap) frontWrap.classList.add('hidden');
         if (backWrap) backWrap.classList.remove('hidden');
       }
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
     }
 
     function updateSycPreview() {
@@ -17092,7 +17444,18 @@ var $ = window.$ || (id => document.getElementById(id));
       window.print();
     }
 
-    async function downloadSycCardPNG() {
+    async function downloadSycCardPNG(requestedSide) {
+      const frontWrap = $('sycFrontWrap');
+      const backWrap = $('sycBackWrap');
+      const isBackOnlyMode = Boolean(frontWrap && frontWrap.classList.contains('hidden') && backWrap && !backWrap.classList.contains('hidden'));
+      const sideToExport = requestedSide || (isBackOnlyMode ? 'back' : 'front');
+      if (sideToExport === 'back') {
+        return exportFreeDocumentBackPNG('seychelles-id-back', 'seychelles-national-identity-card-back.png', {
+          scale: 3,
+          backgroundColor: '#f7f9fb',
+          label: 'Seychelles National ID Back Side'
+        });
+      }
       triggerWithSifaloPay(async () => {
         const cardEl = $('seychelles-id-front');
         if (!cardEl) return;
@@ -17108,6 +17471,7 @@ var $ = window.$ || (id => document.getElementById(id));
           const imgData = canvas.toDataURL('image/png');
           if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
           if ($('fallbackDownloadLink')) {
+            $('fallbackDownloadLink').dataset.freeBackSide = '';
             $('fallbackDownloadLink').href = imgData;
             $('fallbackDownloadLink').download = 'seychelles-national-identity-card.png';
           }
@@ -17232,6 +17596,8 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
         if (backWrap) backWrap.classList.remove('hidden');
         if (btnBoth) btnBoth.className = activeBtnClass;
       }
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
     }
 
     // Standard ICAO 9303 7-3-1 check digit calculator
@@ -17495,28 +17861,10 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
     }
 
     async function downloadKidBackPNG() {
-      triggerWithSifaloPay(async () => {
-        const card = $('kenya-id-back');
-        if (!card) return;
-        showToast('Rendering...', 'Generating Back Side Kenya Refugee ID PNG');
-        try {
-          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#eef5fb' });
-          const imgData = canvas.toDataURL('image/png');
-          if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
-          if ($('fallbackDownloadLink')) {
-            $('fallbackDownloadLink').href = imgData;
-            $('fallbackDownloadLink').download = 'kenya-refugee-id-back.png';
-          }
-          const modal = $('imageModal');
-          if (modal) {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-          }
-          showToast('Ready!', 'Back Side Kenya Refugee ID PNG generated');
-        } catch (err) {
-          console.error(err);
-          showToast('Error', 'Failed to generate back card image');
-        }
+      return exportFreeDocumentBackPNG('kenya-id-back', 'kenya-refugee-id-back.png', {
+        scale: 3,
+        backgroundColor: '#eef5fb',
+        label: 'Kenya Refugee ID Back Side'
       });
     }
 
@@ -17614,6 +17962,8 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
         if (backWrap) backWrap.classList.remove('hidden');
         if (btnBoth) btnBoth.className = activeBtnClass;
       }
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
     }
 
     function updateKenyaNidPreview() {
@@ -17797,28 +18147,10 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
     }
 
     async function downloadKenyaNidBackPNG() {
-      triggerWithSifaloPay(async () => {
-        const card = $('kenya-nid-back');
-        if (!card) return;
-        showToast('Rendering...', 'Generating Back Side Kenya National ID PNG');
-        try {
-          const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#eef4ef' });
-          const imgData = canvas.toDataURL('image/png');
-          if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
-          if ($('fallbackDownloadLink')) {
-            $('fallbackDownloadLink').href = imgData;
-            $('fallbackDownloadLink').download = 'kenya-national-id-back.png';
-          }
-          const modal = $('imageModal');
-          if (modal) {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-          }
-          showToast('Ready!', 'Back Side Kenya National ID PNG generated');
-        } catch (err) {
-          console.error(err);
-          showToast('Error', 'Failed to generate back card image');
-        }
+      return exportFreeDocumentBackPNG('kenya-nid-back', 'kenya-national-id-back.png', {
+        scale: 3,
+        backgroundColor: '#eef4ef',
+        label: 'Kenya National ID Back Side'
       });
     }
 
@@ -19682,6 +20014,55 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     }
     window.exportFreeCertBackPNG = exportFreeCertBackPNG;
 
+    // Shared Back Side PNG Downloader for ALL Dual-Sided Documents — 100% FREE (No Sifalo payment required)
+    async function exportFreeDocumentBackPNG(targetCardElOrId, filename, options) {
+      const card = typeof targetCardElOrId === 'string' ? $(targetCardElOrId) : targetCardElOrId;
+      if (!card || typeof html2canvas === 'undefined') {
+        showToast('Export Error', 'Rendering engine unavailable');
+        return;
+      }
+      const opts = options || {};
+      const downloadName = filename || 'document-back.png';
+      const label = opts.label || 'Document Back Side';
+      showToast('Free Back Side Download', `Rendering high-resolution ${label} PNG (Free)...`);
+      try {
+        const masks = card.querySelectorAll('[data-kyc-preview-mask="1"], [data-kyc-preview-watermark="1"]');
+        for (let i = 0; i < masks.length; i++) {
+          if (masks[i].parentNode) masks[i].parentNode.removeChild(masks[i]);
+        }
+        const canvas = await html2canvas(card, {
+          scale: opts.scale || 3,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: opts.backgroundColor !== undefined ? opts.backgroundColor : '#ffffff',
+          logging: false
+        });
+        const imgData = canvas.toDataURL('image/png');
+        const blobHref = (typeof dataUrlToBlobUrl === 'function') ? dataUrlToBlobUrl(imgData) : imgData;
+        if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
+        const fallbackLink = $('fallbackDownloadLink');
+        if (fallbackLink) {
+          fallbackLink.dataset.freeBackSide = 'true';
+          fallbackLink.classList.remove('hidden');
+          fallbackLink.href = blobHref;
+          fallbackLink.download = downloadName;
+        }
+        const modal = $('imageModal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        if (typeof triggerReliablePngDownload === 'function') {
+          triggerReliablePngDownload(blobHref, downloadName);
+        }
+        showToast('Downloaded (FREE)!', `${label} PNG downloaded for free.`);
+      } catch (err) {
+        console.error(err);
+        showToast('Error', `Failed to generate ${label} PNG`);
+      }
+    }
+    window.exportFreeDocumentBackPNG = exportFreeDocumentBackPNG;
+
     // ================= SOMALIA NIRA CERTIFICATE OF IDENTITY (STANDALONE DOCUMENT CONTROLLER) =================
     const defaultSomNiraCertPhoto = '/assets/aistudio/images_9bd6b29a.png';
 
@@ -21081,6 +21462,8 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition-colors';
         }
       });
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
     }
 
     function updateNzDlPreview() {
@@ -21188,14 +21571,21 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     }
 
     async function downloadNzDlPNG(side) {
+      if (side === 'back') {
+        const licNo = $('nzDlInputLicence') ? $('nzDlInputLicence').value.trim() : 'AC246810';
+        return exportFreeDocumentBackPNG('newzealand-driverlicense-back', `new-zealand-driver-licence-${licNo}-back.png`, {
+          scale: 3,
+          backgroundColor: '#ffffff',
+          label: 'New Zealand Driver Licence Back Side'
+        });
+      }
       triggerWithSifaloPay(async () => {
-        const targetId = side === 'back' ? 'newzealand-driverlicense-back' : 'newzealand-driverlicense-front';
-        const card = $(targetId);
+        const card = $('newzealand-driverlicense-front');
         if (!card || typeof html2canvas === 'undefined') {
           showToast('Export Error', 'Rendering engine unavailable');
           return;
         }
-        showToast('Generating PNG...', `Rendering high-resolution New Zealand Driver Licence (${side})`);
+        showToast('Generating PNG...', `Rendering high-resolution New Zealand Driver Licence (${side || 'front'})`);
         try {
           const canvas = await html2canvas(card, {
             scale: 3,
@@ -21206,15 +21596,16 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           if ($('modalPreviewImg')) $('modalPreviewImg').src = imgData;
           if ($('fallbackDownloadLink')) {
             const licNo = $('nzDlInputLicence') ? $('nzDlInputLicence').value.trim() : 'AC246810';
+            $('fallbackDownloadLink').dataset.freeBackSide = '';
             $('fallbackDownloadLink').href = imgData;
-            $('fallbackDownloadLink').download = `new-zealand-driver-licence-${licNo}-${side}.png`;
+            $('fallbackDownloadLink').download = `new-zealand-driver-licence-${licNo}-${side || 'front'}.png`;
           }
           const modal = $('imageModal');
           if (modal) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
           }
-          showToast('Ready!', `New Zealand Driver Licence (${side}) PNG generated`);
+          showToast('Ready!', `New Zealand Driver Licence (${side || 'front'}) PNG generated`);
         } catch (err) {
           console.error(err);
           showToast('Download Error', 'Could not export canvas image');
@@ -21238,6 +21629,8 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
 
     // Image Modal Control
     function closeImageModal() {
+      const fl = $('fallbackDownloadLink');
+      if (fl) fl.dataset.freeBackSide = '';
       const modal = $('imageModal');
       if (modal) {
         modal.classList.add('hidden');
@@ -24303,7 +24696,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             </div>
             <button type="button" onclick="randomizeOceaniaDoc('${cfg.key}','idcard')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-700 via-red-700 to-amber-700 text-white text-xs font-black shadow-md cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-dice text-amber-200"></i> Randomize Card</button>
             <button type="button" onclick="downloadOceaniaPNG('${cfg.key}','idcard','front')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-download"></i> Save Front PNG</button>
-            <button type="button" onclick="downloadOceaniaPNG('${cfg.key}','idcard','back')" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-download"></i> Save Back PNG</button>
+            <button type="button" data-free-back-download="true" onclick="downloadOceaniaPNG('${cfg.key}','idcard','back')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-download"></i> Save Back PNG (FREE)</button>
           </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -24497,7 +24890,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             </div>
             <button type="button" onclick="randomizeOceaniaDoc('${cfg.key}','idcard')" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white text-xs font-black shadow-md cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-dice text-amber-300"></i> Randomize Card</button>
             <button type="button" onclick="downloadOceaniaPNG('${cfg.key}','idcard','front')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-download"></i> Save Front PNG</button>
-            <button type="button" onclick="downloadOceaniaPNG('${cfg.key}','idcard','back')" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-download"></i> Save Back PNG</button>
+            <button type="button" data-free-back-download="true" onclick="downloadOceaniaPNG('${cfg.key}','idcard','back')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5"><i class="fa-solid fa-download"></i> Save Back PNG (FREE)</button>
           </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -24944,6 +25337,8 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer';
         }
       });
+      if (typeof window.__kycApplyPreviewProtectionNow === 'function') window.__kycApplyPreviewProtectionNow();
+      if (typeof syncActiveProductUnlockUI === 'function') syncActiveProductUnlockUI();
     }
     window.switchOceaniaIdSide = switchOceaniaIdSide;
 
@@ -24972,11 +25367,18 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     window.copyOceaniaData = copyOceaniaData;
 
     function downloadOceaniaPNG(countryKey, docType, side) {
+      const cfg = OCEANIA_COUNTRIES_CONFIG[countryKey];
+      if (!cfg) return;
+      const dtype = docType === 'idcard' && cfg.hasNationalId ? 'idcard' : 'passport';
+      if (dtype === 'idcard' && side === 'back') {
+        return exportFreeDocumentBackPNG(`${cfg.key}-id-back`, `${cfg.key}-idcard-back.png`, {
+          scale: 2,
+          backgroundColor: null,
+          label: `${cfg.name} National ID Back Side`
+        });
+      }
       triggerWithSifaloPay(() => {
-        const cfg = OCEANIA_COUNTRIES_CONFIG[countryKey];
-        if (!cfg) return;
-        const dtype = docType === 'idcard' && cfg.hasNationalId ? 'idcard' : 'passport';
-        const cardId = dtype === 'passport' ? `${cfg.key}-passport-card` : (side === 'back' ? `${cfg.key}-id-back` : `${cfg.key}-id-front`);
+        const cardId = dtype === 'passport' ? `${cfg.key}-passport-card` : `${cfg.key}-id-front`;
         const card = $(cardId);
         if (!card || typeof html2canvas !== 'function') return;
         if (typeof showToast === 'function') showToast('Generating PNG...', `Rendering high-resolution ${cfg.name} sample document`);
@@ -28795,9 +29197,9 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                   <i class="fa-solid fa-image"></i>
                   <span>Front PNG</span>
                 </button>
-                <button type="button" onclick="downloadKidBackPNG()" class="py-2 px-2 bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                <button type="button" data-free-back-download="true" onclick="downloadKidBackPNG()" class="py-2 px-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
                   <i class="fa-solid fa-id-card-clip"></i>
-                  <span>Back PNG</span>
+                  <span>Back PNG (FREE)</span>
                 </button>
                 <button type="button" onclick="downloadKidBothPNG()" class="py-2 px-2 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
                   <i class="fa-solid fa-clone"></i>
@@ -29120,9 +29522,9 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                   <i class="fa-solid fa-image"></i>
                   <span>Front PNG</span>
                 </button>
-                <button type="button" onclick="downloadKenyaNidBackPNG()" class="py-2 px-2 bg-teal-700 hover:bg-teal-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
+                <button type="button" data-free-back-download="true" onclick="downloadKenyaNidBackPNG()" class="py-2 px-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
                   <i class="fa-solid fa-id-card-clip"></i>
-                  <span>Back PNG</span>
+                  <span>Back PNG (FREE)</span>
                 </button>
                 <button type="button" onclick="downloadKenyaNidBothPNG()" class="py-2 px-2 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all text-[11px]">
                   <i class="fa-solid fa-clone"></i>
@@ -32997,8 +33399,8 @@ KISMAYO</span>
                       <div id="uga-back-slot" class="w-full">
                         <div id="uga-back-slot-label" class="hidden flex items-center justify-between px-1 mb-1.5 no-print">
                           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2. Back Card — Right Thumb, PDF417 Barcode, Village &amp; ICAO TD1 MRZ</span>
-                          <button type="button" onclick="downloadUgandaPNG('uganda-id-back-card')" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 cursor-pointer">
-                            <i class="fa-solid fa-download"></i> Download Back
+                          <button type="button" data-free-back-download="true" onclick="downloadUgandaPNG('uganda-id-back-card')" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-download"></i> Download Back (FREE)
                           </button>
                         </div>
 
@@ -33493,8 +33895,8 @@ KISMAYO</span>
                     <div class="space-y-1">
                       <div class="flex items-center justify-between text-xs text-slate-600 font-bold px-1">
                         <span>BACK CARD</span>
-                        <button type="button" onclick="downloadPakCardPNG('pakistan-id-back')" class="text-emerald-700 hover:text-emerald-800 text-[11px] flex items-center gap-1 cursor-pointer">
-                          <i class="fa-solid fa-download"></i> Download Back
+                        <button type="button" data-free-back-download="true" onclick="downloadPakCardPNG('pakistan-id-back')" class="text-emerald-700 hover:text-emerald-800 text-[11px] flex items-center gap-1 cursor-pointer">
+                          <i class="fa-solid fa-download"></i> Download Back (FREE)
                         </button>
                       </div>
                       <article id="pakistan-id-back" class="pakistan-cnic-back-bg relative w-full aspect-[686/421] rounded-[2.2cqw] shadow-xl border border-stone-400/50 overflow-hidden text-[#1f2622] select-none" style="container-type: inline-size; font-family: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif;">
@@ -33879,9 +34281,14 @@ KISMAYO</span>
 
                   <!-- ================= BACK CARD ================= -->
                   <div id="sycBackWrap" class="w-full space-y-1.5">
-                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center justify-between px-1 no-print">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center justify-between px-1 no-print flex-wrap gap-2">
                       <span>Back Side · Contact Chip, Authority Signature &amp; Machine Readable Zone</span>
-                      <span class="font-mono-code text-[10px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">ICAO TD1 MRZ</span>
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-free-back-download="true" onclick="downloadSycCardPNG('back')" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 flex items-center gap-1 cursor-pointer">
+                          <i class="fa-solid fa-download"></i> Download Back (FREE)
+                        </button>
+                        <span class="font-mono-code text-[10px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">ICAO TD1 MRZ</span>
+                      </div>
                     </div>
 
                     <article id="seychelles-id-back" class="seychelles-id-back-bg relative w-full rounded-[14px] shadow-xl border border-slate-300 overflow-hidden text-[#14171a] select-none bg-[#f5efe8]" style="aspect-ratio: 712 / 448; container-type: inline-size; font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;">
@@ -37107,6 +37514,9 @@ COD REP DEM CONGO</div>
               <button type="button" onclick="downloadRwaCardPNG()" class="grow px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs shadow-md transition-colors cursor-pointer flex items-center justify-center gap-2">
                 <i class="fa-solid fa-download"></i> Download PNG
               </button>
+              <button type="button" data-free-back-download="true" onclick="downloadRwaCardPNG('back')" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Back PNG (FREE)
+              </button>
               <button type="button" onclick="printRwaCard()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer flex items-center gap-2">
                 <i class="fa-solid fa-print"></i> Print
               </button>
@@ -38851,8 +39261,8 @@ COD REP DEM CONGO</div>
                     <button type="button" onclick="downloadUaeCardPNG('front')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
                       <i class="fa-solid fa-download"></i> Save Front PNG
                     </button>
-                    <button type="button" onclick="downloadUaeCardPNG('back')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
-                      <i class="fa-solid fa-download"></i> Save Back PNG
+                    <button type="button" data-free-back-download="true" onclick="downloadUaeCardPNG('back')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
+                      <i class="fa-solid fa-download"></i> Save Back PNG (FREE)
                     </button>
                   </div>
                 </div>
@@ -39150,8 +39560,8 @@ COD REP DEM CONGO</div>
             <button type="button" onclick="downloadTurCardPNG('front')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
               <i class="fa-solid fa-download"></i> Save Front PNG
             </button>
-            <button type="button" onclick="downloadTurCardPNG('back')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-700 hover:bg-red-800 text-white shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
-              <i class="fa-solid fa-download"></i> Save Back PNG
+            <button type="button" data-free-back-download="true" onclick="downloadTurCardPNG('back')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-download"></i> Save Back PNG (FREE)
             </button>
           </div>
         </div>
@@ -39764,8 +40174,8 @@ EPSOM</textarea>
                 <button type="button" onclick="downloadNzDlPNG('front')" class="py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
                   <i class="fa-solid fa-image"></i>Save Front PNG
                 </button>
-                <button type="button" onclick="downloadNzDlPNG('back')" class="py-2.5 px-3 bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
-                  <i class="fa-solid fa-image"></i>Save Back PNG
+                <button type="button" data-free-back-download="true" onclick="downloadNzDlPNG('back')" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
+                  <i class="fa-solid fa-image"></i>Save Back PNG (FREE)
                 </button>
               </div>
               <div class="grid grid-cols-2 gap-2">
@@ -44488,27 +44898,27 @@ EPSOM</div>
         'solomonislands-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
         'kiribati-id-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
 
-        'kenya-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'kenya-nid-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'uganda-id-back-card': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'pak-showcase-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'pakistan-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'pak-single-back-card': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'seychelles-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'rwanda-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'uae-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'turkey-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'fiji-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'papuanewguinea-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'samoa-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'tonga-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'vanuatu-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'solomonislands-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
-        'kiribati-id-back': { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 },
+        'kenya-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'kenya-nid-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'uganda-id-back-card': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'pak-showcase-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'pakistan-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'pak-single-back-card': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'seychelles-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'rwanda-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'uae-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'turkey-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'fiji-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'papuanewguinea-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'samoa-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'tonga-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'vanuatu-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'solomonislands-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
+        'kiribati-id-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
 
         'somalia-driverlicense-card': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
         'newzealand-driverlicense-front': { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 },
-        'newzealand-driverlicense-back': { enabled: true, position: 'bottom', height: '25%', heightPercent: 25 },
+        'newzealand-driverlicense-back': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
 
         'proof-of-address-bill-card': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
         'poa-wise-card': { enabled: true, position: 'bottom', height: '17%', heightPercent: 17 },
@@ -44583,6 +44993,9 @@ EPSOM</div>
         if (cardEl.getAttribute('data-free-preview') === 'true') {
           return { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 };
         }
+        if (typeof window.isDualSidedBackCardEl === 'function' && window.isDualSidedBackCardEl(cardEl)) {
+          return { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 };
+        }
         const id = cardEl.id ? String(cardEl.id) : '';
         if (id && _templateProtectedAreas[id]) {
           return _templateProtectedAreas[id];
@@ -44591,8 +45004,8 @@ EPSOM</div>
         if (lower.includes('back-card') && lower.includes('cert')) {
           return { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 };
         }
-        if (lower.endsWith('-id-back') || lower.endsWith('-nid-back')) {
-          return { enabled: true, position: 'bottom', height: '32%', heightPercent: 32 };
+        if (lower.endsWith('-id-back') || lower.endsWith('-nid-back') || lower.endsWith('-driverlicense-back')) {
+          return { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 };
         }
         if (lower.endsWith('-id-front') || lower.endsWith('-nid-front')) {
           return { enabled: true, position: 'bottom', height: '19%', heightPercent: 19 };
@@ -45167,12 +45580,21 @@ EPSOM</div>
 
           allCards.forEach((cardEl) => {
             const area = resolveProtectedAreaForCard(cardEl);
-            if (!area || !area.enabled || cardEl.getAttribute('data-free-preview') === 'true') {
-              // Ensure free cards (such as certificate back side) have no payment overlay
-              const freeMasks = cardEl.querySelectorAll('[data-kyc-preview-mask="1"]');
+            const isDualBack = typeof window.isDualSidedBackCardEl === 'function' && window.isDualSidedBackCardEl(cardEl);
+            if (!area || !area.enabled || cardEl.getAttribute('data-free-preview') === 'true' || isDualBack) {
+              if (isDualBack && cardEl.getAttribute('data-free-preview') !== 'true') {
+                cardEl.setAttribute('data-free-preview', 'true');
+              }
+              // Ensure free cards (certificate back & all dual-sided document backs) have no payment overlay or locked header
+              const freeMasks = cardEl.querySelectorAll('[data-kyc-preview-mask="1"], [data-kyc-preview-watermark="1"]');
               for (let j = 0; j < freeMasks.length; j++) {
                 if (freeMasks[j].parentNode) freeMasks[j].parentNode.removeChild(freeMasks[j]);
               }
+              if (cardEl.id && cardEl.parentNode) {
+                const staleHeader = cardEl.parentNode.querySelector(`:scope > [data-kyc-protected-header-for="${cardEl.id}"]`);
+                if (staleHeader && staleHeader.parentNode) staleHeader.parentNode.removeChild(staleHeader);
+              }
+              cardEl.setAttribute('data-kyc-preview-mode', 'FREE_BACK_SIDE');
               return;
             }
             if (isCardAuthorizedForFullPreview(cardEl)) {
