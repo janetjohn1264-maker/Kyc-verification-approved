@@ -451,6 +451,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'china-passport-card': { enabled: true, position: 'bottom', height: '18%', heightPercent: 18 },
   'tanzania-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
   'cameroon-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
+  'guinea-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
 
   // Single-Page Passport Data Cards
   'senegal-datapage-card': { enabled: true, position: 'bottom', height: '22%', heightPercent: 22 },
@@ -1007,6 +1008,18 @@ function createDefaultCountries(nowIso: string): AdminCountryConfig[] {
       portalName: 'Republic of Cameroon Biometric Passport Portal',
       portalUrl: 'https://www.passcam.cm',
       idStandard: 'Republic of Cameroon Biometric e-Passport (CMR · PO Series)',
+      enabledDocs: ['passport'],
+    },
+    {
+      key: 'guinea',
+      name: 'Guinea',
+      flag: '🇬🇳',
+      subtitle: 'Guinea Passport · Republic of Guinea Biometric e-Passport (GIN)',
+      iso3: 'GIN',
+      authority: 'DCPAF · Direction Centrale de la Police de l’Air et des Frontières (Guinea)',
+      portalName: 'République de Guinée Passeport Biométrique',
+      portalUrl: 'https://www.paf.gov.gn',
+      idStandard: 'Republic of Guinea Biometric e-Passport (GIN · PO Series)',
       enabledDocs: ['passport'],
     },
   ];
