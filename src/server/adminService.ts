@@ -449,6 +449,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'india-passport-card': { enabled: true, position: 'bottom', height: '12%', heightPercent: 12 },
   'srilanka-passport-card': { enabled: true, position: 'bottom', height: '12%', heightPercent: 12 },
   'china-passport-card': { enabled: true, position: 'bottom', height: '18%', heightPercent: 18 },
+  'tanzania-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
 
   // Single-Page Passport Data Cards
   'senegal-datapage-card': { enabled: true, position: 'bottom', height: '22%', heightPercent: 22 },
@@ -981,6 +982,18 @@ function createDefaultCountries(nowIso: string): AdminCountryConfig[] {
       portalName: 'National Immigration Administration · People’s Republic of China',
       portalUrl: 'https://www.nia.gov.cn',
       idStandard: 'People’s Republic of China Biometric e-Passport (中华人民共和国护照 / CHN)',
+      enabledDocs: ['passport'],
+    },
+    {
+      key: 'tanzania',
+      name: 'Tanzania',
+      flag: '🇹🇿',
+      subtitle: 'United Republic of Tanzania Biometric e-Passport (TZA)',
+      iso3: 'TZA',
+      authority: 'Immigration Services Department · Ministry of Home Affairs (Tanzania)',
+      portalName: 'Tanzania Immigration e-Services Portal',
+      portalUrl: 'https://eservices.immigration.go.tz',
+      idStandard: 'United Republic of Tanzania EAC Biometric e-Passport (TZA)',
       enabledDocs: ['passport'],
     },
   ];
