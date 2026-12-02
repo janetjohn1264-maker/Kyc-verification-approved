@@ -450,6 +450,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'srilanka-passport-card': { enabled: true, position: 'bottom', height: '12%', heightPercent: 12 },
   'china-passport-card': { enabled: true, position: 'bottom', height: '18%', heightPercent: 18 },
   'tanzania-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
+  'cameroon-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
 
   // Single-Page Passport Data Cards
   'senegal-datapage-card': { enabled: true, position: 'bottom', height: '22%', heightPercent: 22 },
@@ -994,6 +995,18 @@ function createDefaultCountries(nowIso: string): AdminCountryConfig[] {
       portalName: 'Tanzania Immigration e-Services Portal',
       portalUrl: 'https://eservices.immigration.go.tz',
       idStandard: 'United Republic of Tanzania EAC Biometric e-Passport (TZA)',
+      enabledDocs: ['passport'],
+    },
+    {
+      key: 'cameroon',
+      name: 'Cameroon',
+      flag: '🇨🇲',
+      subtitle: 'Republic of Cameroon Biometric e-Passport (CMR)',
+      iso3: 'CMR',
+      authority: 'DGSN · Délégation Générale à la Sûreté Nationale (Cameroon)',
+      portalName: 'Republic of Cameroon Biometric Passport Portal',
+      portalUrl: 'https://www.passcam.cm',
+      idStandard: 'Republic of Cameroon Biometric e-Passport (CMR · PO Series)',
       enabledDocs: ['passport'],
     },
   ];
