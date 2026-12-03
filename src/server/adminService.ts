@@ -452,6 +452,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'tanzania-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
   'cameroon-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
   'guinea-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
+  'ukraine-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
 
   // Single-Page Passport Data Cards
   'senegal-datapage-card': { enabled: true, position: 'bottom', height: '22%', heightPercent: 22 },
@@ -1020,6 +1021,18 @@ function createDefaultCountries(nowIso: string): AdminCountryConfig[] {
       portalName: 'République de Guinée Passeport Biométrique',
       portalUrl: 'https://www.paf.gov.gn',
       idStandard: 'Republic of Guinea Biometric e-Passport (GIN · PO Series)',
+      enabledDocs: ['passport'],
+    },
+    {
+      key: 'ukraine',
+      name: 'Ukraine',
+      flag: '🇺🇦',
+      subtitle: 'Ukraine Passport · Biometric Passport for Travelling Abroad (UKR)',
+      iso3: 'UKR',
+      authority: 'SMS · State Migration Service of Ukraine (Державна міграційна служба України)',
+      portalName: 'State Migration Service of Ukraine Portal',
+      portalUrl: 'https://dmsu.gov.ua',
+      idStandard: 'Ukraine Biometric Passport for Travelling Abroad (UKR · ICAO Doc 9303)',
       enabledDocs: ['passport'],
     },
   ];

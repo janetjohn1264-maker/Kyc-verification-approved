@@ -133,7 +133,7 @@
       #somalia-driverlicense-card { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #newzealand-driverlicense-front, #newzealand-driverlicense-back, #tonga-id-front, #tonga-id-back { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
       #nigeria-id-card { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
-      #nigeria-passport-card, #uk-passport-card, #uganda-refugee-card, #pakistan-id-card, #seychelles-id-front, #seychelles-id-back, #drc-passport-card, #bangladesh-passport-card, #germany-passport-card, #canada-passport-card, #ghana-passport-card, #ethiopia-passport-card, #rwanda-id-front, #rwanda-id-back, #tanzania-passport-card, #cameroon-passport-card, #guinea-passport-card { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
+      #nigeria-passport-card, #uk-passport-card, #uganda-refugee-card, #pakistan-id-card, #seychelles-id-front, #seychelles-id-back, #drc-passport-card, #bangladesh-passport-card, #germany-passport-card, #canada-passport-card, #ghana-passport-card, #ethiopia-passport-card, #rwanda-id-front, #rwanda-id-back, #tanzania-passport-card, #cameroon-passport-card, #guinea-passport-card, #ukraine-passport-card { width: 100%!important; max-width: 140mm!important; margin: 10px auto!important; border: 1px solid #94a3b8!important; box-shadow: none!important; page-break-inside: avoid; }
     }
 
     /* Seychelles National Identity Card Security Backgrounds */
@@ -3010,6 +3010,7 @@
       'downloadNplPassPNG',
       'downloadMwiPassPNG',
       'downloadTzaPassPNG',
+      'downloadUkrPassPNG',
       'downloadRwaCardPNG',
       'downloadUaeCardPNG',
       'downloadTurCardPNG',
@@ -4895,7 +4896,7 @@ var $ = window.$ || (id => document.getElementById(id));
         'somNiraCertPreviewPhoto', 'somPassPreviewPhotoSpread',
         'somPassIdCardPhoto', 'somPassIdCardPreviewPhoto',
         'somLicPreviewPhoto', 'nzDlPreviewPhoto',
-        'pakPreviewPhoto', 'zafPreviewPhoto'
+        'pakPreviewPhoto', 'zafPreviewPhoto', 'ukrOutPhotoMain'
       ];
       const ghostPortraitIds = [
         'bgdOutPhotoGhost', 'canOutGhostPhoto', 'ghaOutGhostPhoto',
@@ -5671,25 +5672,25 @@ var $ = window.$ || (id => document.getElementById(id));
       'kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan',
       'senegal', 'southafrica', 'usa', 'seychelles', 'drcongo', 'bangladesh',
       'germany', 'canada', 'ghana', 'rwanda', 'nepal', 'malawi', 'uae', 'turkey',
-      'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china', 'tanzania', 'cameroon', 'guinea'
+      'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china', 'tanzania', 'cameroon', 'guinea', 'ukraine'
     ];
 
     const PROVIDER_SUPPORTED_COUNTRIES = {
-      payoneer: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'usa', 'seychelles', 'bangladesh', 'germany', 'canada', 'ghana', 'rwanda', 'nepal', 'malawi', 'tanzania', 'cameroon', 'guinea', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      paypal: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'usa', 'seychelles', 'drcongo', 'germany', 'canada', 'malawi', 'tanzania', 'cameroon', 'guinea', 'uae', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      wise: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'southafrica', 'usa', 'seychelles', 'bangladesh', 'germany', 'canada', 'ghana', 'nepal', 'tanzania', 'cameroon', 'guinea', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      grey: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'usa', 'seychelles', 'drcongo', 'ghana', 'rwanda', 'malawi', 'tanzania', 'cameroon', 'guinea', 'uae', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      raenest: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'senegal', 'southafrica', 'drcongo', 'ghana', 'rwanda', 'malawi', 'tanzania', 'cameroon', 'guinea', 'usa', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      revolut: ['uk', 'germany', 'usa', 'canada', 'uae', 'turkey', 'seychelles', 'southafrica', 'kenya', 'somalia', 'nigeria', 'uganda', 'pakistan', 'tanzania', 'cameroon', 'guinea', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      mercury: ['usa', 'uk', 'canada', 'germany', 'uae', 'kenya', 'somalia', 'ethiopia', 'nigeria', 'uganda', 'pakistan', 'southafrica', 'bangladesh', 'ghana', 'turkey', 'tanzania', 'cameroon', 'guinea', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      elevate: ['pakistan', 'bangladesh', 'kenya', 'somalia', 'ethiopia', 'nigeria', 'uganda', 'ghana', 'rwanda', 'nepal', 'senegal', 'southafrica', 'turkey', 'tanzania', 'cameroon', 'guinea', 'uk', 'usa', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      paxum: ['uk', 'usa', 'canada', 'germany', 'kenya', 'somalia', 'ethiopia', 'nigeria', 'uganda', 'pakistan', 'southafrica', 'bangladesh', 'seychelles', 'tanzania', 'cameroon', 'guinea', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      stripe: ['usa', 'uk', 'canada', 'germany', 'uae', 'kenya', 'nigeria', 'southafrica', 'ghana', 'seychelles', 'somalia', 'uganda', 'tanzania', 'cameroon', 'guinea', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      chipper: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'senegal', 'southafrica', 'ghana', 'rwanda', 'malawi', 'tanzania', 'cameroon', 'guinea', 'usa', 'drcongo', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      binance: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'seychelles', 'drcongo', 'bangladesh', 'germany', 'ghana', 'rwanda', 'nepal', 'malawi', 'tanzania', 'cameroon', 'guinea', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      bybit: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'seychelles', 'drcongo', 'bangladesh', 'germany', 'ghana', 'rwanda', 'nepal', 'tanzania', 'cameroon', 'guinea', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      okx: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'seychelles', 'drcongo', 'germany', 'ghana', 'rwanda', 'nepal', 'malawi', 'tanzania', 'cameroon', 'guinea', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
-      kucoin: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'seychelles', 'drcongo', 'bangladesh', 'germany', 'canada', 'ghana', 'rwanda', 'nepal', 'tanzania', 'cameroon', 'guinea', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      payoneer: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'usa', 'seychelles', 'bangladesh', 'germany', 'canada', 'ghana', 'rwanda', 'nepal', 'malawi', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      paypal: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'usa', 'seychelles', 'drcongo', 'germany', 'canada', 'malawi', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uae', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      wise: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'southafrica', 'usa', 'seychelles', 'bangladesh', 'germany', 'canada', 'ghana', 'nepal', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      grey: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'usa', 'seychelles', 'drcongo', 'ghana', 'rwanda', 'malawi', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uae', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      raenest: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'senegal', 'southafrica', 'drcongo', 'ghana', 'rwanda', 'malawi', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'usa', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      revolut: ['uk', 'germany', 'usa', 'canada', 'uae', 'turkey', 'seychelles', 'southafrica', 'kenya', 'somalia', 'nigeria', 'uganda', 'pakistan', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      mercury: ['usa', 'uk', 'canada', 'germany', 'uae', 'kenya', 'somalia', 'ethiopia', 'nigeria', 'uganda', 'pakistan', 'southafrica', 'bangladesh', 'ghana', 'turkey', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      elevate: ['pakistan', 'bangladesh', 'kenya', 'somalia', 'ethiopia', 'nigeria', 'uganda', 'ghana', 'rwanda', 'nepal', 'senegal', 'southafrica', 'turkey', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uk', 'usa', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      paxum: ['uk', 'usa', 'canada', 'germany', 'kenya', 'somalia', 'ethiopia', 'nigeria', 'uganda', 'pakistan', 'southafrica', 'bangladesh', 'seychelles', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      stripe: ['usa', 'uk', 'canada', 'germany', 'uae', 'kenya', 'nigeria', 'southafrica', 'ghana', 'seychelles', 'somalia', 'uganda', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      chipper: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'senegal', 'southafrica', 'ghana', 'rwanda', 'malawi', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'usa', 'drcongo', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      binance: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'seychelles', 'drcongo', 'bangladesh', 'germany', 'ghana', 'rwanda', 'nepal', 'malawi', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      bybit: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'seychelles', 'drcongo', 'bangladesh', 'germany', 'ghana', 'rwanda', 'nepal', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      okx: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'seychelles', 'drcongo', 'germany', 'ghana', 'rwanda', 'nepal', 'malawi', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
+      kucoin: ['kenya', 'somalia', 'ethiopia', 'nigeria', 'uk', 'uganda', 'pakistan', 'senegal', 'southafrica', 'seychelles', 'drcongo', 'bangladesh', 'germany', 'canada', 'ghana', 'rwanda', 'nepal', 'tanzania', 'cameroon', 'guinea', 'ukraine', 'uae', 'turkey', 'australia', 'newzealand', 'trinidadandtobago', 'indonesia', 'india', 'srilanka', 'china'],
       salaam: BASELINE_WEBSITE_COUNTRY_KEYS.slice(),
       dahabshil: BASELINE_WEBSITE_COUNTRY_KEYS.slice(),
       mybank: BASELINE_WEBSITE_COUNTRY_KEYS.slice(),
@@ -5952,6 +5953,12 @@ var $ = window.$ || (id => document.getElementById(id));
         portalName: 'République de Guinée Passeport Biométrique',
         portalUrl: 'https://www.paf.gov.gn',
         idStandard: 'Republic of Guinea Biometric e-Passport (GIN · PO Series)'
+      },
+      ukraine: {
+        authority: 'SMS · State Migration Service of Ukraine (Державна міграційна служба України)',
+        portalName: 'State Migration Service of Ukraine Portal',
+        portalUrl: 'https://dmsu.gov.ua',
+        idStandard: 'Ukraine Biometric Passport for Travelling Abroad (UKR · ICAO Doc 9303)'
       }
     };
 
@@ -6112,6 +6119,9 @@ var $ = window.$ || (id => document.getElementById(id));
       if (viewEl.id === 'guinea-passport-view') {
         return '/assets/aistudio/guinea_passport_clean_bg.png';
       }
+      if (viewEl.id === 'ukraine-passport-view') {
+        return '/assets/aistudio/images_9bd6b29a.png';
+      }
       if (viewEl.id === 'kenya-nationalid-view') {
         return '/assets/aistudio/kenya_maisha_front_plate.png';
       }
@@ -6162,7 +6172,7 @@ var $ = window.$ || (id => document.getElementById(id));
       const providerMeta = platformData[activeProvider] || platformData.paypal;
 
       const categoryLabels = {
-        passport: 'Passport',
+        passport: countryKey === 'ukraine' ? 'Ukraine Passport' : 'Passport',
         idcard: countryKey === 'kenya' ? 'Kenya Refugee ID Card' : (countryKey === 'ghana' ? 'Ghana Voter Card' : 'National Identity Card'),
         nationalid: 'Kenya National Identity Card',
         somalicertificate: 'Certificates',
@@ -6323,6 +6333,10 @@ var $ = window.$ || (id => document.getElementById(id));
         'guinea-passport-view': {
           name: 'Guinea Passport',
           description: `Republic of Guinea · DCPAF Biometric e-Passport (GIN) Accepted by ${providerMeta.name}`
+        },
+        'ukraine-passport-view': {
+          name: 'Ukraine Passport',
+          description: `Ukraine · State Migration Service Biometric Passport (UKR) Accepted by ${providerMeta.name}`
         },
         'somalia-idcard-view': {
           name: 'Somali National Identity Card',
@@ -6502,7 +6516,8 @@ var $ = window.$ || (id => document.getElementById(id));
         'china:passport': () => { if (typeof updateOceaniaPreview === 'function') updateOceaniaPreview('china', 'passport'); },
         'tanzania:passport': () => { if (typeof updateTzaPreview === 'function') updateTzaPreview(); },
         'cameroon:passport': () => { if (typeof updateCmrPreview === 'function') updateCmrPreview(); },
-        'guinea:passport': () => { if (typeof updateGinPreview === 'function') updateGinPreview(); }
+        'guinea:passport': () => { if (typeof updateGinPreview === 'function') updateGinPreview(); },
+        'ukraine:passport': () => { if (typeof updateUkrPreview === 'function') updateUkrPreview(); }
       };
       const fn = fnByCountryDoc[`${countryKey}:${docType}`];
       if (fn) {
@@ -6617,7 +6632,12 @@ var $ = window.$ || (id => document.getElementById(id));
         guinee: 'guinea',
         guinée: 'guinea',
         gin: 'guinea',
-        gn: 'guinea'
+        gn: 'guinea',
+        ukraine: 'ukraine',
+        ukrayina: 'ukraine',
+        'україна': 'ukraine',
+        ukr: 'ukraine',
+        ua: 'ukraine'
       };
       return aliases[raw] || raw;
     }
@@ -6895,7 +6915,7 @@ var $ = window.$ || (id => document.getElementById(id));
         const displayTitleByType = {
           idcard: resolvedCountryKey === 'kenya' ? 'Kenya Refugee ID Card' : (resolvedCountryKey === 'ghana' ? 'Ghana Voter Card' : 'National Identity Card'),
           nationalid: 'Kenya National Identity Card',
-          passport: 'Passport',
+          passport: resolvedCountryKey === 'ukraine' ? 'Ukraine Passport' : 'Passport',
           somalicertificate: 'Certificates',
           niracertificate: 'Certificates',
           driverlicense: "Driver's License",
@@ -8369,6 +8389,32 @@ var $ = window.$ || (id => document.getElementById(id));
         if (refRadio) refRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
         if (poaRadio) poaRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
         if (typeof updateGinPreview === 'function') updateGinPreview();
+      } else if (countryKey === 'ukraine') {
+        currentCountry = 'ukraine';
+        currentDocType = 'passport';
+        const passTab = $('tab-doc-passport');
+        const idTab = $('tab-doc-idcard');
+        const dlTab = $('tab-doc-driverlicense');
+        const refTab = $('tab-doc-refugeecard');
+        const poaTab = $('tab-doc-proofofaccount');
+        const passRadio = $('passport-radio-indicator');
+        const idRadio = $('idcard-radio-indicator');
+        const dlRadio = $('driverlicense-radio-indicator');
+        const refRadio = $('refugeecard-radio-indicator');
+        const poaRadio = $('proofofaccount-radio-indicator');
+        const activeStyle = "doc-tab-btn p-4 rounded-2xl border-2 border-blue-600 bg-gradient-to-br from-blue-50 via-white to-amber-50/50 text-left transition-all shadow-sm ring-2 ring-blue-500/20 cursor-pointer";
+        const inactiveStyle = "doc-tab-btn p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50/80 text-left transition-all shadow-xs cursor-pointer";
+        if (passTab) passTab.className = activeStyle;
+        if (idTab) idTab.className = inactiveStyle;
+        if (dlTab) dlTab.className = inactiveStyle;
+        if (refTab) refTab.className = inactiveStyle;
+        if (poaTab) poaTab.className = inactiveStyle;
+        if (passRadio) passRadio.className = "w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0";
+        if (idRadio) idRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
+        if (dlRadio) dlRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
+        if (refRadio) refRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
+        if (poaRadio) poaRadio.className = "w-6 h-6 rounded-full border-2 border-slate-300 text-transparent flex items-center justify-center text-xs shrink-0";
+        if (typeof updateUkrPreview === 'function') updateUkrPreview();
       } else if (countryKey === 'nepal') {
         currentDocType = 'passport';
         const passTab = $('tab-doc-passport');
@@ -8649,6 +8695,11 @@ var $ = window.$ || (id => document.getElementById(id));
           active: "country-pill-btn p-3.5 rounded-2xl border-2 border-emerald-600 bg-gradient-to-br from-emerald-50 via-white to-amber-50/50 text-emerald-950 text-left shadow-sm ring-2 ring-emerald-500/20 transition-all cursor-pointer",
           inactive: "country-pill-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-emerald-50/40 hover:border-emerald-300 text-slate-700 text-left shadow-xs transition-all cursor-pointer",
           dotColor: "bg-emerald-600"
+        },
+        ukraine: {
+          active: "country-pill-btn p-3.5 rounded-2xl border-2 border-blue-600 bg-gradient-to-br from-blue-50 via-white to-amber-50/50 text-blue-950 text-left shadow-sm ring-2 ring-blue-500/20 transition-all cursor-pointer",
+          inactive: "country-pill-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-blue-50/40 hover:border-blue-300 text-slate-700 text-left shadow-xs transition-all cursor-pointer",
+          dotColor: "bg-blue-600"
         }
       };
 
@@ -8708,7 +8759,8 @@ var $ = window.$ || (id => document.getElementById(id));
         china: 'China',
         tanzania: 'Tanzania',
         cameroon: 'Cameroon',
-        guinea: 'Guinea'
+        guinea: 'Guinea',
+        ukraine: 'Ukraine'
       };
       const domCountry = getExistingWebsiteCountries().find(c => c.key === countryKey);
       const displayCountryName = countryNames[countryKey] || (domCountry && domCountry.name) || countryKey.toUpperCase();
@@ -8762,6 +8814,7 @@ var $ = window.$ || (id => document.getElementById(id));
       const tanzaniaPassView = $('tanzania-passport-view');
       const cameroonPassView = $('cameroon-passport-view');
       const guineaPassView = $('guinea-passport-view');
+      const ukrainePassView = $('ukraine-passport-view');
       const uaeDocView = $('uae-doc-view');
       const turkeyDocView = $('turkey-doc-view');
       const turkeyPassView = $('turkey-passport-view');
@@ -8806,6 +8859,7 @@ var $ = window.$ || (id => document.getElementById(id));
       if (tanzaniaPassView) tanzaniaPassView.classList.add('hidden');
       if (cameroonPassView) cameroonPassView.classList.add('hidden');
       if (guineaPassView) guineaPassView.classList.add('hidden');
+      if (ukrainePassView) ukrainePassView.classList.add('hidden');
       if (uaeDocView) uaeDocView.classList.add('hidden');
       if (turkeyDocView) turkeyDocView.classList.add('hidden');
       if (turkeyPassView) turkeyPassView.classList.add('hidden');
@@ -8893,6 +8947,8 @@ var $ = window.$ || (id => document.getElementById(id));
         if (typeof randomizeCmrPassport === 'function') randomizeCmrPassport();
       } else if (currentCountry === 'guinea') {
         if (typeof randomizeGinPassport === 'function') randomizeGinPassport();
+      } else if (currentCountry === 'ukraine') {
+        if (typeof randomizeUkrPassport === 'function') randomizeUkrPassport();
       } else if (currentCountry === 'nepal') {
         if (typeof randomizeNplPassport === 'function') randomizeNplPassport();
       } else if (currentCountry === 'rwanda') {
@@ -13627,6 +13683,484 @@ var $ = window.$ || (id => document.getElementById(id));
       document.addEventListener('DOMContentLoaded', initGinPassport);
     } else {
       initGinPassport();
+    }
+
+    // ================= UKRAINE (UKR PASSPORT) CONTROLLER =================
+    const UKR_DEFAULT_PHOTO = '/assets/aistudio/images_9bd6b29a.png';
+
+    // Strictly fictional sample specimen (never uses any real identity data)
+    const UKR_SPECIMEN = {
+      type: 'P',
+      countryCode: 'UKR',
+      passNo: 'UE542819',
+      bookletNo: 'EC № 519284',
+      surname: 'КОВТУН/KOVTUN',
+      givenNames: 'ОЛЕНА/OLENA',
+      nationality: 'УКРАЇНА/UKRAINE',
+      sex: 'Ж/F',
+      dob: '1994-05-14',
+      recordNo: '19940514-03821',
+      pob: 'М. КИЇВ/UKR',
+      issue: '2023-03-18',
+      authority: '8012',
+      expiry: '2033-03-18',
+      photoUrl: UKR_DEFAULT_PHOTO
+    };
+
+    const UKR_RANDOM_PROFILES = [
+      {
+        passNo: 'UE542819',
+        bookletNo: 'EC № 519284',
+        surname: 'КОВТУН/KOVTUN',
+        givenNames: 'ОЛЕНА/OLENA',
+        sex: 'Ж/F',
+        dob: '1994-05-14',
+        recordNo: '19940514-03821',
+        pob: 'М. КИЇВ/UKR',
+        issue: '2023-03-18',
+        authority: '8012',
+        expiry: '2033-03-18',
+        photoUrl: UKR_DEFAULT_PHOTO
+      },
+      {
+        passNo: 'FG720491',
+        bookletNo: 'EC № 634109',
+        surname: 'МЕЛЬНИК/MELNYK',
+        givenNames: 'ТАРАС/TARAS',
+        sex: 'Ч/M',
+        dob: '1991-08-24',
+        recordNo: '19910824-04912',
+        pob: 'ЛЬВІВСЬКА ОБЛ./UKR',
+        issue: '2022-11-10',
+        authority: '4601',
+        expiry: '2032-11-10',
+        photoUrl: UKR_DEFAULT_PHOTO
+      },
+      {
+        passNo: 'GH391845',
+        bookletNo: 'EC № 782450',
+        surname: 'БОНДАР/BONDAR',
+        givenNames: 'ІРИНА/IRYNA',
+        sex: 'Ж/F',
+        dob: '1996-02-09',
+        recordNo: '19960209-07104',
+        pob: 'ХАРКІВСЬКА ОБЛ./UKR',
+        issue: '2024-04-03',
+        authority: '6304',
+        expiry: '2034-04-03',
+        photoUrl: UKR_DEFAULT_PHOTO
+      },
+      {
+        passNo: 'FJ814620',
+        bookletNo: 'EC № 905317',
+        surname: 'КРАВЕЦЬ/KRAVETS',
+        givenNames: 'ДМИТРО/DMYTRO',
+        sex: 'Ч/M',
+        dob: '1989-10-17',
+        recordNo: '19891017-01948',
+        pob: 'ОДЕСЬКА ОБЛ./UKR',
+        issue: '2021-07-22',
+        authority: '5103',
+        expiry: '2031-07-22',
+        photoUrl: UKR_DEFAULT_PHOTO
+      }
+    ];
+
+    function ukrFormatBilingualDate(isoStr, fallback) {
+      if (!isoStr) return fallback || '';
+      const parts = String(isoStr).split('-');
+      if (parts.length !== 3) return isoStr;
+      const uaMonths = ['СІЧ', 'ЛЮТ', 'БЕР', 'КВІ', 'ТРА', 'ЧЕР', 'ЛИП', 'СЕР', 'ВЕР', 'ЖОВ', 'ЛИС', 'ГРУ'];
+      const enMonths = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const mIdx = Math.max(0, Math.min(11, (parseInt(parts[1], 10) || 1) - 1));
+      const dd = parts[2].padStart(2, '0');
+      const yy = parts[0].slice(-2);
+      return `${dd} ${uaMonths[mIdx]}/${enMonths[mIdx]} ${yy}`;
+    }
+
+    function ukrToYYMMDD(isoStr) {
+      if (!isoStr) return '000000';
+      const parts = String(isoStr).split('-');
+      if (parts.length !== 3) return '000000';
+      return parts[0].slice(-2) + parts[1].padStart(2, '0') + parts[2].padStart(2, '0');
+    }
+
+    function ukrMrzCharVal(ch) {
+      if (ch === '<') return 0;
+      if (ch >= '0' && ch <= '9') return ch.charCodeAt(0) - 48;
+      if (ch >= 'A' && ch <= 'Z') return ch.charCodeAt(0) - 55;
+      return 0;
+    }
+
+    function ukrMrzCheckDigit(str) {
+      const weights = [7, 3, 1];
+      let sum = 0;
+      for (let i = 0; i < str.length; i++) {
+        sum += ukrMrzCharVal(str[i]) * weights[i % 3];
+      }
+      return String(sum % 10);
+    }
+
+    function ukrTransliterateToLatin(input) {
+      const raw = String(input || '').trim();
+      const slashParts = raw.split('/').map(s => s.trim()).filter(Boolean);
+      const latinSource = slashParts.length > 1 ? slashParts[slashParts.length - 1] : raw;
+      const map = {
+        'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'H', 'Ґ': 'G', 'Д': 'D', 'Е': 'E', 'Є': 'IE',
+        'Ж': 'ZH', 'З': 'Z', 'И': 'Y', 'І': 'I', 'Ї': 'I', 'Й': 'I', 'К': 'K', 'Л': 'L',
+        'М': 'M', 'Н': 'N', 'О': 'O', 'П': 'P', 'Р': 'R', 'С': 'S', 'Т': 'T', 'У': 'U',
+        'Ф': 'F', 'Х': 'KH', 'Ц': 'TS', 'Ч': 'CH', 'Ш': 'SH', 'Щ': 'SHCH', 'Ь': '', 'Ю': 'IU',
+        'Я': 'IA', 'Ъ': '', 'Ы': 'Y', 'Э': 'E', 'Ё': 'E'
+      };
+      return latinSource
+        .toUpperCase()
+        .split('')
+        .map(ch => (map[ch] !== undefined ? map[ch] : ch))
+        .join('')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Z0-9]/g, '<')
+        .replace(/<+/g, '<')
+        .replace(/^<|<$/g, '');
+    }
+
+    function buildUkrMrz(fields) {
+      const rawType = (fields.type || 'P').toUpperCase().replace(/[^A-Z]/g, '');
+      const typeField = rawType.length >= 2 ? rawType.slice(0, 2) : ((rawType || 'P') + '<').slice(0, 2);
+      const country = ((fields.countryCode || 'UKR').toUpperCase().replace(/[^A-Z]/g, '') + '<<<').slice(0, 3);
+      const sur = ukrTransliterateToLatin(fields.surname || UKR_SPECIMEN.surname) || 'KOVTUN';
+      const giv = ukrTransliterateToLatin(fields.givenNames || UKR_SPECIMEN.givenNames) || 'OLENA';
+      const line1Body = `${typeField}${country}${sur}<<${giv}`;
+      const line1 = (line1Body + '<'.repeat(44)).slice(0, 44);
+
+      const passClean = (fields.passNo || UKR_SPECIMEN.passNo).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const passField = (passClean + '<'.repeat(9)).slice(0, 9);
+      const passCheck = ukrMrzCheckDigit(passField);
+
+      const dobStr = ukrToYYMMDD(fields.dob || UKR_SPECIMEN.dob);
+      const dobCheck = ukrMrzCheckDigit(dobStr);
+
+      const sexRaw = (fields.sex || 'Ж/F').toUpperCase();
+      const sexChar = (sexRaw.includes('F') || sexRaw.includes('Ж')) ? 'F' : ((sexRaw.includes('X')) ? '<' : 'M');
+
+      const expStr = ukrToYYMMDD(fields.expiry || UKR_SPECIMEN.expiry);
+      const expCheck = ukrMrzCheckDigit(expStr);
+
+      const recClean = String(fields.recordNo || UKR_SPECIMEN.recordNo).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const personalField = (recClean + '<'.repeat(14)).slice(0, 14);
+      const personalCheck = ukrMrzCheckDigit(personalField);
+
+      const compositeInput = passField + passCheck + dobStr + dobCheck + expStr + expCheck + personalField + personalCheck;
+      const compositeCheck = ukrMrzCheckDigit(compositeInput);
+
+      const line2 = `${passField}${passCheck}${country}${dobStr}${dobCheck}${sexChar}${expStr}${expCheck}${personalField}${personalCheck}${compositeCheck}`;
+      return { line1, line2 };
+    }
+
+    const UKR_DOT_FONT_5X7 = {
+      'A': ['01110','10001','10001','11111','10001','10001','10001'],
+      'B': ['11110','10001','10001','11110','10001','10001','11110'],
+      'C': ['01110','10001','10000','10000','10000','10001','01110'],
+      'D': ['11110','10001','10001','10001','10001','10001','11110'],
+      'E': ['11111','10000','10000','11110','10000','10000','11111'],
+      'F': ['11111','10000','10000','11110','10000','10000','10000'],
+      'G': ['01110','10001','10000','10111','10001','10001','01111'],
+      'H': ['10001','10001','10001','11111','10001','10001','10001'],
+      'I': ['01110','00100','00100','00100','00100','00100','01110'],
+      'J': ['00111','00010','00010','00010','10010','10010','01100'],
+      'K': ['10001','10010','10100','11000','10100','10010','10001'],
+      'L': ['10000','10000','10000','10000','10000','10000','11111'],
+      'M': ['10001','11011','10101','10101','10001','10001','10001'],
+      'N': ['10001','11001','10101','10011','10001','10001','10001'],
+      'O': ['01110','10001','10001','10001','10001','10001','01110'],
+      'P': ['11110','10001','10001','11110','10000','10000','10000'],
+      'Q': ['01110','10001','10001','10001','10101','10010','01101'],
+      'R': ['11110','10001','10001','11110','10100','10010','10001'],
+      'S': ['01111','10000','10000','01110','00001','00001','11110'],
+      'T': ['11111','00100','00100','00100','00100','00100','00100'],
+      'U': ['10001','10001','10001','10001','10001','10001','01110'],
+      'V': ['10001','10001','10001','10001','10001','01010','00100'],
+      'W': ['10001','10001','10001','10101','10101','11011','10001'],
+      'X': ['10001','10001','01010','00100','01010','10001','10001'],
+      'Y': ['10001','10001','01010','00100','00100','00100','00100'],
+      'Z': ['11111','00001','00010','00100','01000','10000','11111'],
+      '0': ['01110','10001','10011','10101','11001','10001','01110'],
+      '1': ['00100','01100','00100','00100','00100','00100','01110'],
+      '2': ['01110','10001','00001','00110','01000','10000','11111'],
+      '3': ['11110','00001','00001','01110','00001','00001','11110'],
+      '4': ['00010','00110','01010','10010','11111','00010','00010'],
+      '5': ['11111','10000','11110','00001','00001','10001','01110'],
+      '6': ['01110','10000','10000','11110','10001','10001','01110'],
+      '7': ['11111','00001','00010','00100','01000','01000','01000'],
+      '8': ['01110','10001','10001','01110','10001','10001','01110'],
+      '9': ['01110','10001','10001','01111','00001','00001','01110']
+    };
+
+    function renderUkrPerforatedSerial(serial) {
+      const svg = $('ukrOutPerforatedSvg');
+      if (!svg) return;
+      const clean = (serial || UKR_SPECIMEN.passNo).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 9) || 'UE542819';
+      // Render vertical bottom-to-top dot-matrix perforations (each glyph rotated -90deg visually)
+      const dots = [];
+      const charStep = 38;
+      const totalH = Math.max(240, clean.length * charStep + 16);
+      svg.setAttribute('viewBox', `0 0 46 ${totalH}`);
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const glyph = UKR_DOT_FONT_5X7[ch] || UKR_DOT_FONT_5X7['0'];
+        // Bottom-to-top: first character at bottom (large y), later characters upwards
+        const baseY = totalH - 12 - i * charStep;
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (glyph[r][c] === '1') {
+              // Rotate -90deg: x <- r * 4.8 + 7, y <- baseY - c * 4.8
+              const cx = 7 + r * 4.8;
+              const cy = baseY - c * 4.8;
+              dots.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.45" fill="rgba(42, 34, 28, 0.72)"/>`);
+            }
+          }
+        }
+      }
+      svg.innerHTML = dots.join('');
+    }
+
+    function renderUkrCursiveSignature(surname, givenNames) {
+      const box = $('ukrOutSignatureSvg');
+      if (!box) return;
+      const seedStr = `${surname || 'KOVTUN'} ${givenNames || 'OLENA'}`;
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
+      }
+      const d1 = 8 + (Math.abs(hash) % 10);
+      const d2 = 16 + (Math.abs(hash >> 3) % 10);
+      const d3 = 20 + (Math.abs(hash >> 6) % 10);
+      box.innerHTML = `<svg viewBox="0 0 110 52" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10,${36 + (d1 % 5)} C16,${12 + (d2 % 8)} 28,${10 + (d1 % 7)} 25,${32} C23,${42} 36,${14 + (d3 % 8)} 43,${28} C49,${38} 58,${15} 65,${27} C71,${36} 82,${17} 96,${25} M18,36 C40,32 68,30 92,34" fill="none" stroke="#222a33" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    function readUkrFields() {
+      const getVal = (id, fallback) => {
+        const el = $(id);
+        return el ? el.value : fallback;
+      };
+      return {
+        type: getVal('ukrType', UKR_SPECIMEN.type),
+        countryCode: getVal('ukrCountryCode', UKR_SPECIMEN.countryCode),
+        passNo: getVal('ukrPassNo', UKR_SPECIMEN.passNo),
+        bookletNo: getVal('ukrBookletNo', UKR_SPECIMEN.bookletNo),
+        surname: getVal('ukrSurname', UKR_SPECIMEN.surname),
+        givenNames: getVal('ukrGivenNames', UKR_SPECIMEN.givenNames),
+        nationality: getVal('ukrNationality', UKR_SPECIMEN.nationality),
+        sex: getVal('ukrSex', UKR_SPECIMEN.sex),
+        dob: getVal('ukrDob', UKR_SPECIMEN.dob),
+        recordNo: getVal('ukrRecordNo', UKR_SPECIMEN.recordNo),
+        pob: getVal('ukrPob', UKR_SPECIMEN.pob),
+        issue: getVal('ukrIssue', UKR_SPECIMEN.issue),
+        authority: getVal('ukrAuthority', UKR_SPECIMEN.authority),
+        expiry: getVal('ukrExpiry', UKR_SPECIMEN.expiry)
+      };
+    }
+
+    function ukrSetText(id, val) {
+      const el = $(id);
+      if (el) el.textContent = val;
+    }
+
+    function setUkrPortraitSrc(src) {
+      const target = src || (typeof window.getKycActivePortrait === 'function' ? window.getKycActivePortrait() : UKR_DEFAULT_PHOTO);
+      const mainEl = $('ukrOutPhotoMain');
+      if (mainEl) mainEl.src = target;
+    }
+
+    function updateUkrPreview() {
+      const fields = readUkrFields();
+      const passClean = (fields.passNo || UKR_SPECIMEN.passNo).toUpperCase().replace(/\s+/g, '');
+      const surnameUpper = (fields.surname || UKR_SPECIMEN.surname).toUpperCase();
+      const givenUpper = (fields.givenNames || UKR_SPECIMEN.givenNames).toUpperCase();
+
+      ukrSetText('ukrOutBookletNo', (fields.bookletNo || UKR_SPECIMEN.bookletNo).toUpperCase());
+      renderUkrPerforatedSerial(passClean);
+      renderUkrCursiveSignature(surnameUpper, givenUpper);
+
+      ukrSetText('ukrOutType', (fields.type || UKR_SPECIMEN.type).toUpperCase());
+      ukrSetText('ukrOutCountryCode', (fields.countryCode || UKR_SPECIMEN.countryCode).toUpperCase());
+      ukrSetText('ukrOutPassNo', passClean);
+      ukrSetText('ukrOutSurname', surnameUpper);
+      ukrSetText('ukrOutGivenNames', givenUpper);
+      ukrSetText('ukrOutNationality', (fields.nationality || UKR_SPECIMEN.nationality).toUpperCase());
+      ukrSetText('ukrOutDob', ukrFormatBilingualDate(fields.dob, '14 ТРА/MAY 94'));
+      ukrSetText('ukrOutRecordNo', (fields.recordNo || UKR_SPECIMEN.recordNo).toUpperCase());
+      ukrSetText('ukrOutSex', (fields.sex || UKR_SPECIMEN.sex).toUpperCase());
+      ukrSetText('ukrOutPob', (fields.pob || UKR_SPECIMEN.pob).toUpperCase());
+      ukrSetText('ukrOutIssue', ukrFormatBilingualDate(fields.issue, '18 БЕР/MAR 23'));
+      ukrSetText('ukrOutAuthority', (fields.authority || UKR_SPECIMEN.authority).toUpperCase());
+      ukrSetText('ukrOutExpiry', ukrFormatBilingualDate(fields.expiry, '18 БЕР/MAR 33'));
+
+      const activeSrc = typeof window.getKycActivePortrait === 'function' ? window.getKycActivePortrait() : UKR_DEFAULT_PHOTO;
+      setUkrPortraitSrc(activeSrc);
+
+      const mrz = buildUkrMrz(fields);
+      ukrSetText('ukrMrzLine1', mrz.line1);
+      ukrSetText('ukrMrzLine2', mrz.line2);
+
+      if (typeof window.autoFitDocumentFields === 'function') {
+        window.autoFitDocumentFields('#ukraine-passport-card');
+      }
+    }
+
+    function setUkrFormValues(data) {
+      const map = {
+        ukrType: data.type || 'P',
+        ukrCountryCode: data.countryCode || 'UKR',
+        ukrPassNo: data.passNo,
+        ukrBookletNo: data.bookletNo || 'EC № 519284',
+        ukrSurname: data.surname,
+        ukrGivenNames: data.givenNames,
+        ukrNationality: data.nationality || UKR_SPECIMEN.nationality,
+        ukrSex: data.sex,
+        ukrDob: data.dob,
+        ukrRecordNo: data.recordNo,
+        ukrPob: data.pob,
+        ukrIssue: data.issue,
+        ukrAuthority: data.authority,
+        ukrExpiry: data.expiry
+      };
+      Object.keys(map).forEach(id => {
+        const el = $(id);
+        if (el && map[id] !== undefined) el.value = map[id];
+      });
+      const activeSrc = typeof window.getKycActivePortrait === 'function' ? window.getKycActivePortrait() : UKR_DEFAULT_PHOTO;
+      setUkrPortraitSrc(activeSrc);
+      const urlInput = $('ukrPhotoUrl');
+      if (urlInput) urlInput.value = '';
+      updateUkrPreview();
+    }
+
+    function resetUkrPassportSpecimen() {
+      if (typeof window.clearKycSessionUserPhoto === 'function') window.clearKycSessionUserPhoto();
+      setUkrFormValues(UKR_SPECIMEN);
+      showToast('Sample Restored', 'Ukraine Passport (UKR) reset to fictional sample ОЛЕНА КОВТУН');
+    }
+
+    let ukrRandomIdx = 0;
+    function randomizeUkrPassport() {
+      ukrRandomIdx = (ukrRandomIdx + 1) % UKR_RANDOM_PROFILES.length;
+      const p = UKR_RANDOM_PROFILES[ukrRandomIdx];
+      setUkrFormValues({
+        type: 'P',
+        countryCode: 'UKR',
+        nationality: UKR_SPECIMEN.nationality,
+        ...p
+      });
+      showToast('Randomized Ukraine Passport', `Loaded sample ${p.givenNames} ${p.surname} (${p.passNo})`);
+    }
+
+    function resetUkrPhoto() {
+      const restoredSrc = typeof window.clearKycSessionUserPhoto === 'function' ? window.clearKycSessionUserPhoto() : UKR_DEFAULT_PHOTO;
+      setUkrPortraitSrc(restoredSrc);
+      const urlInput = $('ukrPhotoUrl');
+      if (urlInput) urlInput.value = '';
+      const fileInput = $('ukrPhotoUpload');
+      if (fileInput) fileInput.value = '';
+      updateUkrPreview();
+      showToast('Portrait Reset', 'Restored sample portrait');
+    }
+
+    function initUkrPassport() {
+      const uploadEl = $('ukrPhotoUpload');
+      if (uploadEl && !uploadEl.dataset.bound) {
+        uploadEl.dataset.bound = '1';
+        uploadEl.addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const src = ev.target.result;
+            if (typeof window.setKycSessionUserPhoto === 'function') window.setKycSessionUserPhoto(src);
+            setUkrPortraitSrc(src);
+            updateUkrPreview();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      const urlEl = $('ukrPhotoUrl');
+      if (urlEl && !urlEl.dataset.bound) {
+        urlEl.dataset.bound = '1';
+        urlEl.addEventListener('input', function (e) {
+          const val = (e.target.value || '').trim();
+          const target = val
+            ? (typeof window.setKycSessionUserPhoto === 'function' ? window.setKycSessionUserPhoto(val) : val)
+            : (typeof window.clearKycSessionUserPhoto === 'function' ? window.clearKycSessionUserPhoto() : UKR_DEFAULT_PHOTO);
+          setUkrPortraitSrc(target);
+          updateUkrPreview();
+        });
+      }
+
+      updateUkrPreview();
+    }
+
+    function copyUkrSpecimenData() {
+      const fields = readUkrFields();
+      const mrz = buildUkrMrz(fields);
+      const summary = [
+        'UKRAINE - PASSPORT FOR TRAVELLING ABROAD (UKR)',
+        `Type: ${fields.type} | Country Code: ${fields.countryCode} | Passport No.: ${fields.passNo}`,
+        `Booklet Serial: ${fields.bookletNo}`,
+        `Surname: ${fields.surname}`,
+        `Given Names: ${fields.givenNames}`,
+        `Nationality: ${fields.nationality} | Sex: ${fields.sex}`,
+        `Date of Birth: ${ukrFormatBilingualDate(fields.dob)} | Record No.: ${fields.recordNo}`,
+        `Place of Birth: ${fields.pob} | Authority: ${fields.authority}`,
+        `Date of Issue: ${ukrFormatBilingualDate(fields.issue)} | Date of Expiry: ${ukrFormatBilingualDate(fields.expiry)}`,
+        `MRZ Line 1: ${mrz.line1}`,
+        `MRZ Line 2: ${mrz.line2}`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(() => {
+          showToast('Copied!', 'Ukraine passport sample data & ICAO MRZ copied to clipboard');
+        });
+      }
+    }
+
+    function downloadUkrPassPNG() {
+      triggerWithSifaloPay(() => {
+        const card = $('ukraine-passport-card');
+        if (!card || typeof html2canvas !== 'function') {
+          showToast('Export Notice', 'Preparing passport canvas for capture...');
+          return;
+        }
+        showToast('Generating PNG...', 'Rendering high-resolution Ukraine Passport 2-page spread');
+        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null }).then(canvas => {
+          const filename = 'ukraine-passport-' + (readUkrFields().passNo || 'UE542819') + '.png';
+          triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
+          showToast('Ready!', 'Ukraine Passport PNG generated successfully');
+        }).catch(function () {
+          showToast('Download Error', 'Could not export passport image');
+        });
+      });
+    }
+
+    function printUkrPassport() {
+      window.print();
+    }
+
+    window.updateUkrPreview = updateUkrPreview;
+    window.randomizeUkrPassport = randomizeUkrPassport;
+    window.resetUkrPassportSpecimen = resetUkrPassportSpecimen;
+    window.resetUkrPhoto = resetUkrPhoto;
+    window.copyUkrSpecimenData = copyUkrSpecimenData;
+    window.downloadUkrPassPNG = downloadUkrPassPNG;
+    window.printUkrPassport = printUkrPassport;
+    window.initUkrPassport = initUkrPassport;
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initUkrPassport);
+    } else {
+      initUkrPassport();
     }
 
     // ================= REPUBLIC OF RWANDA / INDANGAMUNTU (NATIONAL ID CARD / RWA) CONTROLLER =================
@@ -31480,6 +32014,18 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <div class="text-[10px] font-medium text-slate-500">Guinea Passport (GIN)</div>
               </div>
             </button>
+
+            <!-- Ukraine (UKR) -->
+            <button type="button" id="country-btn-ukraine" data-docs="passport" onclick="switchVerificationCountry('ukraine')" class="country-pill-btn p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-blue-50/40 hover:border-blue-300 text-slate-700 text-left shadow-xs transition-all cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl drop-shadow-xs">🇺🇦</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
+              </div>
+              <div class="mt-2.5">
+                <div class="text-xs sm:text-sm font-black text-slate-900 tracking-tight">Ukraine</div>
+                <div class="text-[10px] font-medium text-slate-500">Ukraine Passport (UKR)</div>
+              </div>
+            </button>
           </div>
 
       <!-- Instant Focus-Loss / Screenshot Shortcut Privacy Shield Notice -->
@@ -42582,6 +43128,368 @@ COD REP DEM CONGO</div>
         </main>
       </div>
 
+      <!-- ================= STEP 3W: UKRAINE (UKR PASSPORT) 2-PAGE SPREAD VIEW ================= -->
+      <div id="ukraine-passport-view" class="hidden">
+        <!-- Top Action Bar -->
+        <div class="max-w-7xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-xs no-print">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-b from-blue-600 to-amber-400 text-white flex items-center justify-center font-black text-lg shadow-xs">🇺🇦</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm sm:text-base font-black text-slate-900 tracking-tight">Ukraine Passport</h2>
+                <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-800 text-[10px] font-extrabold uppercase">UKR · TD3 Spread</span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-extrabold uppercase">SAMPLE / DEMO · NOT VALID</span>
+              </div>
+              <p class="text-xs text-slate-500">Demo specimen 2-page vertical passport spread (OLENA KOVTUN · UE542819 · M. KYIV · 8012)</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="randomizeUkrPassport()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:via-indigo-500 hover:to-purple-500 text-white text-xs font-black shadow-md shadow-indigo-700/25 border border-indigo-300/40 transition-all transform hover:-translate-y-0.5 cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-dice text-amber-300"></i> Randomize Card
+            </button>
+            <button type="button" onclick="resetUkrPassportSpecimen()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i> Reset Sample
+            </button>
+            <button type="button" onclick="copyUkrSpecimenData()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Copy Data &amp; MRZ
+            </button>
+            <button type="button" onclick="downloadUkrPassPNG()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-download"></i> Download PNG
+            </button>
+          </div>
+        </div>
+
+        <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Column: Editor Controls -->
+          <section class="lg:col-span-5 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm space-y-4 no-print">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+                  <span>Ukraine · SAMPLE / DEMO Template</span>
+                </span>
+                <h2 class="text-base font-bold text-slate-900 mt-1">Ukraine Passport Details (Паспорт / Passport)</h2>
+                <p class="text-xs text-slate-500">Edit fields to dynamically update Top Property Page, Bio-Data Page &amp; ICAO Doc 9303 MRZ</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="resetUkrPassportSpecimen()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Reset to fictional sample">
+                  <i class="fa-solid fa-rotate-left"></i> Reset Sample
+                </button>
+              </div>
+            </div>
+
+            <!-- UNIVERSAL RANDOMIZE CARD BUTTON -->
+            <div class="pt-0.5">
+              <button type="button" onclick="randomizeUkrPassport()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:via-indigo-500 hover:to-purple-500 text-white font-black text-sm tracking-wide shadow-xl shadow-indigo-700/25 hover:shadow-indigo-700/40 border-2 border-indigo-300/40 flex items-center justify-center gap-3.5 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group">
+                <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-amber-300 text-lg group-hover:rotate-180 transition-transform duration-500 shadow-inner shrink-0">
+                  <i class="fa-solid fa-dice"></i>
+                </div>
+                <div class="text-left">
+                  <div class="leading-none text-sm font-extrabold flex items-center gap-2">
+                    <span>Randomize Card</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase tracking-wider shadow-xs">INSTANT FILL</span>
+                  </div>
+                  <div class="text-[11px] font-normal text-indigo-100 opacity-90 mt-0.5">Generate fictional Ukraine passport sample bio-data &amp; TD3 MRZ</div>
+                </div>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Тип / Type</label>
+                <input id="ukrType" type="text" maxlength="2" value="P" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Код / Country Code</label>
+                <input id="ukrCountryCode" type="text" maxlength="3" value="UKR" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Passport No.</label>
+                <input id="ukrPassNo" type="text" maxlength="9" value="UE542819" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Прізвище / Surname</label>
+                <input id="ukrSurname" type="text" value="КОВТУН/KOVTUN" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Стать / Sex</label>
+                <select id="ukrSex" onchange="updateUkrPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+                  <option value="Ж/F" selected>Ж/F</option>
+                  <option value="Ч/M">Ч/M</option>
+                  <option value="X">X</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Ім'я / Given Names</label>
+                <input id="ukrGivenNames" type="text" value="ОЛЕНА/OLENA" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Громадянство / Nationality</label>
+                <input id="ukrNationality" type="text" value="УКРАЇНА/UKRAINE" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Запис № / Record No.</label>
+                <input id="ukrRecordNo" type="text" maxlength="16" value="19940514-03821" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Date of Birth</label>
+                <input id="ukrDob" type="date" value="1994-05-14" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Date of Issue</label>
+                <input id="ukrIssue" type="date" value="2023-03-18" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Date of Expiry</label>
+                <input id="ukrExpiry" type="date" value="2033-03-18" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Місце народження / Place of Birth</label>
+                <input id="ukrPob" type="text" value="М. КИЇВ/UKR" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Орган / Authority</label>
+                <input id="ukrAuthority" type="text" maxlength="10" value="8012" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-1">Top Page Serial (EC №)</label>
+                <input id="ukrBookletNo" type="text" maxlength="20" value="EC № 519284" oninput="updateUkrPreview()" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+            </div>
+
+            <!-- Portrait Upload / URL -->
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600">Bearer Portrait Photo</label>
+                <button type="button" onclick="resetUkrPhoto()" class="text-[11px] font-semibold text-blue-700 hover:text-blue-900 cursor-pointer">Restore Sample Portrait</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="ukrPhotoUpload" type="file" accept="image/*" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                <input id="ukrPhotoUrl" type="url" placeholder="Or paste image URL..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600">
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap gap-2">
+              <button type="button" onclick="printUkrPassport()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Print Spread
+              </button>
+              <button type="button" onclick="downloadUkrPassPNG()" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-extrabold shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-file-image"></i> Save High-Res PNG
+              </button>
+            </div>
+          </section>
+
+          <!-- Right Column: Exact 2-Page Vertical Passport Spread Preview (690 x 971) -->
+          <section class="lg:col-span-7 flex flex-col items-center space-y-4">
+            <article id="ukraine-passport-card" class="relative w-full max-w-[540px] mx-auto rounded-lg shadow-2xl border border-slate-300 overflow-hidden select-none text-[#1e2329] bg-[#f7f7f2]" style="aspect-ratio: 690 / 971; container-type: inline-size; font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;">
+              <!-- Security Guilloche & Tryzub Background Layer (SVG) -->
+              <svg viewBox="0 0 690 971" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none select-none z-0" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="ukrTopPageBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f7f5ed"/>
+                    <stop offset="50%" stop-color="#f3f5f8"/>
+                    <stop offset="100%" stop-color="#f9f4e4"/>
+                  </linearGradient>
+                  <linearGradient id="ukrBioPageBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f2f5f9"/>
+                    <stop offset="52%" stop-color="#f8f9fb"/>
+                    <stop offset="100%" stop-color="#eff3f8"/>
+                  </linearGradient>
+                  <radialGradient id="ukrGoldGlow" cx="56%" cy="32%" r="45%">
+                    <stop offset="0%" stop-color="rgba(234, 179, 8, 0.14)"/>
+                    <stop offset="100%" stop-color="rgba(234, 179, 8, 0)"/>
+                  </radialGradient>
+                  <radialGradient id="ukrBlueGlow" cx="62%" cy="70%" r="48%">
+                    <stop offset="0%" stop-color="rgba(96, 165, 250, 0.15)"/>
+                    <stop offset="100%" stop-color="rgba(96, 165, 250, 0)"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- Top Page Base -->
+                <rect x="0" y="0" width="690" height="482" fill="url(#ukrTopPageBg)"/>
+                <rect x="0" y="0" width="690" height="482" fill="url(#ukrGoldGlow)"/>
+
+                <!-- Faint Security Guilloche Waves Top Page -->
+                <g fill="none" stroke="rgba(148, 163, 184, 0.20)" stroke-width="0.8">
+                  <path d="M 90 120 Q 260 65 420 135 T 690 110"/>
+                  <path d="M 90 140 Q 260 85 420 155 T 690 130"/>
+                  <path d="M 90 160 Q 260 105 420 175 T 690 150"/>
+                  <path d="M 90 280 Q 270 340 440 270 T 690 300"/>
+                  <path d="M 90 300 Q 270 360 440 290 T 690 320"/>
+                  <path d="M 90 320 Q 270 380 440 310 T 690 340"/>
+                </g>
+
+                <!-- Faint Center Watermark Emblem (Top Page) -->
+                <g transform="translate(348 250) scale(2.8)" fill="none" stroke="rgba(180, 145, 70, 0.16)" stroke-width="1.2">
+                  <path d="M0 -24 C-6 -14 -8 -4 -8 8 C-8 14 -3 18 0 22 C3 18 8 14 8 8 C8 -4 6 -14 0 -24 Z"/>
+                  <path d="M-16 -14 C-16 2 -13 13 0 18 C13 13 16 2 16 -14"/>
+                  <path d="M-16 -4 L-6 -4 M16 -4 L6 -4 M0 -24 L0 22"/>
+                </g>
+
+                <!-- Horizontal Spine Crease -->
+                <rect x="0" y="480" width="690" height="12" fill="rgba(100, 116, 139, 0.14)"/>
+                <line x1="0" y1="486" x2="690" y2="486" stroke="rgba(71, 85, 105, 0.22)" stroke-width="1.2"/>
+
+                <!-- Bottom Bio-Data Page Base -->
+                <rect x="0" y="492" width="690" height="352" fill="url(#ukrBioPageBg)"/>
+                <rect x="0" y="492" width="690" height="352" fill="url(#ukrBlueGlow)"/>
+
+                <!-- Faint Guilloche Waves Bio-Data Page -->
+                <g fill="none" stroke="rgba(100, 149, 237, 0.17)" stroke-width="0.9">
+                  <path d="M 0 540 Q 190 500 370 555 T 690 535"/>
+                  <path d="M 0 565 Q 190 525 370 580 T 690 560"/>
+                  <path d="M 0 590 Q 190 550 370 605 T 690 585"/>
+                  <path d="M 0 675 Q 210 730 410 665 T 690 700"/>
+                  <path d="M 0 700 Q 210 755 410 690 T 690 725"/>
+                  <path d="M 0 725 Q 210 780 410 715 T 690 750"/>
+                  <path d="M 0 765 Q 220 815 440 760 T 690 790"/>
+                </g>
+
+                <!-- Faint Security Tryzub Watermark in Bio-Data Right Area -->
+                <g transform="translate(510 688) scale(3.4)" fill="none" stroke="rgba(120, 145, 178, 0.14)" stroke-width="1.1">
+                  <path d="M0 -22 C-5 -13 -7 -4 -7 7 C-7 13 -3 17 0 20 C3 17 7 13 7 7 C7 -4 5 -13 0 -22 Z"/>
+                  <path d="M-15 -13 C-15 2 -12 12 0 17 C12 12 15 2 15 -13"/>
+                  <path d="M-15 -3 L-6 -3 M15 -3 L6 -3 M0 -22 L0 20"/>
+                </g>
+
+                <!-- Clean Crisp White MRZ Zone Strip -->
+                <rect x="0" y="844" width="690" height="127" fill="#fbfcfd"/>
+                <line x1="0" y1="844" x2="690" y2="844" stroke="rgba(148, 163, 184, 0.25)" stroke-width="0.8"/>
+              </svg>
+
+              <!-- ================= TOP PAGE (PROPERTY & DIPLOMATIC REQUEST PAGE) ================= -->
+              <!-- Vertical Laser-Perforated Dot-Matrix Passport Number on Left Margin -->
+              <div class="absolute flex items-center justify-center pointer-events-none z-10" style="left: 3.4%; top: 5.2%; width: 7.2%; height: 39.2%;">
+                <svg id="ukrOutPerforatedSvg" viewBox="0 0 46 320" preserveAspectRatio="xMidYMid meet" class="w-full h-full"></svg>
+              </div>
+
+              <!-- Property Header (Ukrainian + English) -->
+              <div class="absolute text-center pointer-events-none z-10 leading-[1.32]" style="left: 15.5%; right: 6.5%; top: 6.4%; color: #2b3036;">
+                <div class="font-semibold tracking-[0.005em]" style="font-size: 2.35cqw;">Паспорт громадянина України для виїзду за кордон</div>
+                <div class="font-semibold" style="font-size: 2.35cqw;">є власністю України</div>
+                <div class="font-medium mt-[0.5cqw]" style="font-size: 2.25cqw;">The passport of the citizen of Ukraine for travelling abroad</div>
+                <div class="font-medium" style="font-size: 2.25cqw;">is the property of Ukraine</div>
+              </div>
+
+              <!-- Two-Column Diplomatic Request Notice -->
+              <div class="absolute grid grid-cols-2 gap-[4.2cqw] text-center pointer-events-none z-10 leading-[1.38]" style="left: 16.5%; right: 8.5%; top: 21.8%; color: #2b3036; font-size: 1.72cqw;">
+                <div>
+                  Іменем України Міністр закордонних справ України просить усіх, кого це може стосуватися, усіма можливими засобами полегшити поїздку пред'явника паспорта, надавати йому необхідну допомогу та захист.
+                </div>
+                <div>
+                  In the name of Ukraine, the Minister of Foreign Affairs of Ukraine requests all those whom it may concern to facilitate in every possible way the travel of the bearer of this passport and to provide the bearer with all necessary assistance and protection.
+                </div>
+              </div>
+
+              <!-- Booklet Serial Number (EC № ...) on Bottom-Right of Top Page -->
+              <div class="absolute pointer-events-none z-10" style="left: 61.5%; top: 43.0%;">
+                <span id="ukrOutBookletNo" class="font-semibold tracking-[0.08em] whitespace-nowrap leading-none" style="font-size: 2.65cqw; color: #b2523d;">EC № 519284</span>
+              </div>
+
+              <!-- ================= BOTTOM PAGE (BIO-DATA & MRZ PAGE) ================= -->
+              <!-- Biometric e-Passport Symbol + ПАСПОРТ / PASSPORT Header -->
+              <div class="absolute flex items-center gap-[1.8cqw] pointer-events-none z-10" style="left: 6.2%; top: 56.4%;">
+                <div class="flex items-center justify-center rounded-[1.5px]" style="width: 4.8cqw; height: 2.9cqw; background-color: #7e2b39;">
+                  <svg viewBox="0 0 28 16" class="w-[82%] h-[78%]" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="2" y1="8" x2="10" y2="8" stroke="#f8fafc" stroke-width="1.5"/>
+                    <line x1="18" y1="8" x2="26" y2="8" stroke="#f8fafc" stroke-width="1.5"/>
+                    <circle cx="14" cy="8" r="4.2" fill="none" stroke="#f8fafc" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div class="leading-[1.08]">
+                  <div class="font-extrabold tracking-[0.04em] text-[#282d33]" style="font-size: 2.15cqw;">ПАСПОРТ</div>
+                  <div class="font-bold italic tracking-[0.03em] text-[#3f4650]" style="font-size: 2.05cqw;">PASSPORT</div>
+                </div>
+              </div>
+
+              <!-- Main Bio-Data Bearer Portrait (Monochrome Grayscale matching Ukraine Passport) -->
+              <div class="absolute overflow-hidden z-10 bg-slate-200/70" style="left: 4.8%; top: 62.6%; width: 23.6%; height: 21.5%;">
+                <img id="ukrOutPhotoMain" src="/assets/aistudio/images_9bd6b29a.png" alt="Bearer portrait bio page" class="w-full h-full object-cover object-top" style="filter: grayscale(100%) contrast(1.06) brightness(1.02);" onerror="this.src='/assets/aistudio/images_9bd6b29a.png'">
+              </div>
+              <!-- Thin L-Shaped Registration Corner Tick Bottom-Left of Photo -->
+              <div class="absolute pointer-events-none z-10 border-l-[1.5px] border-b-[1.5px] border-slate-500/75" style="left: 4.0%; top: 82.9%; width: 2.0cqw; height: 2.0cqw;"></div>
+
+              <!-- Country Header: [Tryzub] У К Р А Ї Н А [Tryzub] U K R A I N E [Tryzub] -->
+              <div class="absolute flex items-center gap-[1.8cqw] pointer-events-none z-10" style="left: 31.2%; top: 52.3%; right: 5.5%;">
+                <svg viewBox="0 0 24 30" class="shrink-0" style="width: 2.1cqw; height: 2.6cqw;" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2 C9 7 8 13 8 18 C8 22 10 25 12 28 C14 25 16 22 16 18 C16 13 15 7 12 2 Z M4 7 C4 16 6 22 12 25 C18 22 20 16 20 7 M4 14 L9 14 M20 14 L15 14 M12 2 L12 28" fill="none" stroke="#5b6675" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="font-bold tracking-[0.22em] text-[#454f5b] whitespace-nowrap leading-none" style="font-size: 2.05cqw;">УКРАЇНА</span>
+                <svg viewBox="0 0 24 30" class="shrink-0" style="width: 2.1cqw; height: 2.6cqw;" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2 C9 7 8 13 8 18 C8 22 10 25 12 28 C14 25 16 22 16 18 C16 13 15 7 12 2 Z M4 7 C4 16 6 22 12 25 C18 22 20 16 20 7 M4 14 L9 14 M20 14 L15 14 M12 2 L12 28" fill="none" stroke="#5b6675" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="font-bold tracking-[0.22em] text-[#454f5b] whitespace-nowrap leading-none" style="font-size: 2.05cqw;">UKRAINE</span>
+                <svg viewBox="0 0 24 30" class="shrink-0" style="width: 2.1cqw; height: 2.6cqw;" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2 C9 7 8 13 8 18 C8 22 10 25 12 28 C14 25 16 22 16 18 C16 13 15 7 12 2 Z M4 7 C4 16 6 22 12 25 C18 22 20 16 20 7 M4 14 L9 14 M20 14 L15 14 M12 2 L12 28" fill="none" stroke="#5b6675" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <!-- Row 1 Labels & Values: Type | Country Code | Passport No. -->
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 31.2%; top: 55.2%; font-size: 1.42cqw;">Тип/ <span class="italic">Type</span></div>
+              <div id="ukrOutType" class="absolute font-bold text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 31.2%; top: 56.9%; font-size: 2.15cqw;">P</div>
+
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 42.2%; top: 55.2%; font-size: 1.42cqw;">Код держави/ <span class="italic">Country code</span></div>
+              <div id="ukrOutCountryCode" class="absolute font-bold text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 42.2%; top: 56.9%; font-size: 2.15cqw; letter-spacing: 0.02em;">UKR</div>
+
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 62.6%; top: 55.2%; font-size: 1.42cqw;">Номер паспорта/ <span class="italic">Passport No.</span></div>
+              <div id="ukrOutPassNo" class="absolute font-bold text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 62.6%; top: 56.9%; font-size: 2.18cqw; letter-spacing: 0.02em;">UE542819</div>
+
+              <!-- Row 2: Surname -->
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 31.2%; top: 59.3%; font-size: 1.42cqw;">Прізвище/ <span class="italic">Surname</span></div>
+              <div id="ukrOutSurname" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 31.2%; top: 61.0%; font-size: 2.12cqw; letter-spacing: 0.015em;">КОВТУН/KOVTUN</div>
+
+              <!-- Row 3: Given Names -->
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 31.2%; top: 63.3%; font-size: 1.42cqw;">Ім'я/ <span class="italic">Given Names</span></div>
+              <div id="ukrOutGivenNames" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 31.2%; top: 65.0%; font-size: 2.12cqw; letter-spacing: 0.015em;">ОЛЕНА/OLENA</div>
+
+              <!-- Row 4: Nationality -->
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 31.2%; top: 67.3%; font-size: 1.42cqw;">Громадянство/ <span class="italic">Nationality</span></div>
+              <div id="ukrOutNationality" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 31.2%; top: 69.0%; font-size: 2.08cqw; letter-spacing: 0.015em;">УКРАЇНА/UKRAINE</div>
+
+              <!-- Row 5: Date of birth | Record No. -->
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 31.2%; top: 71.3%; font-size: 1.42cqw;">Дата народження/ <span class="italic">Date of birth</span></div>
+              <div id="ukrOutDob" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 31.2%; top: 73.0%; font-size: 2.05cqw; letter-spacing: 0.01em;">14 ТРА/MAY 94</div>
+
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 62.6%; top: 71.3%; font-size: 1.42cqw;">Запис №/ <span class="italic">Record No.</span></div>
+              <div id="ukrOutRecordNo" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 62.6%; top: 73.0%; font-size: 2.02cqw; letter-spacing: 0.01em;">19940514-03821</div>
+
+              <!-- Row 6: Sex | Place of birth -->
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 31.2%; top: 75.3%; font-size: 1.42cqw;">Стать/ <span class="italic">Sex</span></div>
+              <div id="ukrOutSex" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 31.2%; top: 77.0%; font-size: 2.05cqw;">Ж/F</div>
+
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 42.2%; top: 75.3%; font-size: 1.42cqw;">Місце народження/ <span class="italic">Place of birth</span></div>
+              <div id="ukrOutPob" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 42.2%; top: 77.0%; font-size: 2.05cqw; letter-spacing: 0.01em;">М. КИЇВ/UKR</div>
+
+              <!-- Row 7: Date of issue | Authority -->
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 31.2%; top: 79.3%; font-size: 1.42cqw;">Дата видачі/ <span class="italic">Date of issue</span></div>
+              <div id="ukrOutIssue" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 31.2%; top: 81.0%; font-size: 2.05cqw; letter-spacing: 0.01em;">18 БЕР/MAR 23</div>
+
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 62.6%; top: 79.3%; font-size: 1.42cqw;">Орган, що видав/ <span class="italic">Authority</span></div>
+              <div id="ukrOutAuthority" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 62.6%; top: 81.0%; font-size: 2.05cqw; letter-spacing: 0.01em;">8012</div>
+
+              <!-- Row 8: Date of expiry | Holder's signature -->
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 31.2%; top: 83.3%; font-size: 1.42cqw;">Дата закінчення строку дії/ <span class="italic">Date of expiry</span></div>
+              <div id="ukrOutExpiry" class="absolute font-bold uppercase text-[#1e2329] whitespace-nowrap leading-none z-10" style="left: 31.2%; top: 85.0%; font-size: 2.05cqw; letter-spacing: 0.01em;">18 БЕР/MAR 33</div>
+
+              <div class="absolute whitespace-nowrap leading-none pointer-events-none z-10 text-[#4c5560]" style="left: 62.6%; top: 83.3%; font-size: 1.42cqw;">Підпис пред'явника/ <span class="italic">Holder's signature</span></div>
+              <div id="ukrOutSignatureSvg" class="absolute pointer-events-none z-10" style="left: 66.0%; top: 83.9%; width: 17.0%; height: 4.5%;"></div>
+
+              <!-- Machine Readable Zone (MRZ: ICAO Doc 9303 TD3 2 lines × 44 chars) -->
+              <div id="ukrMrzLine1" class="absolute whitespace-nowrap leading-none z-10" style="left: 5.2%; top: 89.0%; font-family: 'OCR-B', 'Courier New', Courier, monospace; font-weight: 700; font-size: 2.52cqw; letter-spacing: 0.075em; color: #1d2228;">P&lt;UKRKOVTUN&lt;&lt;OLENA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+              <div id="ukrMrzLine2" class="absolute whitespace-nowrap leading-none z-10" style="left: 5.2%; top: 93.3%; font-family: 'OCR-B', 'Courier New', Courier, monospace; font-weight: 700; font-size: 2.52cqw; letter-spacing: 0.075em; color: #1d2228;">UE542819&lt;3UKR9405147F33031821994051403821&lt;98</div>
+            </article>
+
+            <p class="text-[11px] text-slate-400 text-center leading-snug">SAMPLE / DEMO SPECIMEN (NOT VALID) · Ukraine (Ukraine Passport · UKR) 2-page spread with fictional sample identity, top diplomatic notice page, vertical laser-perforated passport number, monochrome bearer portrait, and ICAO Doc 9303 TD3 MRZ.</p>
+          </section>
+        </main>
+      </div>
+
       <!-- ================= STEP 3I: PROOF OF ACCOUNT (GREY, WISE & REVOLUT) VIEW ================= -->
       <div id="proofofaccount-doc-view" class="hidden">
         <!-- Active Country & Provider Selector Banner -->
@@ -45890,6 +46798,7 @@ EPSOM</div>
         'tanzania-passport-card',
         'cameroon-passport-card',
         'guinea-passport-card',
+        'ukraine-passport-card',
         'turkey-passport-card',
         'proof-of-account-card',
         'somalia-proof-of-account-card',
@@ -49035,6 +49944,7 @@ EPSOM</div>
         'tanzania-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
         'cameroon-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
         'guinea-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
+        'ukraine-passport-card': { enabled: true, position: 'bottom', height: '16%', heightPercent: 16 },
 
         'senegal-datapage-card': { enabled: true, position: 'bottom', height: '22%', heightPercent: 22 },
         'somalia-passport-id-card': { enabled: true, position: 'bottom', height: '22%', heightPercent: 22 },
@@ -49370,6 +50280,8 @@ EPSOM</div>
             getCleanElementText('cmrOutPassNo') || getCleanElementText('cmrPassNo'),
           'guinea-passport-card': () =>
             getCleanElementText('ginOutPassNo') || getCleanElementText('ginPassNo'),
+          'ukraine-passport-card': () =>
+            getCleanElementText('ukrOutPassNo') || getCleanElementText('ukrPassNo'),
           'poa-wise-card': () =>
             getCleanElementText('poaWiseAccNo') || getCleanElementText('poaInputAccountNo'),
           'proof-of-account-card': () =>
