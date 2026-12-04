@@ -392,19 +392,40 @@
     }
 
     /* ================= HEADER & UI PROTECTION ================= */
-    header.sticky, header#mainHeader, header {
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    header#mainHeader {
       position: sticky !important;
       top: 0 !important;
-      z-index: 999999 !important;
+      z-index: 100 !important;
       isolation: isolate;
       background-color: rgba(255, 255, 255, 0.98) !important;
     }
     #site-brand-logo-link,
-    header a[aria-label="GetKYCApproved Home"],
-    header img[src*="getkycapproved"] {
+    header#mainHeader a[aria-label="GetKYCApproved Home"],
+    header#mainHeader img[src*="getkycapproved"] {
       position: relative !important;
-      z-index: 1000000 !important;
+      z-index: 101 !important;
       pointer-events: auto !important;
+    }
+    /* Keep document info cards in normal flow inside their containers so they never overlap selection controls */
+    #verification-workbench header {
+      position: static !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      z-index: auto !important;
+      height: auto !important;
+      max-width: 100%;
+    }
+    #verification-workbench main,
+    #verification-workbench main > section,
+    #verification-workbench main > div,
+    #verification-workbench [id$="-view"] {
+      min-width: 0;
+      max-width: 100%;
     }
 
     /* Keep interactive buttons, toolbars, and editor controls unobstructed */
@@ -692,7 +713,6 @@
 
     #verification-workbench article img,
     #verification-workbench [id$="-view"] img,
-    #modalPreviewImg,
     .static-passport img,
     .passport-reference-image img {
       -webkit-user-drag: none !important;
@@ -700,6 +720,12 @@
       -webkit-touch-callout: none !important;
       image-rendering: -webkit-optimize-contrast !important;
       image-rendering: crisp-edges !important;
+    }
+    #modalPreviewImg {
+      -webkit-user-drag: none !important;
+      user-drag: none !important;
+      -webkit-touch-callout: none !important;
+      image-rendering: auto !important;
     }
 
     #verification-workbench article [class*="-mrz"],
@@ -2885,6 +2911,7 @@
       const fallbackLink = document.getElementById('fallbackDownloadLink');
       const prevFallbackHref = fallbackLink ? (fallbackLink.getAttribute('href') || '') : '';
       if (fallbackLink) {
+        fallbackLink.classList.remove('hidden');
         fallbackLink.dataset.kycRenderedTurn = '';
         fallbackLink.dataset.freeBackSide = '';
       }
@@ -6962,7 +6989,7 @@ var $ = window.$ || (id => document.getElementById(id));
                 <i class="${item.icon}"></i>
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block text-sm font-extrabold text-[#0d2658] truncate">${displayTitle}</span>
+                <span class="block text-sm font-extrabold text-[#0d2658] break-words leading-snug">${displayTitle}</span>
               </span>
             </button>
           `;
@@ -7089,6 +7116,42 @@ var $ = window.$ || (id => document.getElementById(id));
     }
     window.handleCountrySearchKeydown = handleCountrySearchKeydown;
 
+    function positionSearchableCountryDropdown(scope) {
+      const menuId = scope === 'flow' ? 'flowCountryDropdownMenu' : 'wbCountryDropdownMenu';
+      const btnId = scope === 'flow' ? 'flowCountryDropdownBtn' : 'wbCountryDropdownBtn';
+      const listId = scope === 'flow' ? 'flowCountryOptionsList' : 'wbCountryOptionsList';
+      const menu = $(menuId);
+      const btn = $(btnId);
+      const listEl = $(listId);
+      if (!menu || !btn || menu.classList.contains('hidden')) return;
+
+      const rect = btn.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+
+      if (scope === 'flow') {
+        const spaceBelow = Math.max(0, vh - rect.bottom - 16);
+        const spaceAbove = Math.max(0, rect.top - 16);
+        const openUpward = spaceBelow < 210 && spaceAbove > spaceBelow;
+
+        menu.classList.remove('top-full', 'mt-2', 'bottom-full', 'mb-2');
+        if (openUpward) {
+          menu.classList.add('bottom-full', 'mb-2');
+        } else {
+          menu.classList.add('top-full', 'mt-2');
+        }
+
+        if (listEl) {
+          const avail = openUpward ? spaceAbove : spaceBelow;
+          const clamped = Math.max(130, Math.min(256, Math.floor(avail - 58)));
+          listEl.style.maxHeight = `${clamped}px`;
+        }
+      } else if (listEl) {
+        const availBelow = Math.max(160, Math.min(256, Math.floor((vh - 140) * 0.5)));
+        listEl.style.maxHeight = `${availBelow}px`;
+      }
+    }
+    window.positionSearchableCountryDropdown = positionSearchableCountryDropdown;
+
     function toggleSearchableCountryDropdown(scope) {
       const menuId = scope === 'flow' ? 'flowCountryDropdownMenu' : 'wbCountryDropdownMenu';
       const btnId = scope === 'flow' ? 'flowCountryDropdownBtn' : 'wbCountryDropdownBtn';
@@ -7104,6 +7167,7 @@ var $ = window.$ || (id => document.getElementById(id));
         if (searchEl) searchEl.value = '';
         renderSearchableCountryOptions(scope, '');
         menu.classList.remove('hidden');
+        positionSearchableCountryDropdown(scope);
         if (btn) btn.setAttribute('aria-expanded', 'true');
         setTimeout(() => { if (searchEl) searchEl.focus(); }, 20);
       } else {
@@ -7127,6 +7191,7 @@ var $ = window.$ || (id => document.getElementById(id));
       if (searchEl) searchEl.value = '';
       renderSearchableCountryOptions(scope, '');
       menu.classList.remove('hidden');
+      positionSearchableCountryDropdown(scope);
       if (btn) btn.setAttribute('aria-expanded', 'true');
       if (scope === 'wb') {
         skipNextCountryOutsideClose = true;
@@ -7149,6 +7214,15 @@ var $ = window.$ || (id => document.getElementById(id));
       if (flowBtn) flowBtn.setAttribute('aria-expanded', 'false');
     }
     window.closeSearchableCountryDropdowns = closeSearchableCountryDropdowns;
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', () => {
+        const wbMenu = $('wbCountryDropdownMenu');
+        const flowMenu = $('flowCountryDropdownMenu');
+        if (wbMenu && !wbMenu.classList.contains('hidden')) positionSearchableCountryDropdown('wb');
+        if (flowMenu && !flowMenu.classList.contains('hidden')) positionSearchableCountryDropdown('flow');
+      });
+    }
 
     function syncWorkbenchCountryDropdownUI(countryKey) {
       const activeProvider = normalizeProviderKey(workflowActiveAccount || currentVirtualAccount || 'paypal');
@@ -29441,7 +29515,38 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     }
   </script>
 </head>
-<body class="min-h-screen flex flex-col bg-white text-slate-900 overflow-x-hidden">
+<body class="min-h-screen flex flex-col bg-white text-slate-900 overflow-x-clip">
+
+  <!-- ================= SERVER-VERIFIED ADMIN TEST MODE INDICATOR BAR (NORMAL FLOW) ================= -->
+  <div id="kyc-admin-test-mode-bar" class="hidden no-print relative z-[110] w-full bg-slate-950/95 text-white border-b-2 border-emerald-500 shadow-lg backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] sm:text-xs font-black uppercase tracking-wider shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          ADMIN TEST MODE
+        </span>
+        <span class="text-xs sm:text-sm font-semibold text-slate-200 leading-snug">
+          Server-Verified Payment Bypass Active &mdash; Save PNG &amp; Download Unlocked for Admin Testing
+        </span>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center gap-2 w-full lg:w-auto min-w-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex items-center gap-2 w-full sm:w-auto min-w-0">
+          <select id="kyc-admin-bar-country-select" aria-label="Admin Test Country" class="w-full lg:w-44 xl:w-48 min-w-0 truncate bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-400"></select>
+          <select id="kyc-admin-bar-doc-select" aria-label="Admin Test Document" class="w-full lg:w-44 xl:w-48 min-w-0 truncate bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-lg px-2.5 py-2 focus:outline-none focus:border-emerald-400"></select>
+        </div>
+        <div class="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto shrink-0">
+          <button type="button" id="kyc-admin-bar-open-dashboard-btn" class="min-h-[38px] px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Admin Dashboard</span>
+          </button>
+          <button type="button" id="kyc-admin-bar-disable-test-btn" class="min-h-[38px] px-3.5 py-2 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-power-off"></i>
+            <span>Exit Test Mode</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= TOP NAVIGATION (GETKYCAPPROVED HEADER) ================= -->
   <header id="mainHeader" class="no-print sticky top-0 z-[100] bg-gradient-to-r from-[#eff7ff]/95 via-white/95 to-[#eaf4ff]/95 backdrop-blur-md border-b border-blue-100/80 shadow-xs">
@@ -32651,27 +32756,27 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       </div>
 
       <!-- ACTIVE LIVE EDITOR WORKFLOW BAR & BACK CONTROLS (SHOWN ONLY IN LIVE EDITOR) -->
-      <div id="active-editor-workflow-bar" class="hidden no-print bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-          <span class="inline-flex items-center gap-1.5 font-extrabold text-[#0d2658] bg-white border border-slate-200 px-2.5 py-1 rounded-xl">
+      <div id="active-editor-workflow-bar" class="hidden no-print bg-slate-50 border border-slate-200 rounded-2xl px-3.5 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm min-w-0 w-full lg:w-auto">
+          <span class="inline-flex items-center gap-1.5 font-extrabold text-[#0d2658] bg-white border border-slate-200 px-2.5 py-1 rounded-xl shrink-0">
             <i id="wbBarPlatformIcon" class="fa-brands fa-paypal text-xs text-blue-600"></i>
             <span id="wbBarPlatformName">PayPal</span>
           </span>
           <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
-          <span class="inline-flex items-center gap-1.5 font-bold text-[#0d2658] bg-white border border-slate-200 px-2.5 py-1 rounded-xl">
-            <span id="wbBarCountryFlag" class="text-base leading-none">🌍</span>
+          <span class="inline-flex items-center gap-1.5 font-bold text-[#0d2658] bg-white border border-slate-200 px-2.5 py-1 rounded-xl max-w-full min-w-0">
+            <span id="wbBarCountryFlag" class="text-base leading-none shrink-0">🌍</span>
             <span id="wbBarCountryName" class="hidden">Country</span>
-            <select id="wbBarCountryQuickSelect" aria-label="Switch Active Country" onchange="if(this.value) openCountryDocumentEditor(this.value, currentDocType || 'passport', { scrollToEditor: false })" class="bg-transparent font-bold text-[#0d2658] focus:outline-none cursor-pointer pr-1"></select>
+            <select id="wbBarCountryQuickSelect" aria-label="Switch Active Country" onchange="if(this.value) openCountryDocumentEditor(this.value, currentDocType || 'passport', { scrollToEditor: false })" class="bg-transparent font-bold text-[#0d2658] focus:outline-none cursor-pointer pr-1 max-w-[165px] sm:max-w-[240px] min-w-0 truncate"></select>
           </span>
           <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
-          <span id="wbBarDocName" class="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl">Document Editor</span>
+          <span id="wbBarDocName" class="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl max-w-full break-words leading-snug">Document Editor</span>
           <span id="wbBarUnlockStatusBadge" class="inline-flex items-center gap-1.5 font-bold text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl">
             <i class="fa-solid fa-lock text-amber-600"></i>
             <span>Locked · $1.11</span>
           </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           <button type="button" onclick="setWorkflowViewStep('provider')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 text-[#0d2658] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
             <i class="fa-solid fa-arrow-left text-[10px] text-blue-600"></i>
             <span id="wbBackToDocsLabel">Back to Provider Card</span>
@@ -32865,15 +32970,15 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           <section class="lg:col-span-7 flex flex-col items-center print-area-wrapper min-w-0">
             <!-- View Mode Toolbar -->
             <div class="w-full max-w-[650px] bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-4 flex flex-wrap items-center justify-between gap-2 no-print">
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="kenya-pass-mode-live" onclick="setKenyaPassViewMode('live')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
+                <button type="button" id="kenya-pass-mode-live" onclick="setKenyaPassViewMode('live')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer text-left leading-snug">
                   <i class="fa-solid fa-passport mr-1"></i> Live 1:1 Passport Spread
                 </button>
-                <button type="button" id="kenya-pass-mode-specimen" onclick="setKenyaPassViewMode('specimen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                <button type="button" id="kenya-pass-mode-specimen" onclick="setKenyaPassViewMode('specimen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer text-left leading-snug">
                   <i class="fa-solid fa-image mr-1"></i> Original Reference Image
                 </button>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg">
                   SAMPLE / DEMO — NOT VALID
                 </span>
@@ -39035,13 +39140,13 @@ KISMAYO</span>
         <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
 
           <!-- ================= EDITOR CONTROLS ================= -->
-          <section class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4">
-            <header class="flex items-start gap-3 pb-3 border-b border-slate-100">
+          <section class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4 min-w-0 w-full">
+            <header class="flex items-start gap-3 pb-3 border-b border-slate-100 min-w-0">
               <span class="text-2xl p-2 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-center shrink-0">🇸🇳</span>
               <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <h1 class="text-base font-bold text-slate-900">Carte d&apos;Identité CEDEAO</h1>
-                  <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300">REPUBLIQUE DU SENEGAL</span>
+                  <h1 class="text-base font-bold text-slate-900 break-words leading-snug">Carte d&apos;Identité CEDEAO</h1>
+                  <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300 max-w-full whitespace-normal leading-tight inline-flex items-center">REPUBLIQUE DU SENEGAL</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">Exact 1:1 Reference Layout • ECOWAS Identity Card • Live Editor</p>
               </div>
@@ -39197,18 +39302,18 @@ KISMAYO</span>
           </section>
 
           <!-- ================= LIVE PREVIEW PANEL ================= -->
-          <section class="lg:col-span-8 flex flex-col items-center">
+          <section class="lg:col-span-8 flex flex-col items-center min-w-0 w-full">
             <!-- View Mode Toolbar -->
             <div class="w-full bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-4 flex flex-wrap items-center justify-between gap-2 no-print">
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="zaf-mode-live" onclick="setZafViewMode('live')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
+                <button type="button" id="zaf-mode-live" onclick="setZafViewMode('live')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer text-left leading-snug">
                   <i class="fa-solid fa-id-card mr-1"></i> Live 1:1 Identity Card
                 </button>
-                <button type="button" id="zaf-mode-specimen" onclick="setZafViewMode('specimen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                <button type="button" id="zaf-mode-specimen" onclick="setZafViewMode('specimen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer text-left leading-snug">
                   <i class="fa-solid fa-image mr-1"></i> Original Reference Image
                 </button>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 px-2 py-1 rounded-lg">
                   SAMPLE / DEMO — NOT VALID
                 </span>
@@ -39347,13 +39452,13 @@ KISMAYO</span>
         <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
 
           <!-- ================= CONTROLS ================= -->
-          <section class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4">
-            <header class="flex items-start gap-3 pb-3 border-b border-slate-100">
+          <section class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4 min-w-0 w-full">
+            <header class="flex items-start gap-3 pb-3 border-b border-slate-100 min-w-0">
               <span class="text-2xl p-2 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-center shrink-0">🇸🇳</span>
               <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h1 class="text-base font-bold text-slate-900">République du Sénégal</h1>
-                  <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300">Passeport Biométrique</span>
+                  <h1 class="text-base font-bold text-slate-900 break-words leading-snug">République du Sénégal</h1>
+                  <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300 max-w-full whitespace-normal leading-tight inline-flex items-center">Passeport Biométrique</span>
                 </div>
                 <div class="mt-2 flex items-center gap-1.5">
                   <button type="button" onclick="switchVerificationDocType('idcard')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer flex items-center gap-1">
@@ -39691,13 +39796,13 @@ KISMAYO</span>
         <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
 
           <!-- ================= EDITOR CONTROLS ================= -->
-          <section class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4">
-            <header class="flex items-start gap-3 pb-3 border-b border-slate-100">
+          <section class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4 min-w-0 w-full">
+            <header class="flex items-start gap-3 pb-3 border-b border-slate-100 min-w-0">
               <span class="text-2xl p-2 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-center shrink-0">🇿🇦</span>
               <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <h1 class="text-base font-bold text-slate-900">South Africa Passport</h1>
-                  <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300">ZAF • SAMPLE — NOT VALID</span>
+                  <h1 class="text-base font-bold text-slate-900 break-words leading-snug">South Africa Passport</h1>
+                  <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full border border-emerald-300 max-w-full whitespace-normal leading-tight inline-flex items-center">ZAF • SAMPLE — NOT VALID</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">Exact 1:1 Reference Spread • Page 48 + Bio-Data Page • Live Editor</p>
               </div>
@@ -39866,18 +39971,18 @@ KISMAYO</span>
           </section>
 
           <!-- ================= LIVE PREVIEW PANEL ================= -->
-          <section class="lg:col-span-8 flex flex-col items-center">
+          <section class="lg:col-span-8 flex flex-col items-center min-w-0 w-full">
             <!-- View Mode Toolbar -->
             <div class="w-full bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-4 flex flex-wrap items-center justify-between gap-2 no-print">
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="sa-pass-mode-live" onclick="setSaPassViewMode('live')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
+                <button type="button" id="sa-pass-mode-live" onclick="setSaPassViewMode('live')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer text-left leading-snug">
                   <i class="fa-solid fa-passport mr-1"></i> Live 1:1 South Africa Passport
                 </button>
-                <button type="button" id="sa-pass-mode-specimen" onclick="setSaPassViewMode('specimen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                <button type="button" id="sa-pass-mode-specimen" onclick="setSaPassViewMode('specimen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer text-left leading-snug">
                   <i class="fa-solid fa-image mr-1"></i> Original Reference Image
                 </button>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 px-2 py-1 rounded-lg">
                   SAMPLE — NOT VALID
                 </span>
@@ -40072,13 +40177,13 @@ KISMAYO</span>
         <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
 
           <!-- ================= EDITOR CONTROLS ================= -->
-          <section class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4">
-            <header class="flex items-start gap-3 pb-3 border-b border-slate-100">
+          <section class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4 min-w-0 w-full">
+            <header class="flex items-start gap-3 pb-3 border-b border-slate-100 min-w-0">
               <span class="text-2xl p-2 bg-blue-50 rounded-xl border border-blue-100 flex items-center justify-center shrink-0">🇺🇸</span>
               <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <h1 class="text-base font-bold text-slate-900">United States Passport</h1>
-                  <span class="text-[10px] bg-blue-100 text-blue-900 font-bold px-2 py-0.5 rounded-full border border-blue-300">USA • SAMPLE — NOT VALID</span>
+                  <h1 class="text-base font-bold text-slate-900 break-words leading-snug">United States Passport</h1>
+                  <span class="text-[10px] bg-blue-100 text-blue-900 font-bold px-2 py-0.5 rounded-full border border-blue-300 max-w-full whitespace-normal leading-tight inline-flex items-center">USA • SAMPLE — NOT VALID</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">Exact 1:1 Reference Spread • Endorsements/Signature + Bio-Data Page</p>
               </div>
@@ -40232,18 +40337,18 @@ KISMAYO</span>
           </section>
 
           <!-- ================= LIVE PREVIEW PANEL ================= -->
-          <section class="lg:col-span-8 flex flex-col items-center">
+          <section class="lg:col-span-8 flex flex-col items-center min-w-0 w-full">
             <!-- View Mode Toolbar -->
             <div class="w-full bg-white p-3 rounded-2xl shadow-sm border border-slate-200 mb-4 flex flex-wrap items-center justify-between gap-2 no-print">
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="usa-pass-mode-live" onclick="setUsaPassViewMode('live')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-800 text-white shadow-sm transition cursor-pointer">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
+                <button type="button" id="usa-pass-mode-live" onclick="setUsaPassViewMode('live')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-800 text-white shadow-sm transition cursor-pointer text-left leading-snug">
                   <i class="fa-solid fa-passport mr-1"></i> Live 1:1 United States Passport
                 </button>
-                <button type="button" id="usa-pass-mode-specimen" onclick="setUsaPassViewMode('specimen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                <button type="button" id="usa-pass-mode-specimen" onclick="setUsaPassViewMode('specimen')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer text-left leading-snug">
                   <i class="fa-solid fa-image mr-1"></i> Original Reference Image
                 </button>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 px-2 py-1 rounded-lg">
                   SAMPLE — NOT VALID
                 </span>
@@ -46592,7 +46697,7 @@ EPSOM</div>
   </section>
 
   <!-- ================= VIRTUAL ACCOUNT -> COUNTRY DROPDOWN -> DOCUMENT TYPES FLOW MODAL ================= -->
-  <div id="accountCountryFlowModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[160] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="flowModalAccountTitle">
+  <div id="accountCountryFlowModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[250] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="flowModalAccountTitle">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-blue-100 relative max-h-[92vh] overflow-y-auto space-y-5">
       <!-- Header -->
       <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
@@ -46660,7 +46765,7 @@ EPSOM</div>
               <i class="fa-solid fa-chevron-down text-sm text-blue-600 shrink-0"></i>
             </button>
 
-            <div id="flowCountryDropdownMenu" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-blue-200 shadow-2xl z-[180] overflow-hidden">
+            <div id="flowCountryDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-blue-200 shadow-2xl z-[180] overflow-hidden">
               <div class="relative border-b border-slate-100 bg-slate-50">
                 <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input id="flowCountrySearchInput" type="text" placeholder="Search country..." autocomplete="off" oninput="renderSearchableCountryOptions('flow', this.value)" onkeydown="handleCountrySearchKeydown(event, 'flow')" class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0d2658] bg-transparent focus:outline-none focus:bg-white">
@@ -46733,7 +46838,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= ABOUT MODAL ================= -->
-  <div id="aboutModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div id="aboutModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[260] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in duration-200">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100">
         <div class="flex items-center gap-3">
@@ -46782,7 +46887,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= MISSING COUNTRY OR DOCUMENT INFORMATIONAL POPUP ================= -->
-  <div id="welcomeModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[200] hidden items-center justify-center p-4 sm:p-6 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle" aria-describedby="welcomeModalDescription">
+  <div id="welcomeModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[255] hidden items-center justify-center p-4 sm:p-6 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle" aria-describedby="welcomeModalDescription">
     <div class="bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.35)] border border-slate-200/90 relative animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 flex flex-col gap-5 overflow-hidden">
       <!-- Subtle top accent bar -->
       <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0d5bd9] via-indigo-500 to-emerald-500"></div>
@@ -46843,7 +46948,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= CONTACT US MODAL ================= -->
-  <div id="contactModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div id="contactModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[260] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in duration-200">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100">
         <div class="flex items-center gap-3">
@@ -46892,7 +46997,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= FAQ MODAL ================= -->
-  <div id="faqModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="faqModalTitle">
+  <div id="faqModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[260] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="faqModalTitle">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in duration-200 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
         <div class="flex items-center gap-3">
@@ -46937,7 +47042,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= PRIVACY POLICY MODAL ================= -->
-  <div id="privacyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div id="privacyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[260] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in duration-200 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
         <div class="flex items-center gap-3">
@@ -47018,7 +47123,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= TERMS OF SERVICE MODAL ================= -->
-  <div id="termsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div id="termsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[260] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in duration-200 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
         <div class="flex items-center gap-3">
@@ -47089,7 +47194,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= DISCLAIMER MODAL ================= -->
-  <div id="disclaimerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="disclaimerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[260] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in duration-200 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
         <div class="flex items-center gap-3">
@@ -47147,7 +47252,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= COOKIE POLICY MODAL ================= -->
-  <div id="cookieModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="cookieModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[260] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in duration-200 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-4 border-b border-slate-100 shrink-0">
         <div class="flex items-center gap-3">
@@ -47205,7 +47310,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= PLATFORM SPECIFICATIONS & VERIFICATION MODAL ================= -->
-  <div id="kycPlatformModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+  <div id="kycPlatformModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[260] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
       
       <!-- Modal Header -->
@@ -47302,7 +47407,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= VERIFIED CRYPTO EXCHANGES DIRECTORY & REDIRECT HUB MODAL ================= -->
-  <div id="cryptoExchangesHubModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div id="cryptoExchangesHubModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[260] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
       
       <!-- Modal Header -->
@@ -47468,26 +47573,28 @@ EPSOM</div>
   </div>
 
   <!-- ================= MOBILE PREVIEW MODAL (USER SNIPPET) ================= -->
-  <div id="imageModal" class="fixed inset-0 bg-slate-950/95 z-50 hidden flex-col items-center justify-center p-3 sm:p-5">
-    <div class="w-full max-w-4xl flex items-center justify-between gap-3 text-white mb-3">
-      <div>
-        <h2 class="font-bold text-base sm:text-lg flex items-center"><i class="fa-solid fa-passport mr-2 text-emerald-400"></i>Kenya Passport Page Ready</h2>
-        <p class="text-xs text-slate-300 mt-1">Press and hold image on mobile to save directly to gallery, or use Direct File Save.</p>
+  <div id="imageModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-sm z-[300] hidden flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-4xl my-auto flex flex-col gap-3.5 sm:gap-4">
+      <div class="w-full flex items-start justify-between gap-3 text-white">
+        <div class="min-w-0 flex-1">
+          <h2 class="font-bold text-base sm:text-lg flex items-center gap-2 leading-snug"><i class="fa-solid fa-passport text-emerald-400 shrink-0"></i><span>Document Preview Ready</span></h2>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">Press and hold image on mobile to save directly to gallery, or use Direct File Save.</p>
+        </div>
+        <button type="button" id="closeModalBtn" onclick="closeImageModal()" class="shrink-0 rounded-full bg-white/15 hover:bg-white/25 w-10 h-10 flex items-center justify-center text-white cursor-pointer transition-colors" aria-label="Close preview"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <button type="button" id="closeModalBtn" onclick="closeImageModal()" class="shrink-0 rounded-full bg-white/15 hover:bg-white/25 w-10 h-10 flex items-center justify-center text-white cursor-pointer" aria-label="Close preview"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="flex-1 min-h-0 w-full max-w-4xl flex items-center justify-center rounded-xl bg-black/20 p-2">
-      <img id="modalPreviewImg" class="max-h-full max-w-full object-contain rounded shadow-xl" alt="Kenya Passport Preview">
-    </div>
-    <div class="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
-      <a id="fallbackDownloadLink" href="#" download="kenya-passport.png" class="py-3 px-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-center text-sm font-bold flex items-center justify-center cursor-pointer"><i class="fa-solid fa-download mr-2"></i>Direct File Save</a>
-      <button type="button" id="shareImageBtn" onclick="sharePassportImage()" class="py-3 px-4 bg-white/15 hover:bg-white/25 text-white rounded-xl text-sm font-bold flex items-center justify-center cursor-pointer"><i class="fa-solid fa-share-nodes mr-2"></i>Share Image</button>
-      <button type="button" id="closeModalBottomBtn" onclick="closeImageModal()" class="py-3 px-4 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm font-bold flex items-center justify-center cursor-pointer">Close Preview</button>
+      <div class="w-full flex items-center justify-center rounded-2xl bg-black/35 border border-white/10 p-3 sm:p-5 overflow-hidden">
+        <img id="modalPreviewImg" class="block mx-auto max-h-[60dvh] sm:max-h-[70dvh] max-w-full w-auto h-auto object-contain rounded-lg shadow-2xl" alt="Document Preview">
+      </div>
+      <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+        <a id="fallbackDownloadLink" href="#" download="kenya-passport.png" class="w-full min-h-[46px] py-3 px-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-center text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"><i class="fa-solid fa-download"></i><span>Direct File Save</span></a>
+        <button type="button" id="shareImageBtn" onclick="sharePassportImage()" class="w-full min-h-[46px] py-3 px-4 bg-white/15 hover:bg-white/25 text-white rounded-xl text-center text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"><i class="fa-solid fa-share-nodes"></i><span>Share Image</span></button>
+        <button type="button" id="closeModalBottomBtn" onclick="closeImageModal()" class="w-full min-h-[46px] py-3 px-4 bg-white/10 hover:bg-white/20 text-white rounded-xl text-center text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"><span>Close Preview</span></button>
+      </div>
     </div>
   </div>
 
   <!-- ================= SIFALO PAY CHECKOUT MODAL ================= -->
-  <div id="kycSifaloPayModal" role="dialog" aria-modal="true" aria-labelledby="kycSifaloPayTitle" class="no-print fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="kycSifaloPayModal" role="dialog" aria-modal="true" aria-labelledby="kycSifaloPayTitle" class="no-print fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[260] hidden items-center justify-center p-4">
     <div class="w-full max-w-md rounded-3xl bg-white border border-emerald-100 shadow-2xl overflow-hidden text-[#0d2658]">
       <div class="px-6 pt-5 pb-4 bg-gradient-to-r from-[#ecfdf5] via-white to-[#f0f6ff] border-b border-slate-100 flex items-start justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -47527,7 +47634,7 @@ EPSOM</div>
   </div>
 
   <!-- ================= LOGIN TO DOWNLOAD PROMPT MODAL ================= -->
-  <div id="kycLoginToDownloadModal" role="dialog" aria-modal="true" aria-labelledby="kycLoginToDownloadTitle" class="no-print fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="kycLoginToDownloadModal" role="dialog" aria-modal="true" aria-labelledby="kycLoginToDownloadTitle" class="no-print fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[260] hidden items-center justify-center p-4">
     <div class="w-full max-w-md rounded-3xl bg-white border border-blue-100 shadow-2xl overflow-hidden text-[#0d2658]">
       <div class="px-6 pt-5 pb-4 bg-gradient-to-r from-[#eff6ff] via-white to-[#ecfdf5] border-b border-slate-100 flex items-start justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -47579,7 +47686,7 @@ EPSOM</div>
   </div>
 
   <!-- Notification Toast -->
-  <div id="toast" role="status" aria-live="polite" class="fixed top-5 right-5 z-[60] -translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-3 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700">
+  <div id="toast" role="status" aria-live="polite" class="fixed top-4 right-3 left-3 sm:left-auto sm:top-5 sm:right-5 max-w-sm z-[320] -translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-3 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700">
     <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
     <div>
       <h4 id="toastTitle" class="text-xs font-bold uppercase tracking-wider text-slate-200">Ready</h4>
@@ -48389,35 +48496,8 @@ EPSOM</div>
     })();
   </script>
 
-  <!-- ================= SERVER-VERIFIED ADMIN TEST MODE FLOATING INDICATOR BAR ================= -->
-  <div id="kyc-admin-test-mode-bar" class="hidden no-print fixed top-0 inset-x-0 z-[260] bg-slate-950/95 text-white border-b-2 border-emerald-500 shadow-2xl backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-black uppercase tracking-wider">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          ADMIN TEST MODE
-        </span>
-        <span class="text-xs sm:text-sm font-semibold text-slate-200">
-          Server-Verified Payment Bypass Active &mdash; Save PNG &amp; Download Unlocked for Admin Testing
-        </span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="kyc-admin-bar-country-select" aria-label="Admin Test Country" class="bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-400"></select>
-        <select id="kyc-admin-bar-doc-select" aria-label="Admin Test Document" class="bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-400"></select>
-        <button type="button" id="kyc-admin-bar-open-dashboard-btn" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5">
-          <i class="fa-solid fa-gauge-high"></i>
-          <span>Admin Dashboard</span>
-        </button>
-        <button type="button" id="kyc-admin-bar-disable-test-btn" class="px-3 py-1.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-white text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5">
-          <i class="fa-solid fa-power-off"></i>
-          <span>Exit Test Mode</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- ================= KYCAPPROVED SECURE ADMIN DASHBOARD OVERLAY ================= -->
-  <div id="kyc-admin-dashboard-overlay" class="hidden no-print fixed inset-0 z-[270] bg-slate-950/80 backdrop-blur-sm overflow-y-auto overflow-x-hidden">
+  <div id="kyc-admin-dashboard-overlay" class="hidden no-print fixed inset-0 z-[280] bg-slate-950/80 backdrop-blur-sm overflow-y-auto overflow-x-hidden">
     <div class="min-h-screen flex flex-col bg-slate-100 text-slate-900 overflow-x-hidden">
       <!-- Top Bar -->
       <header class="bg-slate-950 text-white border-b border-slate-800 px-3.5 sm:px-6 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
@@ -48938,7 +49018,7 @@ EPSOM</div>
   </div>
 
   <!-- ADD / EDIT COUNTRY MODAL -->
-  <div id="kyc-admin-country-modal" class="hidden no-print fixed inset-0 z-[280] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="kyc-admin-country-modal" class="hidden no-print fixed inset-0 z-[290] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="kyc-admin-country-modal-title" class="text-lg font-black text-slate-900">Add New Country</h3>
@@ -48989,7 +49069,7 @@ EPSOM</div>
   </div>
 
   <!-- EDIT DOCUMENT METADATA MODAL -->
-  <div id="kyc-admin-doc-modal" class="hidden no-print fixed inset-0 z-[280] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="kyc-admin-doc-modal" class="hidden no-print fixed inset-0 z-[290] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-black text-slate-900">Edit Document Metadata</h3>
@@ -49020,7 +49100,7 @@ EPSOM</div>
   </div>
 
   <!-- CREATE / EDIT ADMIN USER & ROLE PERMISSIONS MODAL -->
-  <div id="kyc-admin-user-modal" class="hidden no-print fixed inset-0 z-[285] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="kyc-admin-user-modal" class="hidden no-print fixed inset-0 z-[295] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="kyc-admin-user-modal-title" class="text-lg font-black text-slate-900">Create Admin User</h3>
@@ -49077,7 +49157,7 @@ EPSOM</div>
   </div>
 
   <!-- RESET ADMIN USER PASSWORD MODAL -->
-  <div id="kyc-admin-reset-pw-modal" class="hidden no-print fixed inset-0 z-[285] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="kyc-admin-reset-pw-modal" class="hidden no-print fixed inset-0 z-[295] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="kyc-admin-reset-pw-title" class="text-lg font-black text-slate-900">Reset Admin Password</h3>
@@ -49101,7 +49181,7 @@ EPSOM</div>
   </div>
 
   <!-- CONFIRMATION MODAL -->
-  <div id="kyc-admin-confirm-modal" class="hidden no-print fixed inset-0 z-[290] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="kyc-admin-confirm-modal" class="hidden no-print fixed inset-0 z-[298] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4">
       <h3 id="kyc-admin-confirm-title" class="text-lg font-black text-slate-900">Confirm Action</h3>
       <p id="kyc-admin-confirm-message" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
@@ -51903,6 +51983,7 @@ EPSOM</div>
               }
               if (modal) {
                 modal.classList.remove('hidden');
+                modal.classList.add('flex');
               }
               return;
             }
