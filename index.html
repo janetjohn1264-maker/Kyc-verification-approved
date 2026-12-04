@@ -1443,55 +1443,55 @@
       passport: {
         productKey: 'passport',
         label: 'Passport',
-        price: '$1.11',
+        price: '$2.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       idcard: {
         productKey: 'nationalIdentity',
         label: 'National Identity Card',
-        price: '$0.50',
+        price: '$1.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       nationalid: {
         productKey: 'nationalIdentity',
         label: 'Kenya National Identity Card',
-        price: '$0.50',
+        price: '$1.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       driverlicense: {
         productKey: 'driverLicense',
         label: 'Driver License',
-        price: '$0.50',
+        price: '$1.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       refugeecard: {
         productKey: 'proofOfAddress',
         label: 'Proof of Address',
-        price: '$0.50',
+        price: '$1.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       proofofaccount: {
         productKey: 'proofOfAccount',
         label: 'Proof of Account',
-        price: '$0.50',
+        price: '$1.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       somalicertificate: {
         productKey: 'somaliCertificate',
         label: 'Certificates (Front Side)',
-        price: '$5.50',
+        price: '$1.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       niracertificate: {
         productKey: 'niraCertificate',
         label: 'NIRA Certificate',
-        price: '$0.50',
+        price: '$1.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       certificatecard: {
         productKey: 'certificateCard',
         label: 'Certificates (Front Side)',
-        price: '$5.50',
+        price: '$1.50',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       onetimeaccess: {
@@ -1514,30 +1514,34 @@
       if (
         k === 'niracertificate' ||
         k === 'nira' ||
+        k === 'somalicertificate' ||
+        k === 'certificatecard' ||
+        k === 'certificate' ||
         sub === 'nira' ||
         sub === 'somalia-nira-certificate-card' ||
         sub.includes('nira-certificate')
       ) {
-        return '$0.50';
+        return '$1.50';
       }
-      if (k === 'passport') return '$1.11';
+      if (k === 'passport') return '$2.00';
       if (
         k === 'nationalidentity' ||
         k === 'nationalid' ||
         k === 'idcard' ||
-        k === 'driverlicense' ||
+        k === 'driverlicense'
+      ) {
+        return '$1.50';
+      }
+      if (
         k === 'proofofaddress' ||
         k === 'refugeecard' ||
         k === 'proofofaccount'
       ) {
-        return '$0.50';
-      }
-      if (k === 'somalicertificate' || k === 'certificatecard' || k === 'certificate') {
-        return '$5.50';
+        return '$1.00';
       }
       if (k === 'onetimeaccess') return '$55.00';
       if (k === 'monthlyaccess') return '$12.00';
-      return '$1.11';
+      return '$2.00';
     }
     window.getAuthoritativeDocumentPrice = getAuthoritativeDocumentPrice;
 
@@ -1605,12 +1609,13 @@
       }
       const isCertProduct =
         productKey === 'somaliCertificate' ||
+        productKey === 'niraCertificate' ||
         productKey === 'certificateCard';
       if (isCertProduct && window.__kycUnlockedCertificateFrontInSession === true) {
         return true;
       }
       const candidateKeys = isCertProduct
-        ? ['somaliCertificate', 'certificateCard']
+        ? ['somaliCertificate', 'niraCertificate', 'certificateCard']
         : [productKey];
       for (let i = 0; i < candidateKeys.length; i++) {
         const checkKey = candidateKeys[i];
@@ -2074,7 +2079,7 @@
         (nigCertEl && !nigCertEl.classList.contains('hidden') && typeof currentCountry === 'string' && currentCountry === 'nigeria')
       );
 
-      // Distinguish NIRA Certificate ($0.50) from other Somalia Certificates ($5.50)
+      // Distinguish NIRA Certificate template while keeping unified $1.50 Certificates pricing
       if (!explicitFormOverride && rawType === 'somalicertificate' && !isNigCertViewActive) {
         const niraContainer = document.getElementById('somNiraCertCardContainer');
         const isNiraSelected =
@@ -2344,8 +2349,8 @@
           typeof activeSomCertTemplate === 'string' && activeSomCertTemplate === 'nira';
         if (somCertHeaderPriceBadge) {
           somCertHeaderPriceBadge.textContent = isNiraTplActive
-            ? '$0.50 · NIRA CERTIFICATE'
-            : '$5.50 · CERTIFICATES';
+            ? '$1.50 · NIRA CERTIFICATE'
+            : '$1.50 · CERTIFICATES';
         }
         if (somCertBannerAccessLabel) {
           somCertBannerAccessLabel.textContent = isNiraTplActive
@@ -2353,9 +2358,7 @@
             : 'Front Side Access';
         }
         if (somCertBannerPriceValue) {
-          somCertBannerPriceValue.textContent = isNiraTplActive
-            ? '$0.50 USD · Sifalo Pay'
-            : '$5.50 USD · Sifalo Pay';
+          somCertBannerPriceValue.textContent = '$1.50 USD · Sifalo Pay';
         }
 
         if (typeof window.__kycSyncPreviewProtectionState === 'function') {
@@ -2886,10 +2889,12 @@
       window.__kycSessionUnlockedProducts[productKey] = true;
       if (
         productKey === 'somaliCertificate' ||
+        productKey === 'niraCertificate' ||
         productKey === 'certificateCard'
       ) {
         window.__kycUnlockedCertificateFrontInSession = true;
         window.__kycSessionUnlockedProducts.somaliCertificate = true;
+        window.__kycSessionUnlockedProducts.niraCertificate = true;
         window.__kycSessionUnlockedProducts.certificateCard = true;
       }
     }
@@ -3514,19 +3519,29 @@
       ) {
         return true;
       }
-      if (
-        (productKey === 'somaliCertificate' ||
-          productKey === 'certificateCard') &&
-        window.__kycUnlockedCertificateFrontInSession === true
-      ) {
+      const isCertRequest =
+        productKey === 'somaliCertificate' ||
+        productKey === 'niraCertificate' ||
+        productKey === 'certificateCard';
+      if (isCertRequest && window.__kycUnlockedCertificateFrontInSession === true) {
         return true;
       }
-      const grant = window.__kycPaidUnlockGrants && window.__kycPaidUnlockGrants[productKey];
-      if (grant && grant.expiresAt && grant.expiresAt <= Date.now()) {
-        clearSifaloGrantForProduct(productKey);
+      const grantLookupKeys = isCertRequest
+        ? [productKey, 'somaliCertificate', 'niraCertificate', 'certificateCard']
+        : [productKey];
+      let activeGrant = null;
+      for (let i = 0; i < grantLookupKeys.length; i++) {
+        const lk = grantLookupKeys[i];
+        const g = window.__kycPaidUnlockGrants && window.__kycPaidUnlockGrants[lk];
+        if (g && g.expiresAt && g.expiresAt <= Date.now()) {
+          clearSifaloGrantForProduct(lk);
+          continue;
+        }
+        if (g && typeof g.unlockToken === 'string' && g.unlockToken.trim()) {
+          activeGrant = g;
+          break;
+        }
       }
-
-      const activeGrant = window.__kycPaidUnlockGrants && window.__kycPaidUnlockGrants[productKey];
       const candidateToken =
         activeGrant && typeof activeGrant.unlockToken === 'string'
           ? activeGrant.unlockToken.trim()
@@ -3577,10 +3592,20 @@
           return false;
         }
         const data = await res.json().catch(() => null);
-        if (data && data.authorized === true && data.productKey === productKey) {
+        const returnedIsCert =
+          data &&
+          (data.productKey === 'somaliCertificate' ||
+            data.productKey === 'niraCertificate' ||
+            data.productKey === 'certificateCard');
+        if (
+          data &&
+          data.authorized === true &&
+          (data.productKey === productKey || (isCertRequest && returnedIsCert))
+        ) {
           markProductSessionUnlocked(productKey);
           recordServerVerifiedUnlock(
             Object.assign({}, data, {
+              productKey,
               unlockToken: data.unlockToken || candidateToken
             }),
             sessionId
@@ -6383,11 +6408,11 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'somalia-somalicertificate-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)'
+          description: 'All Certificates in One Place: High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)'
         },
         'somalia-niracertificate-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)'
+          description: 'All Certificates in One Place: High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)'
         },
         'somalia-proofofaccount-view': {
           name: 'Salaam Somali Bank – E Statement (Bank Statement)',
@@ -6395,7 +6420,7 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'certificatecard-doc-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)'
+          description: 'All Certificates in One Place: High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)'
         }
       };
 
@@ -6410,7 +6435,7 @@ var $ = window.$ || (id => document.getElementById(id));
           description = `Federal Republic of Nigeria · Senior School Certificate (Sample / Demo) Accepted by ${providerMeta.name}`;
         } else if (docType === 'somalicertificate' || docType === 'niracertificate' || docType === 'certificatecard') {
           name = 'Certificates';
-          description = 'All Certificates in One Place: High School Certificate (Front $5.50 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($5.50)';
+          description = 'All Certificates in One Place: High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)';
         } else if (countryKey === 'somalia' && docType === 'idcard') {
           name = 'Somali National Identity Card';
           description = 'Federal Republic of Somalia · Official Smart Polycarbonate National Identity Card (Waraqadda Aqoonsiga)';
@@ -23790,7 +23815,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       if ($('somPreviewFullName')) $('somPreviewFullName').textContent = fullName;
     }
 
-    // Somalia Certificate Front-Side PNG Download (Paid $5.50 via Sifalo)
+    // Somalia Certificate Front-Side PNG Download (Paid $1.50 via Sifalo)
     async function downloadSomPNG(targetId, filename) {
       if (targetId === 'somalia-highschool-cert-back-card' || targetId === 'certcard-highschool-back-specimen') {
         return exportFreeCertBackPNG(targetId, filename || 'somaliland-high-school-certificate-back.png');
@@ -32772,7 +32797,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           <span id="wbBarDocName" class="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl max-w-full break-words leading-snug">Document Editor</span>
           <span id="wbBarUnlockStatusBadge" class="inline-flex items-center gap-1.5 font-bold text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl">
             <i class="fa-solid fa-lock text-amber-600"></i>
-            <span>Locked · $1.11</span>
+            <span>Locked · $2.00</span>
           </span>
         </div>
 
@@ -32808,7 +32833,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <h3 id="wbActiveDocDownloadCardTitle" class="text-sm sm:text-base font-extrabold text-[#0d2658] tracking-tight">📥 Download Passport</h3>
                 <span id="wbActiveDocDownloadCardStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold">
                   <i class="fa-solid fa-lock text-amber-600"></i>
-                  <span>Requires Access · $1.11 USD</span>
+                  <span>Requires Access · $2.00 USD</span>
                 </span>
               </div>
               <p id="wbActiveDocDownloadCardSub" class="text-xs font-medium text-slate-600">High-resolution PNG export for your configured document.</p>
@@ -32822,7 +32847,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           >
             <span class="text-base leading-none" aria-hidden="true">📥</span>
             <span id="wbActiveDocDownloadCardBtnLabel">Download Passport</span>
-            <span id="wbActiveDocDownloadCardBtnPrice" class="px-2.5 py-0.5 rounded-lg bg-slate-950/25 text-white border border-white/20 text-[11px] font-extrabold">🔒 $1.11</span>
+            <span id="wbActiveDocDownloadCardBtnPrice" class="px-2.5 py-0.5 rounded-lg bg-slate-950/25 text-white border border-white/20 text-[11px] font-extrabold">🔒 $2.00</span>
           </button>
         </div>
       </div>
@@ -34074,17 +34099,17 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <button type="button" onclick="randomizeSomaliaCertificate()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Certificate data">
                   <i class="fa-solid fa-shuffle"></i> Randomize
                 </button>
-                <span id="somCertHeaderPriceBadge" class="text-xs bg-emerald-50 text-emerald-800 font-extrabold px-2.5 py-1 rounded-full border border-emerald-200">$5.50 · CERTIFICATES</span>
+                <span id="somCertHeaderPriceBadge" class="text-xs bg-emerald-50 text-emerald-800 font-extrabold px-2.5 py-1 rounded-full border border-emerald-200">$1.50 · CERTIFICATES</span>
               </div>
             </div>
 
-            <!-- Clear Front Side ($5.50 Paid via Sifalo / NIRA $0.50) vs Back Side (FREE) Pricing Banner -->
+            <!-- Clear Front Side ($1.50 Paid via Sifalo) vs Back Side (FREE) Pricing Banner -->
             <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white border border-slate-700 shadow-xs">
               <div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-white/10">
                 <i class="fa-solid fa-lock text-amber-300 text-xs"></i>
                 <div>
                   <div id="somCertBannerAccessLabel" class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Front Side Access</div>
-                  <div id="somCertBannerPriceValue" class="text-xs font-black text-amber-300">$5.50 USD · Sifalo Pay</div>
+                  <div id="somCertBannerPriceValue" class="text-xs font-black text-amber-300">$1.50 USD · Sifalo Pay</div>
                 </div>
               </div>
               <div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30">
@@ -34100,7 +34125,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5">
               <div class="flex items-center justify-between px-1">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Select Certificate Type:</span>
-                <span id="somCertSelectorPriceChip" class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">CERTIFICATES $5.50 · NIRA $0.50</span>
+                <span id="somCertSelectorPriceChip" class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">CERTIFICATES $1.50 · BACK SIDE FREE</span>
               </div>
               <div class="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-lg border border-slate-200 shadow-2xs">
                 <button type="button" id="btn-somcert-tpl-highschool" onclick="switchSomCertTemplate('highschool')" class="py-2 px-2 rounded-lg font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs">
@@ -34226,7 +34251,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 </div>
               </div>
 
-              <!-- Action Buttons: Front Side ($5.50 Paid via Sifalo) vs Back Side (FREE Direct Download) -->
+              <!-- Action Buttons: Front Side ($1.50 Paid via Sifalo) vs Back Side (FREE Direct Download) -->
               <div class="pt-3 border-t space-y-2">
                 <button type="button" onclick="downloadSomPNG('somalia-highschool-cert-card', 'somaliland-high-school-certificate-front.png')" class="w-full py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save Front Side PNG</button>
                 <button type="button" data-free-back-download="true" onclick="exportFreeCertBackPNG('somalia-highschool-cert-back-card', 'somaliland-high-school-certificate-back.png')" class="w-full py-2.5 px-3 bg-teal-600 hover:bg-teal-700 text-white font-extrabold rounded-xl shadow-sm flex items-center justify-between gap-2 cursor-pointer transition-all border border-teal-400/40">
@@ -34396,7 +34421,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             <div class="w-full max-w-[780px] space-y-6">
               <!-- ================= 1. HIGH SCHOOL CERTIFICATE (SLNECB SECONDARY EDUCATION FRONT + BACK CERTIFICATION) ================= -->
               <div id="somHighSchoolCardContainer" class="w-full space-y-5">
-                <!-- Front Side ($5.50) vs Back Side (FREE) Switcher Bar -->
+                <!-- Front Side ($1.50) vs Back Side (FREE) Switcher Bar -->
                 <div class="w-full max-w-[660px] mx-auto bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
                     <button type="button" id="btn-hs-side-both" onclick="switchHighSchoolCertSide('both')" class="py-1.5 px-2.5 rounded-lg font-bold bg-slate-900 text-white shadow-xs cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1">
@@ -34405,7 +34430,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                     </button>
                     <button type="button" id="btn-hs-side-front" onclick="switchHighSchoolCertSide('front')" class="py-1.5 px-2.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1">
                       <i class="fa-solid fa-lock text-[10px]"></i>
-                      <span>Front Side ($5.50)</span>
+                      <span>Front Side ($1.50)</span>
                     </button>
                     <button type="button" id="btn-hs-side-back" onclick="switchHighSchoolCertSide('back')" class="py-1.5 px-2.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1">
                       <i class="fa-solid fa-circle-check text-teal-600 text-[10px]"></i>
@@ -34418,7 +34443,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                   </button>
                 </div>
 
-                <!-- Front Certificate Wrapper (Paid $5.50 via Sifalo · Protected Preview Before Payment) -->
+                <!-- Front Certificate Wrapper (Paid $1.50 via Sifalo · Protected Preview Before Payment) -->
                 <div id="somHsFrontPreviewSection" class="space-y-2">
                   <!-- Front Certificate (720 x 943) -->
                   <article id="somalia-highschool-cert-card" class="kyc-protected-surface relative w-full max-w-[660px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 text-[#222625] select-none overflow-hidden" style="aspect-ratio: 720 / 943; container-type: inline-size;">
@@ -47603,7 +47628,7 @@ EPSOM</div>
           </div>
           <div>
             <h2 id="kycSifaloPayTitle" class="text-lg font-extrabold tracking-tight text-[#0d2658]">Unlock Document Download</h2>
-            <p id="kycSifaloDocPriceLabel" class="text-xs font-bold text-emerald-700 mt-0.5">Passport — $1.11 USD</p>
+            <p id="kycSifaloDocPriceLabel" class="text-xs font-bold text-emerald-700 mt-0.5">Passport — $2.00 USD</p>
           </div>
         </div>
         <button type="button" onclick="closeSifaloPayModal(true)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Close payment modal">
@@ -47619,7 +47644,7 @@ EPSOM</div>
           </div>
           <button type="button" id="kycSifaloPayBtn" onclick="choosePaidCheckoutUnlock()" class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#16a34a] to-[#059669] hover:brightness-105 disabled:opacity-60 disabled:cursor-wait text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition cursor-pointer">
             <i class="fa-solid fa-lock-open"></i>
-            <span id="kycSifaloPayBtnLabel">Pay $1.11 with Sifalo Pay</span>
+            <span id="kycSifaloPayBtnLabel">Pay $2.00 with Sifalo Pay</span>
           </button>
           <button type="button" id="kycSifaloRecheckBtn" onclick="recheckLastSifaloOrderStatus()" class="hidden w-full min-h-[40px] px-4 py-2 rounded-xl border border-emerald-600/30 bg-white hover:bg-emerald-50 disabled:opacity-60 text-[#0d2658] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
             <i class="fa-solid fa-rotate"></i>
@@ -51205,14 +51230,14 @@ EPSOM</div>
       };
 
       const _productPriceLookup = {
-        passport: '$1.11',
-        nationalIdentity: '$0.50',
-        driverLicense: '$0.50',
-        proofOfAddress: '$0.50',
-        proofOfAccount: '$0.50',
-        somaliCertificate: '$5.50',
-        niraCertificate: '$0.50',
-        certificateCard: '$5.50'
+        passport: '$2.00',
+        nationalIdentity: '$1.50',
+        driverLicense: '$1.50',
+        proofOfAddress: '$1.00',
+        proofOfAccount: '$1.00',
+        somaliCertificate: '$1.50',
+        niraCertificate: '$1.50',
+        certificateCard: '$1.50'
       };
 
       let _isApplyingProtectionPass = false;
@@ -51296,12 +51321,12 @@ EPSOM</div>
           return true;
         }
         const productKey = resolveCardProductKey(cardEl);
-        const isCertProduct = (productKey === 'somaliCertificate' || productKey === 'certificateCard');
+        const isCertProduct = (productKey === 'somaliCertificate' || productKey === 'niraCertificate' || productKey === 'certificateCard');
         if (isCertProduct && window.__kycUnlockedCertificateFrontInSession === true) {
           return true;
         }
         const candidateKeys = isCertProduct
-          ? ['somaliCertificate', 'certificateCard']
+          ? ['somaliCertificate', 'niraCertificate', 'certificateCard']
           : [productKey];
 
         for (let i = 0; i < candidateKeys.length; i++) {
@@ -51528,7 +51553,7 @@ EPSOM</div>
           _productPriceLookup[productKey] ||
           (typeof getAuthoritativeDocumentPrice === 'function'
             ? getAuthoritativeDocumentPrice(productKey, id)
-            : '$1.11');
+            : '$2.00');
         const serialNumber = extractCardSerialNumber(cardEl);
 
         let side = 'front';
@@ -52667,7 +52692,7 @@ EPSOM</div>
           rawType: 'passport',
           productKey: 'passport',
           label: 'Passport',
-          price: '$1.11'
+          price: '$2.00'
         };
         const countryKey =
           (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
@@ -52819,13 +52844,13 @@ EPSOM</div>
               rawType: localDocCtx.rawDocType || 'passport',
               productKey: rawKey || 'passport',
               label: localDocCtx.label || 'Passport',
-              price: localDocCtx.price || '$1.11'
+              price: localDocCtx.price || '$2.00'
             }) ||
             (typeof getActiveUnlockDocSpec === 'function' ? getActiveUnlockDocSpec() : {
               rawType: 'passport',
               productKey: 'passport',
               label: 'Passport',
-              price: '$1.11'
+              price: '$2.00'
             });
 
           const restorePayload = {

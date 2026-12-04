@@ -55,98 +55,98 @@ export const AUTHORITATIVE_PRODUCT_PRICING: Record<UnlockProductKey, ProductPric
   passport: {
     productKey: 'passport',
     label: 'Passport',
-    amountCents: 111,
-    amountUsdString: '1.11',
-    formattedPrice: '$1.11',
+    amountCents: 200,
+    amountUsdString: '2.00',
+    formattedPrice: '$2.00',
     currency: 'USD',
     sifaloHostedMethods: ['card', 'mobile_money'],
     sifaloCardSupported: true,
     sifaloMethodRuleNote:
-      'Amount is $1.11 (111 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
+      'Amount is $2.00 (200 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
   },
   nationalIdentity: {
     productKey: 'nationalIdentity',
     label: 'National Identity Card',
-    amountCents: 50,
-    amountUsdString: '0.50',
-    formattedPrice: '$0.50',
+    amountCents: 150,
+    amountUsdString: '1.50',
+    formattedPrice: '$1.50',
     currency: 'USD',
-    sifaloHostedMethods: ['mobile_money'],
-    sifaloCardSupported: false,
+    sifaloHostedMethods: ['card', 'mobile_money'],
+    sifaloCardSupported: true,
     sifaloMethodRuleNote:
-      'Amount is $0.50 (50 cents <= 51 cents threshold in Sifalo checkout.js), so Sifalo displays Mobile Money.',
+      'Amount is $1.50 (150 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
   },
   driverLicense: {
     productKey: 'driverLicense',
     label: 'Driver License',
-    amountCents: 50,
-    amountUsdString: '0.50',
-    formattedPrice: '$0.50',
+    amountCents: 150,
+    amountUsdString: '1.50',
+    formattedPrice: '$1.50',
     currency: 'USD',
-    sifaloHostedMethods: ['mobile_money'],
-    sifaloCardSupported: false,
+    sifaloHostedMethods: ['card', 'mobile_money'],
+    sifaloCardSupported: true,
     sifaloMethodRuleNote:
-      'Amount is $0.50 (50 cents <= 51 cents threshold in Sifalo checkout.js), so Sifalo displays Mobile Money.',
+      'Amount is $1.50 (150 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
   },
   proofOfAddress: {
     productKey: 'proofOfAddress',
     label: 'Proof of Address',
-    amountCents: 50,
-    amountUsdString: '0.50',
-    formattedPrice: '$0.50',
+    amountCents: 100,
+    amountUsdString: '1.00',
+    formattedPrice: '$1.00',
     currency: 'USD',
-    sifaloHostedMethods: ['mobile_money'],
-    sifaloCardSupported: false,
+    sifaloHostedMethods: ['card', 'mobile_money'],
+    sifaloCardSupported: true,
     sifaloMethodRuleNote:
-      'Amount is $0.50 (50 cents <= 51 cents threshold in Sifalo checkout.js), so Sifalo displays Mobile Money.',
+      'Amount is $1.00 (100 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
   },
   proofOfAccount: {
     productKey: 'proofOfAccount',
     label: 'Proof of Account',
-    amountCents: 50,
-    amountUsdString: '0.50',
-    formattedPrice: '$0.50',
+    amountCents: 100,
+    amountUsdString: '1.00',
+    formattedPrice: '$1.00',
     currency: 'USD',
-    sifaloHostedMethods: ['mobile_money'],
-    sifaloCardSupported: false,
+    sifaloHostedMethods: ['card', 'mobile_money'],
+    sifaloCardSupported: true,
     sifaloMethodRuleNote:
-      'Amount is $0.50 (50 cents <= 51 cents threshold in Sifalo checkout.js), so Sifalo displays Mobile Money.',
+      'Amount is $1.00 (100 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
   },
   somaliCertificate: {
     productKey: 'somaliCertificate',
     label: 'Certificate (Front Side)',
-    amountCents: 550,
-    amountUsdString: '5.50',
-    formattedPrice: '$5.50',
+    amountCents: 150,
+    amountUsdString: '1.50',
+    formattedPrice: '$1.50',
     currency: 'USD',
     sifaloHostedMethods: ['card', 'mobile_money'],
     sifaloCardSupported: true,
     sifaloMethodRuleNote:
-      'Amount is $5.50 (550 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo enables both Card and Mobile Money.',
+      'Amount is $1.50 (150 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo enables both Card and Mobile Money.',
   },
   niraCertificate: {
     productKey: 'niraCertificate',
     label: 'NIRA Certificate',
-    amountCents: 50,
-    amountUsdString: '0.50',
-    formattedPrice: '$0.50',
-    currency: 'USD',
-    sifaloHostedMethods: ['mobile_money'],
-    sifaloCardSupported: false,
-    sifaloMethodRuleNote:
-      'Amount is $0.50 (50 cents <= 51 cents threshold in Sifalo checkout.js), so Sifalo displays Mobile Money.',
-  },
-  certificateCard: {
-    productKey: 'certificateCard',
-    label: 'Certificate (Front Side)',
-    amountCents: 550,
-    amountUsdString: '5.50',
-    formattedPrice: '$5.50',
+    amountCents: 150,
+    amountUsdString: '1.50',
+    formattedPrice: '$1.50',
     currency: 'USD',
     sifaloHostedMethods: ['card', 'mobile_money'],
     sifaloCardSupported: true,
     sifaloMethodRuleNote:
-      'Amount is $5.50 (550 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo enables both Card and Mobile Money.',
+      'Amount is $1.50 (150 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo enables both Card and Mobile Money.',
+  },
+  certificateCard: {
+    productKey: 'certificateCard',
+    label: 'Certificate (Front Side)',
+    amountCents: 150,
+    amountUsdString: '1.50',
+    formattedPrice: '$1.50',
+    currency: 'USD',
+    sifaloHostedMethods: ['card', 'mobile_money'],
+    sifaloCardSupported: true,
+    sifaloMethodRuleNote:
+      'Amount is $1.50 (150 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo enables both Card and Mobile Money.',
   },
   oneTimeAccess: {
     productKey: 'oneTimeAccess',
@@ -173,6 +173,23 @@ export const AUTHORITATIVE_PRODUCT_PRICING: Record<UnlockProductKey, ProductPric
       'Amount is $12.00 (1200 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
   },
 };
+
+export const CONSOLIDATED_CERTIFICATE_PRODUCT_KEYS: readonly UnlockProductKey[] = [
+  'somaliCertificate',
+  'niraCertificate',
+  'certificateCard',
+];
+
+export function areEquivalentUnlockProducts(
+  sourceProductKey: UnlockProductKey,
+  requestedProductKey: UnlockProductKey
+): boolean {
+  if (sourceProductKey === requestedProductKey) return true;
+  return (
+    CONSOLIDATED_CERTIFICATE_PRODUCT_KEYS.includes(sourceProductKey) &&
+    CONSOLIDATED_CERTIFICATE_PRODUCT_KEYS.includes(requestedProductKey)
+  );
+}
 
 export function normalizeDocTypeToProductKey(rawDocType: unknown): UnlockProductKey | null {
   if (typeof rawDocType !== 'string') return null;
@@ -2539,6 +2556,17 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
 
         // Always determine authoritative price strictly from server product catalog
         const priceSpec = AUTHORITATIVE_PRODUCT_PRICING[productKey];
+        if (
+          body.amount !== undefined ||
+          body.price !== undefined ||
+          body.priceUsd !== undefined ||
+          body.amountUsd !== undefined ||
+          body.amountCents !== undefined
+        ) {
+          console.warn(
+            `[Sifalo] Ignored client-submitted price override on create-checkout for product=${productKey}; using authoritative $${priceSpec.amountUsdString} USD.`
+          );
+        }
         const environment = getEnvironment();
         const endpoints = resolveSifaloEndpoints(environment, {
           gatewayUrl: getCustomGatewayUrl(),
@@ -3153,7 +3181,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
 
       let order = orders.get(payload.orderId);
 
-      if (payload.productKey !== requestedProductKey) {
+      if (!areEquivalentUnlockProducts(payload.productKey, requestedProductKey)) {
         recordUnlockAuditEvent({
           eventType: 'PRODUCT_MISMATCH_BLOCKED',
           order,
@@ -3385,7 +3413,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
         order = candidateOrder;
       }
 
-      if (order.productKey !== requestedProductKey) {
+      if (!areEquivalentUnlockProducts(order.productKey, requestedProductKey)) {
         recordUnlockAuditEvent({
           eventType: 'PRODUCT_MISMATCH_BLOCKED',
           order,
@@ -3466,7 +3494,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
         authorized: true,
         orderId: order.orderId,
         sid: order.providerSid,
-        productKey: order.productKey,
+        productKey: requestedProductKey,
         label: expectedSpec.label,
         formattedPrice: expectedSpec.formattedPrice,
         expiresAt: freshGrant.expiresAt,
@@ -3655,15 +3683,25 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
         // Never auto-unlock from cookies or old session history on page refresh;
         // only validate explicitly provided, unconsumed, non-expired candidate unlock tokens.
         const allProductKeys = Object.keys(AUTHORITATIVE_PRODUCT_PRICING) as UnlockProductKey[];
-        for (const productKey of allProductKeys) {
-          let candidateToken = '';
-          const rawCandidate = rawCandidateGrants[productKey];
-          if (rawCandidate && typeof rawCandidate === 'object') {
-            const tok = (rawCandidate as Record<string, unknown>).unlockToken;
-            if (typeof tok === 'string') {
-              candidateToken = tok.trim();
+        const resolveCandidateTokenForProduct = (productKey: UnlockProductKey): string => {
+          const direct = rawCandidateGrants[productKey];
+          if (direct && typeof direct === 'object') {
+            const tok = (direct as Record<string, unknown>).unlockToken;
+            if (typeof tok === 'string' && tok.trim()) return tok.trim();
+          }
+          if (CONSOLIDATED_CERTIFICATE_PRODUCT_KEYS.includes(productKey)) {
+            for (const certKey of CONSOLIDATED_CERTIFICATE_PRODUCT_KEYS) {
+              const sib = rawCandidateGrants[certKey];
+              if (sib && typeof sib === 'object') {
+                const tok = (sib as Record<string, unknown>).unlockToken;
+                if (typeof tok === 'string' && tok.trim()) return tok.trim();
+              }
             }
           }
+          return '';
+        };
+        for (const productKey of allProductKeys) {
+          const candidateToken = resolveCandidateTokenForProduct(productKey);
 
           if (!candidateToken) {
             continue;
