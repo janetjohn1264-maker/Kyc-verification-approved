@@ -523,6 +523,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'certcard-highschool-specimen': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
   'certcard-highschool-back-specimen': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'certificate-card-specimen': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
+  'nigeria-school-cert-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
 };
 
 function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
@@ -691,13 +692,13 @@ function createDefaultCountries(nowIso: string): AdminCountryConfig[] {
       key: 'nigeria',
       name: 'Nigeria',
       flag: '🇳🇬',
-      subtitle: 'National ID & E-Passport',
+      subtitle: 'National ID, E-Passport & Certificate',
       iso3: 'NGA',
-      authority: 'Nigeria Immigration Service (NIS) & National Identity Management Commission (NIMC)',
+      authority: 'Nigeria Immigration Service (NIS), NIMC & National Examinations Council (NECO)',
       portalName: 'NIMC & Nigeria Immigration Portal',
       portalUrl: 'https://nimc.gov.ng',
-      idStandard: 'ECOWAS Biometric e-Passport & 11-Digit NIN National Identity Card',
-      enabledDocs: ['passport', 'idcard', 'proofofaccount'],
+      idStandard: 'ECOWAS Biometric e-Passport, 11-Digit NIN National ID Card & Senior School Certificate',
+      enabledDocs: ['passport', 'idcard', 'somalicertificate', 'proofofaccount'],
     },
     {
       key: 'uk',
@@ -1289,6 +1290,13 @@ export class KycAdminService {
                   ...c,
                   subtitle: 'Passport & Voter Card (GHA)',
                   enabledDocs: [...c.enabledDocs, 'idcard'],
+                };
+              }
+              if (c.key === 'nigeria' && Array.isArray(c.enabledDocs) && !c.enabledDocs.includes('somalicertificate')) {
+                return {
+                  ...c,
+                  subtitle: 'National ID, E-Passport & Certificate',
+                  enabledDocs: ['passport', 'idcard', 'somalicertificate', ...c.enabledDocs.filter((d) => d !== 'passport' && d !== 'idcard')],
                 };
               }
               return c;
