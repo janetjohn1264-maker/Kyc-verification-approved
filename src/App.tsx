@@ -2357,7 +2357,7 @@ function App() {
                     {/* Live preview editor page warning outside the document */}
                     <div className="mt-2 mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold tracking-wider uppercase">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                      SAMPLE / DEMO SPECIMEN — NOT AN OFFICIAL DOCUMENT
+                      SAMPLE
                     </div>
 
                     {/* Passport Card View */}
