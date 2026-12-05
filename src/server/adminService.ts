@@ -522,6 +522,7 @@ export const TEMPLATE_PREVIEW_PROTECTION_CONFIG: Record<string, PreviewProtected
   'poaPdfContainer': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'poaLetterContainer': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'somalia-highschool-cert-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
+  'somalia-aigov-cert-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
   'somalia-highschool-cert-back-card': { enabled: false, position: 'bottom', height: '0%', heightPercent: 0 },
   'somalia-nira-certificate-card': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
   'certcard-highschool-specimen': { enabled: true, position: 'bottom', height: '8.2%', heightPercent: 8.2 },
