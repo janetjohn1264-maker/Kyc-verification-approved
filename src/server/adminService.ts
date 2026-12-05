@@ -537,7 +537,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'passport',
       name: 'Passport',
       categoryLabel: 'Biometric e-Passport (ICAO Doc 9303)',
-      priceUsd: '2.00',
+      priceUsd: '3.00',
       description: 'Official machine-readable biometric passport data page & full spread specimen.',
       icon: 'fa-solid fa-passport',
       enabled: true,
@@ -549,7 +549,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'nationalIdentity',
       name: 'National Identity Card',
       categoryLabel: 'Government National ID Card',
-      priceUsd: '1.50',
+      priceUsd: '2.00',
       description: 'Polycarbonate dual-sided national identity card with MRZ & biometric chip.',
       icon: 'fa-solid fa-id-card',
       enabled: true,
@@ -561,7 +561,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'nationalIdentity',
       name: 'Kenya National Identity Card',
       categoryLabel: 'Kenya Maisha Namba National ID Card',
-      priceUsd: '1.50',
+      priceUsd: '2.00',
       description: 'Republic of Kenya Maisha Namba dual-sided smart National Identity Card.',
       icon: 'fa-solid fa-id-card',
       enabled: true,
@@ -573,7 +573,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'driverLicense',
       name: 'Driver License',
       categoryLabel: "Government-Issued Driver's License",
-      priceUsd: '1.50',
+      priceUsd: '0.50',
       description: 'Official photocard driver licence specimen for identity & vehicle verification.',
       icon: 'fa-solid fa-id-badge',
       enabled: true,
@@ -585,7 +585,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'proofOfAddress',
       name: 'Proof of Address',
       categoryLabel: 'Utility Bill & Residential Address Verification',
-      priceUsd: '1.00',
+      priceUsd: '0.50',
       description: 'Utility electricity bill & residential proof of address verification document.',
       icon: 'fa-solid fa-bolt',
       enabled: true,
@@ -597,7 +597,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'proofOfAccount',
       name: 'Proof of Account',
       categoryLabel: 'Proof of Address & Account Confirmation',
-      priceUsd: '1.00',
+      priceUsd: '0.50',
       description: 'Official financial institution account confirmation & proof of address statement.',
       icon: 'fa-solid fa-file-invoice-dollar',
       enabled: true,
@@ -608,9 +608,9 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       docType: 'somalicertificate',
       productKey: 'somaliCertificate',
       name: 'Certificates',
-      categoryLabel: 'High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)',
-      priceUsd: '1.50',
-      description: 'Unified Certificates hub: High School Secondary Education Certificate (Front $1.50 / Back FREE), NIRA Certificate of Identity ($1.50) & PEFA Certificate ($1.50).',
+      categoryLabel: 'High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)',
+      priceUsd: '2.00',
+      description: 'Unified Certificates hub: High School Secondary Education Certificate (Front $2.00 / Back FREE), NIRA Certificate of Identity ($0.80 standalone) & PEFA Certificate ($2.00).',
       icon: 'fa-solid fa-certificate',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.somalicertificate },
@@ -621,8 +621,8 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'niraCertificate',
       name: 'NIRA Certificate',
       categoryLabel: 'NIRA Certificate of Identity (Shahaadada Aqoonsiga)',
-      priceUsd: '1.50',
-      description: 'Federal Republic of Somalia NIRA Certificate of Identity ($1.50 USD · included inside the unified Certificates category).',
+      priceUsd: '0.80',
+      description: 'Federal Republic of Somalia NIRA Certificate of Identity ($0.80 USD · standalone NIRA pricing inside the Certificates hub).',
       icon: 'fa-solid fa-file-shield',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.niracertificate },
@@ -633,7 +633,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'certificateCard',
       name: 'Certificate Card',
       categoryLabel: 'Official Verification & Qualification Certificate Card',
-      priceUsd: '1.50',
+      priceUsd: '2.00',
       description: 'Official verification & qualification certificate card (included inside the unified Certificates category).',
       icon: 'fa-solid fa-award',
       enabled: true,
@@ -1221,15 +1221,15 @@ export class KycAdminService {
             }
           }
           const authoritativeDocPriceMap: Record<string, string> = {
-            passport: '2.00',
-            idcard: '1.50',
-            nationalid: '1.50',
-            driverlicense: '1.50',
-            refugeecard: '1.00',
-            proofofaccount: '1.00',
-            somalicertificate: '1.50',
-            niracertificate: '1.50',
-            certificatecard: '1.50',
+            passport: '3.00',
+            idcard: '2.00',
+            nationalid: '2.00',
+            driverlicense: '0.50',
+            refugeecard: '0.50',
+            proofofaccount: '0.50',
+            somalicertificate: '2.00',
+            niracertificate: '0.80',
+            certificatecard: '2.00',
           };
           const normalizedDocs = Array.from(persistedDocMap.values()).map((doc) => {
             const isCertDoc =
@@ -1241,13 +1241,13 @@ export class KycAdminService {
               name: doc.docType === 'somalicertificate' ? 'Certificates' : doc.name,
               categoryLabel:
                 doc.docType === 'somalicertificate'
-                  ? 'High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)'
+                  ? 'High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)'
                   : doc.categoryLabel,
               description:
                 doc.docType === 'somalicertificate'
-                  ? 'Unified Certificates hub: High School Secondary Education Certificate (Front $1.50 / Back FREE), NIRA Certificate of Identity ($1.50) & PEFA Certificate ($1.50).'
+                  ? 'Unified Certificates hub: High School Secondary Education Certificate (Front $2.00 / Back FREE), NIRA Certificate of Identity ($0.80 standalone) & PEFA Certificate ($2.00).'
                   : doc.docType === 'niracertificate'
-                  ? 'Federal Republic of Somalia NIRA Certificate of Identity ($1.50 USD · included inside the unified Certificates category).'
+                  ? 'Federal Republic of Somalia NIRA Certificate of Identity ($0.80 USD · standalone NIRA pricing inside the Certificates hub).'
                   : doc.description,
               priceUsd: authoritativeDocPriceMap[doc.docType] || doc.priceUsd,
               previewProtectedArea: isCertDoc

@@ -463,6 +463,7 @@
     .sen-pp-page::after {
       content: "";
       position: absolute; inset: 0;
+      z-index: 0;
       pointer-events: none;
       background-image:
         repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 1px, transparent 1px 3px),
@@ -482,7 +483,7 @@
         radial-gradient(ellipse at 92% 92%, rgba(226, 132, 155, .35) 0%, rgba(255,255,255,0) 55%),
         linear-gradient(118deg, #fdf5f6 0%, #fbe9ed 46%, #f7dde5 100%);
     }
-    .sen-pp-p1-inner { position: absolute; inset: 0; display: flex; padding: 4.2cqw 3.6cqw; gap: 3.2cqw; }
+    .sen-pp-p1-inner { position: absolute; inset: 0; z-index: 2; display: flex; padding: 4.2cqw 3.6cqw; gap: 3.2cqw; }
     .sen-pp-vtext { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
     .sen-pp-p1-eco {
       display: flex; flex-direction: column; justify-content: center; gap: 1.6cqw;
@@ -522,11 +523,11 @@
       font-size: 1.35cqw; letter-spacing: .04em; color: #57534e; line-height: 1.35;
     }
     .sen-pp-p1-page-no {
-      position: absolute; right: 2.2cqw; bottom: 1.8cqw;
+      position: absolute; right: 2.2cqw; bottom: 1.8cqw; z-index: 2;
       font-size: 1.6cqw; font-weight: 700; color: #8f1f3f;
     }
     .sen-pp-p1-ghost-band {
-      position: absolute; inset: auto 0 0 0; height: 12%;
+      position: absolute; inset: auto 0 0 0; height: 12%; z-index: 1;
       background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.55) 45%, rgba(255,255,255,0) 100%);
       pointer-events: none;
     }
@@ -543,7 +544,7 @@
         linear-gradient(132deg, #e4f3f2 0%, #dcefee 38%, #e6f2e6 68%, #eef6e2 100%);
     }
     .sen-pp-ribbon {
-      position: absolute; left: -6%; top: 8%; width: 40%; height: 74%;
+      position: absolute; left: -6%; top: 8%; width: 40%; height: 74%; z-index: 1;
       transform: rotate(-7deg);
       background: linear-gradient(84deg,
         rgba(253, 231, 35, .85) 0%,
@@ -556,7 +557,7 @@
       mix-blend-mode: multiply;
     }
     .sen-pp-ovd {
-      position: absolute; right: 3.2cqw; top: 2.4cqw;
+      position: absolute; right: 3.2cqw; top: 2.4cqw; z-index: 2;
       width: 13cqw; height: 13cqw; border-radius: 1.2cqw;
       background:
         radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 45%),
@@ -567,7 +568,7 @@
     }
     .sen-pp-ovd svg { width: 82%; height: 82%; opacity: .55; }
     .sen-pp-bio {
-      position: absolute; right: 3.2cqw; top: 16.4cqw;
+      position: absolute; right: 3.2cqw; top: 16.4cqw; z-index: 2;
       width: 5.4cqw; height: 3.4cqw;
       border: 1px solid #0f5132; border-radius: .4cqw;
       display: flex; align-items: center; justify-content: center; gap: .35cqw;
@@ -576,7 +577,7 @@
     .sen-pp-bio i { display: block; width: .55cqw; background: #0f5132; border-radius: .5cqw; }
     .sen-pp-bio .c { width: 1.15cqw; height: 1.15cqw; border: 1.4px solid #0f5132; border-radius: 50%; background: transparent; }
     .sen-pp-data-grid {
-      position: absolute; inset: 0; display: grid;
+      position: absolute; inset: 0; z-index: 2; display: grid;
       grid-template-columns: 25.5% 1fr;
       gap: 2.6cqw;
       padding: 3.1cqw 3.4cqw 1.6cqw;
@@ -621,10 +622,11 @@
       font-size: 1.62cqw; font-weight: 800; color: #14202e;
       letter-spacing: .015em; line-height: 1.25;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      padding-bottom: 0.32em;
     }
     .sen-pp-field .val.mono { font-family: "Courier New", ui-monospace, monospace; letter-spacing: .04em; }
     .sen-pp-ghost {
-      position: absolute; right: 16.5cqw; bottom: 12.5cqw;
+      position: absolute; right: 16.5cqw; bottom: 12.5cqw; z-index: 2;
       width: 12.5cqw; aspect-ratio: 130 / 192;
       border-radius: .4cqw; overflow: hidden;
       opacity: .30; filter: grayscale(.35) contrast(.9) blur(.35px);
@@ -633,15 +635,15 @@
     }
     .sen-pp-ghost img { width: 100%; height: 100%; object-fit: cover; }
     .sen-pp-mrz {
-      position: absolute; left: 3.4cqw; right: 3.4cqw; bottom: 1.35cqw;
-      padding: .9cqw .55cqw .3cqw;
+      position: absolute; left: 3.2cqw; right: 3.2cqw; bottom: 1.2cqw; z-index: 2;
+      padding: .75cqw .55cqw .45cqw;
       border-top: .1cqw solid rgba(15, 118, 110, .35);
-      background: rgba(255,255,255,.42);
+      background: rgba(255,255,255,.52);
       font-family: "OCR B", "Courier New", ui-monospace, monospace;
-      font-size: 1.62cqw; font-weight: 700; letter-spacing: .085em;
-      color: #14202e; line-height: 1.32; white-space: nowrap; overflow: hidden;
+      font-size: 1.56cqw; font-weight: 700; letter-spacing: .065em;
+      color: #14202e; line-height: 1.35; white-space: nowrap; overflow: hidden;
     }
-    .sen-pp-mrz div { overflow: hidden; text-overflow: clip; }
+    .sen-pp-mrz div { overflow: hidden; text-overflow: clip; padding-bottom: 0.28em; }
     .sen-pp-crease {
       box-shadow: inset 0 -10px 14px -8px rgba(0,0,0,.18), inset 0 10px 14px -8px rgba(0,0,0,.18);
     }
@@ -1140,6 +1142,19 @@
     #ginOutAuthority { max-width: 26.0%; overflow: hidden; text-overflow: ellipsis; }
     #ginMrzLine1, #ginMrzLine2 { max-width: 94.0%; overflow: hidden; }
 
+    /* Descender/glyph-bottom clearance so tight leading-none + overflow:hidden never slices characters during PNG export */
+    #verification-workbench article [id*="Pass"] [id*="Preview"]:not(img):not(div[id*="Wrap"]),
+    #verification-workbench article [id*="Pass"] [id*="Spread"]:not(img):not(div[id*="Wrap"]),
+    #verification-workbench article [id*="mrz" i],
+    #somalia-passport-spread [id^="somPassSpread"],
+    #sa-passport-card [id^="saPassPreview"]:not(img),
+    #turkey-passport-card [id^="turPass"],
+    #passport-card [id^="preview"]:not(img),
+    #passport-card #mrzLine1,
+    #passport-card #mrzLine2 {
+      padding-bottom: 0.38em;
+    }
+
     /* ================= GETKYCAPPROVED FINTECH HOMEPAGE THEME ================= */
     .kyc-hero-surface {
       background:
@@ -1443,55 +1458,55 @@
       passport: {
         productKey: 'passport',
         label: 'Passport',
-        price: '$2.00',
+        price: '$3.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       idcard: {
         productKey: 'nationalIdentity',
         label: 'National Identity Card',
-        price: '$1.50',
+        price: '$2.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       nationalid: {
         productKey: 'nationalIdentity',
         label: 'Kenya National Identity Card',
-        price: '$1.50',
+        price: '$2.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       driverlicense: {
         productKey: 'driverLicense',
         label: 'Driver License',
-        price: '$1.50',
-        methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
+        price: '$0.50',
+        methodsText: 'EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet (Mobile Money)'
       },
       refugeecard: {
         productKey: 'proofOfAddress',
         label: 'Proof of Address',
-        price: '$1.00',
-        methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
+        price: '$0.50',
+        methodsText: 'EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet (Mobile Money)'
       },
       proofofaccount: {
         productKey: 'proofOfAccount',
         label: 'Proof of Account',
-        price: '$1.00',
-        methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
+        price: '$0.50',
+        methodsText: 'EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet (Mobile Money)'
       },
       somalicertificate: {
         productKey: 'somaliCertificate',
         label: 'Certificates (Front Side)',
-        price: '$1.50',
+        price: '$2.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       niracertificate: {
         productKey: 'niraCertificate',
         label: 'NIRA Certificate',
-        price: '$1.50',
+        price: '$0.80',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       certificatecard: {
         productKey: 'certificateCard',
         label: 'Certificates (Front Side)',
-        price: '$1.50',
+        price: '$2.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       onetimeaccess: {
@@ -1514,34 +1529,38 @@
       if (
         k === 'niracertificate' ||
         k === 'nira' ||
-        k === 'somalicertificate' ||
-        k === 'certificatecard' ||
-        k === 'certificate' ||
         sub === 'nira' ||
         sub === 'somalia-nira-certificate-card' ||
         sub.includes('nira-certificate')
       ) {
-        return '$1.50';
+        return '$0.80';
       }
-      if (k === 'passport') return '$2.00';
+      if (
+        k === 'somalicertificate' ||
+        k === 'certificatecard' ||
+        k === 'certificate'
+      ) {
+        return '$2.00';
+      }
+      if (k === 'passport') return '$3.00';
       if (
         k === 'nationalidentity' ||
         k === 'nationalid' ||
-        k === 'idcard' ||
-        k === 'driverlicense'
+        k === 'idcard'
       ) {
-        return '$1.50';
+        return '$2.00';
       }
       if (
+        k === 'driverlicense' ||
         k === 'proofofaddress' ||
         k === 'refugeecard' ||
         k === 'proofofaccount'
       ) {
-        return '$1.00';
+        return '$0.50';
       }
       if (k === 'onetimeaccess') return '$55.00';
       if (k === 'monthlyaccess') return '$12.00';
-      return '$2.00';
+      return '$3.00';
     }
     window.getAuthoritativeDocumentPrice = getAuthoritativeDocumentPrice;
 
@@ -1609,13 +1628,12 @@
       }
       const isCertProduct =
         productKey === 'somaliCertificate' ||
-        productKey === 'niraCertificate' ||
         productKey === 'certificateCard';
       if (isCertProduct && window.__kycUnlockedCertificateFrontInSession === true) {
         return true;
       }
       const candidateKeys = isCertProduct
-        ? ['somaliCertificate', 'niraCertificate', 'certificateCard']
+        ? ['somaliCertificate', 'certificateCard']
         : [productKey];
       for (let i = 0; i < candidateKeys.length; i++) {
         const checkKey = candidateKeys[i];
@@ -2079,7 +2097,7 @@
         (nigCertEl && !nigCertEl.classList.contains('hidden') && typeof currentCountry === 'string' && currentCountry === 'nigeria')
       );
 
-      // Distinguish NIRA Certificate template while keeping unified $1.50 Certificates pricing
+      // Distinguish NIRA Certificate template ($0.80 standalone) vs General Certificates ($2.00)
       if (!explicitFormOverride && rawType === 'somalicertificate' && !isNigCertViewActive) {
         const niraContainer = document.getElementById('somNiraCertCardContainer');
         const isNiraSelected =
@@ -2349,8 +2367,8 @@
           typeof activeSomCertTemplate === 'string' && activeSomCertTemplate === 'nira';
         if (somCertHeaderPriceBadge) {
           somCertHeaderPriceBadge.textContent = isNiraTplActive
-            ? '$1.50 · NIRA CERTIFICATE'
-            : '$1.50 · CERTIFICATES';
+            ? '$0.80 · NIRA CERTIFICATE'
+            : '$2.00 · CERTIFICATES';
         }
         if (somCertBannerAccessLabel) {
           somCertBannerAccessLabel.textContent = isNiraTplActive
@@ -2358,7 +2376,9 @@
             : 'Front Side Access';
         }
         if (somCertBannerPriceValue) {
-          somCertBannerPriceValue.textContent = '$1.50 USD · Sifalo Pay';
+          somCertBannerPriceValue.textContent = isNiraTplActive
+            ? '$0.80 USD · Sifalo Pay'
+            : '$2.00 USD · Sifalo Pay';
         }
 
         if (typeof window.__kycSyncPreviewProtectionState === 'function') {
@@ -2686,21 +2706,35 @@
           curr = curr.parentElement;
         }
 
-        // 3. Ensure procedural background canvases are painted if present
+        // 3. Ensure procedural background canvases are painted and ready before capture
         if (typeof targetEl.querySelector === 'function') {
           const somCanvas =
-            (targetEl.id === 'somalia-passport-card' || targetEl.querySelector('#som-pass-base-canvas'))
-              ? document.getElementById('som-pass-base-canvas')
+            (targetEl.id === 'somalia-passport-spread' || targetEl.id === 'somalia-passport-card' || targetEl.querySelector('#somPassBaseCanvas'))
+              ? document.getElementById('somPassBaseCanvas')
               : null;
           if (somCanvas && typeof initSomPassBaseCanvas === 'function') {
-            try { initSomPassBaseCanvas(); } catch (e) {}
+            try {
+              const p = initSomPassBaseCanvas();
+              if (p && typeof p.then === 'function') {
+                await Promise.race([p, new Promise((r) => setTimeout(r, 3000))]);
+              } else if (window.__somPassBaseReadyPromise) {
+                await Promise.race([window.__somPassBaseReadyPromise, new Promise((r) => setTimeout(r, 3000))]);
+              }
+            } catch (e) {}
           }
           const saCanvas =
-            (targetEl.id === 'sa-passport-card' || targetEl.querySelector('#sa-pass-base-canvas'))
-              ? document.getElementById('sa-pass-base-canvas')
+            (targetEl.id === 'sa-passport-card' || targetEl.querySelector('#saPassBaseCanvas'))
+              ? document.getElementById('saPassBaseCanvas')
               : null;
           if (saCanvas && typeof initSaPassBaseCanvas === 'function') {
-            try { initSaPassBaseCanvas(); } catch (e) {}
+            try {
+              const p = initSaPassBaseCanvas();
+              if (p && typeof p.then === 'function') {
+                await Promise.race([p, new Promise((r) => setTimeout(r, 3000))]);
+              } else if (window.__saPassBaseReadyPromise) {
+                await Promise.race([window.__saPassBaseReadyPromise, new Promise((r) => setTimeout(r, 3000))]);
+              }
+            } catch (e) {}
           }
         }
 
@@ -2815,6 +2849,215 @@
       return promise;
     }
 
+    function enhanceClonedTargetForSharpExport(clonedDoc, clonedTarget, targetMeta) {
+      try {
+        if (!clonedDoc || !clonedTarget) return;
+        const win = clonedDoc.defaultView || window;
+
+        // 1. Normalize narrow mobile clones to full desktop reference width before measuring/capturing
+        if (targetMeta && targetMeta.normalizeMobileWidth && clonedTarget.style) {
+          const desiredW = targetMeta.desiredDesktopWidth || 640;
+          let ancestor = clonedTarget.parentElement;
+          while (ancestor && ancestor !== clonedDoc.body && ancestor !== clonedDoc.documentElement) {
+            ancestor.style.minWidth = desiredW + 'px';
+            ancestor.style.maxWidth = 'none';
+            ancestor.style.width = desiredW + 'px';
+            ancestor.style.paddingLeft = '0';
+            ancestor.style.paddingRight = '0';
+            ancestor = ancestor.parentElement;
+          }
+          clonedTarget.style.width = desiredW + 'px';
+          clonedTarget.style.maxWidth = desiredW + 'px';
+          clonedTarget.style.minWidth = desiredW + 'px';
+
+          // Reset autoFit inline font sizes computed at narrow mobile width and refit at desktop clone width
+          const fitEls = clonedTarget.querySelectorAll('[data-orig-inline-fs]');
+          fitEls.forEach((el) => {
+            if (!el || el.tagName === 'IMG' || el.tagName === 'CANVAS' || el.tagName === 'SVG') return;
+            el.style.fontSize = el.dataset.origInlineFs || '';
+            const cw = el.clientWidth;
+            const sw = el.scrollWidth;
+            if (cw > 6 && sw > cw + 1) {
+              const ratio = Math.max(0.55, (cw - 1) / sw);
+              const computedPx = parseFloat(win.getComputedStyle(el).fontSize);
+              if (computedPx > 5) {
+                el.style.fontSize = (computedPx * ratio).toFixed(2) + 'px';
+              }
+            }
+          });
+        }
+
+        // 2. Replace nearest-neighbor image-rendering: crisp-edges with smooth high-quality scaling for Canvas2D export
+        const mediaNodes = clonedTarget.querySelectorAll('img, canvas');
+        mediaNodes.forEach((node) => {
+          if (node && node.style) {
+            node.style.setProperty('image-rendering', 'auto', 'important');
+          }
+        });
+
+        // Remove translateZ(0) GPU layer hint on root article only when it is an identity transform
+        const rootCandidates = [clonedTarget];
+        if (clonedTarget.tagName !== 'ARTICLE') {
+          clonedTarget.querySelectorAll('article').forEach((a) => rootCandidates.push(a));
+        }
+        rootCandidates.forEach((node) => {
+          if (!node || !node.style) return;
+          const t = win.getComputedStyle(node).transform;
+          if (!t || t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)') {
+            node.style.setProperty('transform', 'none', 'important');
+            node.style.setProperty('backface-visibility', 'visible', 'important');
+          }
+        });
+
+        // 3. Ensure overflow:hidden text leaves have downward padding clearance so html2canvas never slices character bottoms
+        const allNodes = clonedTarget.querySelectorAll('*');
+        allNodes.forEach((el) => {
+          if (!el || !el.style) return;
+          const tag = el.tagName;
+          if (tag === 'IMG' || tag === 'SVG' || tag === 'PATH' || tag === 'CANVAS' || tag === 'VIDEO' || tag === 'STYLE' || tag === 'SCRIPT') return;
+          const txt = (el.textContent || '').trim();
+          if (!txt) return;
+          // Only inspect leaf text elements or inline-formatted spans (with no block/media children)
+          let hasBlockOrMediaChild = false;
+          for (let i = 0; i < el.children.length; i++) {
+            const cTag = el.children[i].tagName;
+            if (cTag !== 'SPAN' && cTag !== 'EM' && cTag !== 'STRONG' && cTag !== 'B' && cTag !== 'I' && cTag !== 'BR') {
+              hasBlockOrMediaChild = true;
+              break;
+            }
+          }
+          if (hasBlockOrMediaChild) return;
+
+          const cs = win.getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') return;
+          const fs = parseFloat(cs.fontSize) || 12;
+          el.style.setProperty('text-rendering', 'geometricPrecision', 'important');
+          if (cs.overflow === 'hidden' || cs.overflowY === 'hidden') {
+            const hInline = el.style.height;
+            if (!hInline || hInline === 'auto') {
+              const curPb = parseFloat(cs.paddingBottom) || 0;
+              const minClearance = Math.max(curPb, Math.ceil(fs * 0.44 * 100) / 100);
+              el.style.paddingBottom = minClearance + 'px';
+            } else {
+              el.style.overflow = 'visible';
+            }
+          }
+        });
+
+        // 4. Fix CSS writing-mode: vertical-rl / vertical-lr elements unsupported by html2canvas 1.4.1
+        const verticalReplacements = [];
+        allNodes.forEach((el) => {
+          if (!el || !el.style) return;
+          const cs = win.getComputedStyle(el);
+          const wm = cs.writingMode || '';
+          if (wm !== 'vertical-rl' && wm !== 'vertical-lr') return;
+          if (cs.display === 'none' || cs.visibility === 'hidden') return;
+          const vRect = el.getBoundingClientRect();
+          if (!vRect || vRect.width <= 0 || vRect.height <= 0) return;
+          const offsetParent = el.offsetParent || clonedTarget;
+          const pRect = offsetParent.getBoundingClientRect();
+          const cx = (vRect.left - pRect.left) + vRect.width / 2;
+          const cy = (vRect.top - pRect.top) + vRect.height / 2;
+          let cssDeg = 0;
+          if (cs.transform && cs.transform !== 'none') {
+            const m = cs.transform.match(/matrix\(([^)]+)\)/);
+            if (m) {
+              const parts = m[1].split(',').map(Number);
+              if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+                cssDeg = Math.round(Math.atan2(parts[1], parts[0]) * 180 / Math.PI);
+              }
+            }
+          }
+          let netDeg = (90 + cssDeg) % 360;
+          if (netDeg > 180) netDeg -= 360;
+          if (netDeg <= -180) netDeg += 360;
+          verticalReplacements.push({
+            el,
+            offsetParent,
+            cx,
+            cy,
+            vRect,
+            netDeg,
+            cs
+          });
+        });
+
+        verticalReplacements.forEach((item) => {
+          const { el, offsetParent, cx, cy, vRect, netDeg, cs } = item;
+          const horiz = clonedDoc.createElement('div');
+          horiz.innerHTML = el.innerHTML;
+          const isNowrap = cs.whiteSpace === 'nowrap' && !/<br\s*\/?>/i.test(el.innerHTML || '');
+          horiz.style.position = 'absolute';
+          horiz.style.left = cx.toFixed(2) + 'px';
+          horiz.style.top = cy.toFixed(2) + 'px';
+          horiz.style.width = (isNowrap ? Math.max(40, Math.ceil(vRect.height + 28)) : Math.max(24, Math.ceil(vRect.height + 6))) + 'px';
+          horiz.style.transform = `translate(-50%, -50%) rotate(${netDeg}deg)`;
+          horiz.style.transformOrigin = 'center center';
+          horiz.style.writingMode = 'horizontal-tb';
+          horiz.style.whiteSpace = isNowrap ? 'nowrap' : (cs.whiteSpace || 'normal');
+          horiz.style.textAlign = 'center';
+          horiz.style.pointerEvents = 'none';
+          horiz.style.zIndex = (cs.zIndex && cs.zIndex !== 'auto') ? cs.zIndex : '15';
+          horiz.style.fontFamily = cs.fontFamily;
+          horiz.style.fontSize = cs.fontSize;
+          horiz.style.fontWeight = cs.fontWeight;
+          horiz.style.fontStyle = cs.fontStyle;
+          horiz.style.letterSpacing = cs.letterSpacing;
+          horiz.style.lineHeight = cs.lineHeight === 'normal' ? '1.25' : cs.lineHeight;
+          horiz.style.color = cs.color;
+          horiz.style.textTransform = cs.textTransform;
+          if (cs.textShadow && cs.textShadow !== 'none') horiz.style.textShadow = cs.textShadow;
+          if (cs.opacity && cs.opacity !== '1') horiz.style.opacity = cs.opacity;
+          const fs = parseFloat(cs.fontSize) || 12;
+          horiz.style.paddingBottom = Math.ceil(fs * 0.35 * 100) / 100 + 'px';
+          el.style.setProperty('visibility', 'hidden', 'important');
+          offsetParent.appendChild(horiz);
+        });
+      } catch (err) {}
+    }
+
+    function computeHighDpiDocumentScale(targetEl, requestedScale) {
+      const baseReq = Number(requestedScale) || 3;
+      try {
+        if (!targetEl || typeof targetEl.getBoundingClientRect !== 'function') {
+          return { scale: Math.max(baseReq, 3.5), normalizeMobileWidth: false, desiredDesktopWidth: 600 };
+        }
+        const rect = targetEl.getBoundingClientRect();
+        const w = rect.width || 600;
+        const h = rect.height || 800;
+        const isDocSurface =
+          targetEl.tagName === 'ARTICLE' ||
+          targetEl.classList.contains('kyc-protected-surface') ||
+          targetEl.classList.contains('sen-pp-spread') ||
+          targetEl.id.includes('passport') ||
+          targetEl.id.includes('somPass') ||
+          targetEl.id.includes('card') ||
+          targetEl.id.includes('Card') ||
+          targetEl.id.includes('Container');
+        if (!isDocSurface) {
+          return { scale: baseReq, normalizeMobileWidth: false, desiredDesktopWidth: w };
+        }
+        // Target crisp ~2160px wide print-quality output while staying fast & well within mobile browser canvas limits (~10M px)
+        let desiredW = w;
+        let normalizeMobileWidth = false;
+        const cs = window.getComputedStyle(targetEl);
+        const maxWNum = cs && cs.maxWidth && cs.maxWidth.endsWith('px') ? parseFloat(cs.maxWidth) : 0;
+        if (w > 120 && w < 520) {
+          normalizeMobileWidth = true;
+          desiredW = (maxWNum >= 500 && maxWNum <= 760) ? maxWNum : (targetEl.id.includes('ukraine') ? 540 : targetEl.id.includes('senegal') ? 660 : 600);
+        }
+        const effW = desiredW || 600;
+        const effH = h * (effW / Math.max(1, w));
+        let targetScale = Math.max(baseReq, 3.2, 2160 / effW);
+        const maxAreaScale = Math.sqrt(10000000 / Math.max(1, effW * effH));
+        targetScale = Math.min(targetScale, maxAreaScale, 4.5);
+        targetScale = Math.max(3, Math.round(targetScale * 100) / 100);
+        return { scale: targetScale, normalizeMobileWidth, desiredDesktopWidth: effW };
+      } catch (e) {
+        return { scale: Math.max(baseReq, 3.5), normalizeMobileWidth: false, desiredDesktopWidth: 600 };
+      }
+    }
+
     function installSynchronizedHtml2CanvasWrapper() {
       const currentFn = window.html2canvas;
       if (typeof currentFn !== 'function' || currentFn._kycSyncWrapped) {
@@ -2825,7 +3068,27 @@
         const execPromise = (async () => {
           const restore = await prepareElementForHtml2Canvas(targetEl);
           try {
-            const safeOpts = Object.assign({ useCORS: true, logging: false }, options || {});
+            const rawOpts = options || {};
+            const dpiInfo = computeHighDpiDocumentScale(targetEl, rawOpts.scale);
+            const resolvedScale = typeof dpiInfo === 'number' ? dpiInfo : dpiInfo.scale;
+            const userOnClone = typeof rawOpts.onclone === 'function' ? rawOpts.onclone : null;
+            const safeOpts = Object.assign({ useCORS: true, logging: false }, rawOpts, {
+              scale: resolvedScale
+            });
+            if (dpiInfo && dpiInfo.normalizeMobileWidth && !rawOpts.windowWidth) {
+              safeOpts.windowWidth = 1280;
+              safeOpts.windowHeight = Math.max(window.innerHeight || 900, 1000);
+            }
+            safeOpts.onclone = function (clonedDoc, clonedEl) {
+              if (userOnClone) {
+                try { userOnClone(clonedDoc, clonedEl); } catch (e) {}
+              }
+              let targetInClone = clonedEl;
+              if (!targetInClone && targetEl && targetEl.id) {
+                targetInClone = clonedDoc.getElementById(targetEl.id);
+              }
+              enhanceClonedTargetForSharpExport(clonedDoc, targetInClone, dpiInfo);
+            };
             return await origHtml2Canvas(targetEl, safeOpts);
           } finally {
             restore();
@@ -2889,12 +3152,10 @@
       window.__kycSessionUnlockedProducts[productKey] = true;
       if (
         productKey === 'somaliCertificate' ||
-        productKey === 'niraCertificate' ||
         productKey === 'certificateCard'
       ) {
         window.__kycUnlockedCertificateFrontInSession = true;
         window.__kycSessionUnlockedProducts.somaliCertificate = true;
-        window.__kycSessionUnlockedProducts.niraCertificate = true;
         window.__kycSessionUnlockedProducts.certificateCard = true;
       }
     }
@@ -3521,13 +3782,12 @@
       }
       const isCertRequest =
         productKey === 'somaliCertificate' ||
-        productKey === 'niraCertificate' ||
         productKey === 'certificateCard';
       if (isCertRequest && window.__kycUnlockedCertificateFrontInSession === true) {
         return true;
       }
       const grantLookupKeys = isCertRequest
-        ? [productKey, 'somaliCertificate', 'niraCertificate', 'certificateCard']
+        ? [productKey, 'somaliCertificate', 'certificateCard']
         : [productKey];
       let activeGrant = null;
       for (let i = 0; i < grantLookupKeys.length; i++) {
@@ -3595,7 +3855,6 @@
         const returnedIsCert =
           data &&
           (data.productKey === 'somaliCertificate' ||
-            data.productKey === 'niraCertificate' ||
             data.productKey === 'certificateCard');
         if (
           data &&
@@ -6408,11 +6667,11 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'somalia-somalicertificate-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)'
+          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)'
         },
         'somalia-niracertificate-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)'
+          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)'
         },
         'somalia-proofofaccount-view': {
           name: 'Salaam Somali Bank – E Statement (Bank Statement)',
@@ -6420,7 +6679,7 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'certificatecard-doc-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)'
+          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)'
         }
       };
 
@@ -6435,7 +6694,7 @@ var $ = window.$ || (id => document.getElementById(id));
           description = `Federal Republic of Nigeria · Senior School Certificate (Sample / Demo) Accepted by ${providerMeta.name}`;
         } else if (docType === 'somalicertificate' || docType === 'niracertificate' || docType === 'certificatecard') {
           name = 'Certificates';
-          description = 'All Certificates in One Place: High School Certificate (Front $1.50 / Back FREE), NIRA Certificate ($1.50) & PEFA Certificate ($1.50)';
+          description = 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)';
         } else if (countryKey === 'somalia' && docType === 'idcard') {
           name = 'Somali National Identity Card';
           description = 'Federal Republic of Somalia · Official Smart Polycarbonate National Identity Card (Waraqadda Aqoonsiga)';
@@ -9530,7 +9789,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution DR Congo passport PNG');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#fdf3ec', logging: false }).then(function (canvas) {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: '#fdf3ec', logging: false }).then(function (canvas) {
           const filename = 'drc-passport-' + (readDrcFields().passNo || 'specimen') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'DR Congo passport PNG generated successfully');
@@ -10019,7 +10278,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Bangladesh passport spread PNG');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
           const filename = 'bangladesh-passport-' + (readBgdFields().passNo || 'A06821716') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Bangladesh e-Passport PNG generated successfully');
@@ -10379,7 +10638,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution German passport spread PNG');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
           const filename = 'germany-passport-' + (readDeuFields().passNo || 'G28P5FV81') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'German Reisepass PNG generated successfully');
@@ -10803,7 +11062,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Canadian passport spread PNG');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
           const filename = 'canada-passport-' + (readCanFields().passNo || 'ZE001355') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Canadian Passport PNG generated successfully');
@@ -11188,7 +11447,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Ghana passport spread PNG');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
           const filename = 'ghana-passport-' + (readGhaFields().passNo || 'G2866330') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Ghanaian Passport PNG generated successfully');
@@ -12043,7 +12302,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Nepal passport spread PNG');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
           const filename = 'nepal-passport-' + (readNplFields().passNo || '12524139') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Nepal Passport PNG generated successfully');
@@ -12459,7 +12718,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Malawi Passport 2-page spread');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null }).then(canvas => {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: null }).then(canvas => {
           const filename = 'malawi-passport-' + (readMwiFields().passNo || 'MWA058787') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Malawi Passport PNG generated successfully');
@@ -12884,7 +13143,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Tanzania Passport 2-page spread');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null }).then(canvas => {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: null }).then(canvas => {
           const filename = 'tanzania-passport-' + (readTzaFields().passNo || 'TAE730067') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Tanzania Passport PNG generated successfully');
@@ -13319,7 +13578,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Cameroon Passport 2-page spread');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null }).then(canvas => {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: null }).then(canvas => {
           const filename = 'cameroon-passport-' + (readCmrFields().passNo || 'AA308607') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Cameroon Passport PNG generated successfully');
@@ -13798,7 +14057,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Guinea Passport 2-page spread');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null }).then(canvas => {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: null }).then(canvas => {
           const filename = 'guinea-passport-' + (readGinFields().passNo || 'G00194827') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Guinea Passport PNG generated successfully');
@@ -14276,7 +14535,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Ukraine Passport 2-page spread');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null }).then(canvas => {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: null }).then(canvas => {
           const filename = 'ukraine-passport-' + (readUkrFields().passNo || 'UE542819') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Ukraine Passport PNG generated successfully');
@@ -16688,7 +16947,7 @@ var $ = window.$ || (id => document.getElementById(id));
           return;
         }
         showToast('Generating PNG...', 'Rendering high-resolution Ethiopian passport spread PNG');
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: '#ffffff', logging: false }).then(function (canvas) {
           const filename = 'ethiopia-passport-' + (readEthFields().passNo || 'EP6442640') + '.png';
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           showToast('Ready!', 'Ethiopian Passport PNG generated successfully');
@@ -19580,18 +19839,22 @@ var $ = window.$ || (id => document.getElementById(id));
       svgEl.innerHTML = markup;
     }
 
+    let saPassBaseReadyPromise = null;
     function initSaPassBaseCanvas() {
-      if (saPassBaseCanvasReady) return;
+      if (saPassBaseCanvasReady) return Promise.resolve();
+      if (saPassBaseReadyPromise) return saPassBaseReadyPromise;
       const canvas = $('saPassBaseCanvas');
-      if (!canvas) return;
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = function() {
-        canvas.width = 720;
-        canvas.height = 902;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0, 720, 902);
+      if (!canvas) return Promise.resolve();
+      saPassBaseReadyPromise = new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onerror = function() { resolve(); };
+        img.onload = function() {
+          canvas.width = 720;
+          canvas.height = 902;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { resolve(); return; }
+          ctx.drawImage(img, 0, 0, 720, 902);
         const imgData = ctx.getImageData(0, 0, 720, 902);
         const d = imgData.data;
         const w = 720;
@@ -19653,8 +19916,12 @@ var $ = window.$ || (id => document.getElementById(id));
         }
         ctx.putImageData(imgData, 0, 0);
         saPassBaseCanvasReady = true;
-      };
-      img.src = '/assets/aistudio/image_02a4a299.png';
+        resolve();
+        };
+        img.src = '/assets/aistudio/image_02a4a299.png';
+      });
+      window.__saPassBaseReadyPromise = saPassBaseReadyPromise;
+      return saPassBaseReadyPromise;
     }
 
     function setSaPassViewMode(mode) {
@@ -23323,7 +23590,7 @@ ${$('ngaPassMrzLine2')?.textContent || 'B506210986NGA9412309M330725064841848001<
         showToast('Rendering...', 'Generating high-resolution UK Passport 2-page spread PNG');
         try {
           const canvas = await html2canvas(card, {
-            scale: 2,
+            scale: 4,
             useCORS: true,
             backgroundColor: null
           });
@@ -23815,7 +24082,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       if ($('somPreviewFullName')) $('somPreviewFullName').textContent = fullName;
     }
 
-    // Somalia Certificate Front-Side PNG Download (Paid $1.50 via Sifalo)
+    // Somalia Certificate Front-Side PNG Download (Paid $2.00 via Sifalo)
     async function downloadSomPNG(targetId, filename) {
       if (targetId === 'somalia-highschool-cert-back-card' || targetId === 'certcard-highschool-back-specimen') {
         return exportFreeCertBackPNG(targetId, filename || 'somaliland-high-school-certificate-back.png');
@@ -24434,21 +24701,25 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
     const defaultSomPassPhoto = '/assets/aistudio/images_9bd6b29a.png';
     let somPassCustomPhotoLoaded = false;
     let somPassBaseCanvasInitialized = false;
+    let somPassBaseReadyPromise = null;
 
     function initSomPassBaseCanvas() {
-      if (somPassBaseCanvasInitialized) return;
+      if (somPassBaseCanvasInitialized) return Promise.resolve();
+      if (somPassBaseReadyPromise) return somPassBaseReadyPromise;
       const canvas = $('somPassBaseCanvas');
-      if (!canvas) return;
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const w = img.naturalWidth || 720;
-        const h = img.naturalHeight || 941;
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.drawImage(img, 0, 0, w, h);
+      if (!canvas) return Promise.resolve();
+      somPassBaseReadyPromise = new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onerror = () => { resolve(); };
+        img.onload = () => {
+          const w = img.naturalWidth || 720;
+          const h = img.naturalHeight || 941;
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { resolve(); return; }
+          ctx.drawImage(img, 0, 0, w, h);
 
         // Interpolate vertical strips over horizontal variable text fields
         const clearHField = (x, y, bw, bh) => {
@@ -24511,8 +24782,12 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         clearHField(36, 841, 620, 20);
 
         somPassBaseCanvasInitialized = true;
-      };
-      img.src = '/assets/aistudio/image_309a7992.png';
+        resolve();
+        };
+        img.src = '/assets/aistudio/image_309a7992.png';
+      });
+      window.__somPassBaseReadyPromise = somPassBaseReadyPromise;
+      return somPassBaseReadyPromise;
     }
 
     const SOM_PASS_DOT_FONT = {
@@ -29404,7 +29679,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         const card = $(cardId);
         if (!card || typeof html2canvas !== 'function') return;
         if (typeof showToast === 'function') showToast('Generating PNG...', `Rendering high-resolution ${cfg.name} sample document`);
-        return html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null }).then(canvas => {
+        return html2canvas(card, { scale: 4, useCORS: true, backgroundColor: null }).then(canvas => {
           const filename = `${cfg.key}-${dtype}${side ? '-' + side : ''}.png`;
           triggerReliablePngDownload(canvas.toDataURL('image/png'), filename);
           if (typeof showToast === 'function') showToast('Ready!', `${cfg.name} PNG generated successfully`);
@@ -32797,7 +33072,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           <span id="wbBarDocName" class="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl max-w-full break-words leading-snug">Document Editor</span>
           <span id="wbBarUnlockStatusBadge" class="inline-flex items-center gap-1.5 font-bold text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl">
             <i class="fa-solid fa-lock text-amber-600"></i>
-            <span>Locked · $2.00</span>
+            <span>Locked · $3.00</span>
           </span>
         </div>
 
@@ -32833,7 +33108,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <h3 id="wbActiveDocDownloadCardTitle" class="text-sm sm:text-base font-extrabold text-[#0d2658] tracking-tight">📥 Download Passport</h3>
                 <span id="wbActiveDocDownloadCardStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold">
                   <i class="fa-solid fa-lock text-amber-600"></i>
-                  <span>Requires Access · $2.00 USD</span>
+                  <span>Requires Access · $3.00 USD</span>
                 </span>
               </div>
               <p id="wbActiveDocDownloadCardSub" class="text-xs font-medium text-slate-600">High-resolution PNG export for your configured document.</p>
@@ -32847,7 +33122,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           >
             <span class="text-base leading-none" aria-hidden="true">📥</span>
             <span id="wbActiveDocDownloadCardBtnLabel">Download Passport</span>
-            <span id="wbActiveDocDownloadCardBtnPrice" class="px-2.5 py-0.5 rounded-lg bg-slate-950/25 text-white border border-white/20 text-[11px] font-extrabold">🔒 $2.00</span>
+            <span id="wbActiveDocDownloadCardBtnPrice" class="px-2.5 py-0.5 rounded-lg bg-slate-950/25 text-white border border-white/20 text-[11px] font-extrabold">🔒 $3.00</span>
           </button>
         </div>
       </div>
@@ -34099,17 +34374,17 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <button type="button" onclick="randomizeSomaliaCertificate()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Certificate data">
                   <i class="fa-solid fa-shuffle"></i> Randomize
                 </button>
-                <span id="somCertHeaderPriceBadge" class="text-xs bg-emerald-50 text-emerald-800 font-extrabold px-2.5 py-1 rounded-full border border-emerald-200">$1.50 · CERTIFICATES</span>
+                <span id="somCertHeaderPriceBadge" class="text-xs bg-emerald-50 text-emerald-800 font-extrabold px-2.5 py-1 rounded-full border border-emerald-200">$2.00 · CERTIFICATES</span>
               </div>
             </div>
 
-            <!-- Clear Front Side ($1.50 Paid via Sifalo) vs Back Side (FREE) Pricing Banner -->
+            <!-- Clear Front Side ($2.00 General / $0.80 NIRA via Sifalo) vs Back Side (FREE) Pricing Banner -->
             <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white border border-slate-700 shadow-xs">
               <div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-white/10">
                 <i class="fa-solid fa-lock text-amber-300 text-xs"></i>
                 <div>
                   <div id="somCertBannerAccessLabel" class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Front Side Access</div>
-                  <div id="somCertBannerPriceValue" class="text-xs font-black text-amber-300">$1.50 USD · Sifalo Pay</div>
+                  <div id="somCertBannerPriceValue" class="text-xs font-black text-amber-300">$2.00 USD · Sifalo Pay</div>
                 </div>
               </div>
               <div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30">
@@ -34125,7 +34400,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5">
               <div class="flex items-center justify-between px-1">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Select Certificate Type:</span>
-                <span id="somCertSelectorPriceChip" class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">CERTIFICATES $1.50 · BACK SIDE FREE</span>
+                <span id="somCertSelectorPriceChip" class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">CERTIFICATES $2.00 · NIRA $0.80 · BACK FREE</span>
               </div>
               <div class="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-lg border border-slate-200 shadow-2xs">
                 <button type="button" id="btn-somcert-tpl-highschool" onclick="switchSomCertTemplate('highschool')" class="py-2 px-2 rounded-lg font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs">
@@ -34251,7 +34526,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 </div>
               </div>
 
-              <!-- Action Buttons: Front Side ($1.50 Paid via Sifalo) vs Back Side (FREE Direct Download) -->
+              <!-- Action Buttons: Front Side ($2.00 Paid via Sifalo) vs Back Side (FREE Direct Download) -->
               <div class="pt-3 border-t space-y-2">
                 <button type="button" onclick="downloadSomPNG('somalia-highschool-cert-card', 'somaliland-high-school-certificate-front.png')" class="w-full py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"><i class="fa-solid fa-file-arrow-down"></i>Save Front Side PNG</button>
                 <button type="button" data-free-back-download="true" onclick="exportFreeCertBackPNG('somalia-highschool-cert-back-card', 'somaliland-high-school-certificate-back.png')" class="w-full py-2.5 px-3 bg-teal-600 hover:bg-teal-700 text-white font-extrabold rounded-xl shadow-sm flex items-center justify-between gap-2 cursor-pointer transition-all border border-teal-400/40">
@@ -34421,7 +34696,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             <div class="w-full max-w-[780px] space-y-6">
               <!-- ================= 1. HIGH SCHOOL CERTIFICATE (SLNECB SECONDARY EDUCATION FRONT + BACK CERTIFICATION) ================= -->
               <div id="somHighSchoolCardContainer" class="w-full space-y-5">
-                <!-- Front Side ($1.50) vs Back Side (FREE) Switcher Bar -->
+                <!-- Front Side ($2.00) vs Back Side (FREE) Switcher Bar -->
                 <div class="w-full max-w-[660px] mx-auto bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
                     <button type="button" id="btn-hs-side-both" onclick="switchHighSchoolCertSide('both')" class="py-1.5 px-2.5 rounded-lg font-bold bg-slate-900 text-white shadow-xs cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1">
@@ -34430,7 +34705,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                     </button>
                     <button type="button" id="btn-hs-side-front" onclick="switchHighSchoolCertSide('front')" class="py-1.5 px-2.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1">
                       <i class="fa-solid fa-lock text-[10px]"></i>
-                      <span>Front Side ($1.50)</span>
+                      <span>Front Side ($2.00)</span>
                     </button>
                     <button type="button" id="btn-hs-side-back" onclick="switchHighSchoolCertSide('back')" class="py-1.5 px-2.5 rounded-lg font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer transition-all text-[11px] flex items-center justify-center gap-1">
                       <i class="fa-solid fa-circle-check text-teal-600 text-[10px]"></i>
@@ -34443,7 +34718,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                   </button>
                 </div>
 
-                <!-- Front Certificate Wrapper (Paid $1.50 via Sifalo · Protected Preview Before Payment) -->
+                <!-- Front Certificate Wrapper (Paid $2.00 via Sifalo · Protected Preview Before Payment) -->
                 <div id="somHsFrontPreviewSection" class="space-y-2">
                   <!-- Front Certificate (720 x 943) -->
                   <article id="somalia-highschool-cert-card" class="kyc-protected-surface relative w-full max-w-[660px] mx-auto bg-white rounded-none shadow-2xl border border-slate-300 text-[#222625] select-none overflow-hidden" style="aspect-ratio: 720 / 943; container-type: inline-size;">
@@ -47628,7 +47903,7 @@ EPSOM</div>
           </div>
           <div>
             <h2 id="kycSifaloPayTitle" class="text-lg font-extrabold tracking-tight text-[#0d2658]">Unlock Document Download</h2>
-            <p id="kycSifaloDocPriceLabel" class="text-xs font-bold text-emerald-700 mt-0.5">Passport — $2.00 USD</p>
+            <p id="kycSifaloDocPriceLabel" class="text-xs font-bold text-emerald-700 mt-0.5">Passport — $3.00 USD</p>
           </div>
         </div>
         <button type="button" onclick="closeSifaloPayModal(true)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Close payment modal">
@@ -47644,7 +47919,7 @@ EPSOM</div>
           </div>
           <button type="button" id="kycSifaloPayBtn" onclick="choosePaidCheckoutUnlock()" class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#16a34a] to-[#059669] hover:brightness-105 disabled:opacity-60 disabled:cursor-wait text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition cursor-pointer">
             <i class="fa-solid fa-lock-open"></i>
-            <span id="kycSifaloPayBtnLabel">Pay $2.00 with Sifalo Pay</span>
+            <span id="kycSifaloPayBtnLabel">Pay $3.00 with Sifalo Pay</span>
           </button>
           <button type="button" id="kycSifaloRecheckBtn" onclick="recheckLastSifaloOrderStatus()" class="hidden w-full min-h-[40px] px-4 py-2 rounded-xl border border-emerald-600/30 bg-white hover:bg-emerald-50 disabled:opacity-60 text-[#0d2658] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
             <i class="fa-solid fa-rotate"></i>
@@ -51230,14 +51505,14 @@ EPSOM</div>
       };
 
       const _productPriceLookup = {
-        passport: '$2.00',
-        nationalIdentity: '$1.50',
-        driverLicense: '$1.50',
-        proofOfAddress: '$1.00',
-        proofOfAccount: '$1.00',
-        somaliCertificate: '$1.50',
-        niraCertificate: '$1.50',
-        certificateCard: '$1.50'
+        passport: '$3.00',
+        nationalIdentity: '$2.00',
+        driverLicense: '$0.50',
+        proofOfAddress: '$0.50',
+        proofOfAccount: '$0.50',
+        somaliCertificate: '$2.00',
+        niraCertificate: '$0.80',
+        certificateCard: '$2.00'
       };
 
       let _isApplyingProtectionPass = false;
@@ -51321,12 +51596,12 @@ EPSOM</div>
           return true;
         }
         const productKey = resolveCardProductKey(cardEl);
-        const isCertProduct = (productKey === 'somaliCertificate' || productKey === 'niraCertificate' || productKey === 'certificateCard');
+        const isCertProduct = (productKey === 'somaliCertificate' || productKey === 'certificateCard');
         if (isCertProduct && window.__kycUnlockedCertificateFrontInSession === true) {
           return true;
         }
         const candidateKeys = isCertProduct
-          ? ['somaliCertificate', 'niraCertificate', 'certificateCard']
+          ? ['somaliCertificate', 'certificateCard']
           : [productKey];
 
         for (let i = 0; i < candidateKeys.length; i++) {
@@ -51553,7 +51828,7 @@ EPSOM</div>
           _productPriceLookup[productKey] ||
           (typeof getAuthoritativeDocumentPrice === 'function'
             ? getAuthoritativeDocumentPrice(productKey, id)
-            : '$2.00');
+            : '$3.00');
         const serialNumber = extractCardSerialNumber(cardEl);
 
         let side = 'front';
@@ -52692,7 +52967,7 @@ EPSOM</div>
           rawType: 'passport',
           productKey: 'passport',
           label: 'Passport',
-          price: '$2.00'
+          price: '$3.00'
         };
         const countryKey =
           (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
@@ -52844,13 +53119,13 @@ EPSOM</div>
               rawType: localDocCtx.rawDocType || 'passport',
               productKey: rawKey || 'passport',
               label: localDocCtx.label || 'Passport',
-              price: localDocCtx.price || '$2.00'
+              price: localDocCtx.price || '$3.00'
             }) ||
             (typeof getActiveUnlockDocSpec === 'function' ? getActiveUnlockDocSpec() : {
               rawType: 'passport',
               productKey: 'passport',
               label: 'Passport',
-              price: '$2.00'
+              price: '$3.00'
             });
 
           const restorePayload = {
