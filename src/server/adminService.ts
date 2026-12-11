@@ -538,7 +538,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'passport',
       name: 'Passport',
       categoryLabel: 'Biometric e-Passport (ICAO Doc 9303)',
-      priceUsd: '3.00',
+      priceUsd: '2.00',
       description: 'Official machine-readable biometric passport data page & full spread specimen.',
       icon: 'fa-solid fa-passport',
       enabled: true,
@@ -550,7 +550,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'nationalIdentity',
       name: 'National Identity Card',
       categoryLabel: 'Government National ID Card',
-      priceUsd: '2.00',
+      priceUsd: '1.00',
       description: 'Polycarbonate dual-sided national identity card with MRZ & biometric chip.',
       icon: 'fa-solid fa-id-card',
       enabled: true,
@@ -562,7 +562,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'nationalIdentity',
       name: 'Kenya National Identity Card',
       categoryLabel: 'Kenya Maisha Namba National ID Card',
-      priceUsd: '2.00',
+      priceUsd: '1.00',
       description: 'Republic of Kenya Maisha Namba dual-sided smart National Identity Card.',
       icon: 'fa-solid fa-id-card',
       enabled: true,
@@ -609,9 +609,9 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       docType: 'somalicertificate',
       productKey: 'somaliCertificate',
       name: 'Certificates',
-      categoryLabel: 'High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)',
+      categoryLabel: 'High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)',
       priceUsd: '2.00',
-      description: 'Unified Certificates hub: High School Secondary Education Certificate (Front $2.00 / Back FREE), NIRA Certificate of Identity ($0.80 standalone) & PEFA Certificate ($2.00).',
+      description: 'Unified Certificates hub: High School Secondary Education Certificate (Front $2.00 / Back FREE), NIRA Certificate of Identity ($0.50 standalone) & PEFA Certificate ($2.00).',
       icon: 'fa-solid fa-certificate',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.somalicertificate },
@@ -622,8 +622,8 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'niraCertificate',
       name: 'NIRA Certificate',
       categoryLabel: 'NIRA Certificate of Identity (Shahaadada Aqoonsiga)',
-      priceUsd: '0.80',
-      description: 'Federal Republic of Somalia NIRA Certificate of Identity ($0.80 USD · standalone NIRA pricing inside the Certificates hub).',
+      priceUsd: '0.50',
+      description: 'Federal Republic of Somalia NIRA Certificate of Identity ($0.50 USD · standalone NIRA pricing inside the Certificates hub).',
       icon: 'fa-solid fa-file-shield',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.niracertificate },
@@ -1222,14 +1222,14 @@ export class KycAdminService {
             }
           }
           const authoritativeDocPriceMap: Record<string, string> = {
-            passport: '3.00',
-            idcard: '2.00',
-            nationalid: '2.00',
+            passport: '2.00',
+            idcard: '1.00',
+            nationalid: '1.00',
             driverlicense: '0.50',
             refugeecard: '0.50',
             proofofaccount: '0.50',
             somalicertificate: '2.00',
-            niracertificate: '0.80',
+            niracertificate: '0.50',
             certificatecard: '2.00',
           };
           const normalizedDocs = Array.from(persistedDocMap.values()).map((doc) => {
@@ -1242,13 +1242,13 @@ export class KycAdminService {
               name: doc.docType === 'somalicertificate' ? 'Certificates' : doc.name,
               categoryLabel:
                 doc.docType === 'somalicertificate'
-                  ? 'High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)'
+                  ? 'High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)'
                   : doc.categoryLabel,
               description:
                 doc.docType === 'somalicertificate'
-                  ? 'Unified Certificates hub: High School Secondary Education Certificate (Front $2.00 / Back FREE), NIRA Certificate of Identity ($0.80 standalone) & PEFA Certificate ($2.00).'
+                  ? 'Unified Certificates hub: High School Secondary Education Certificate (Front $2.00 / Back FREE), NIRA Certificate of Identity ($0.50 standalone) & PEFA Certificate ($2.00).'
                   : doc.docType === 'niracertificate'
-                  ? 'Federal Republic of Somalia NIRA Certificate of Identity ($0.80 USD · standalone NIRA pricing inside the Certificates hub).'
+                  ? 'Federal Republic of Somalia NIRA Certificate of Identity ($0.50 USD · standalone NIRA pricing inside the Certificates hub).'
                   : doc.description,
               priceUsd: authoritativeDocPriceMap[doc.docType] || doc.priceUsd,
               previewProtectedArea: isCertDoc

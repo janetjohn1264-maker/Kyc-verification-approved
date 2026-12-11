@@ -147,13 +147,15 @@ const CUSTOMER_PLAN_INTENT_COOKIE_NAME = 'kyc_customer_plan_intent';
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_AUTH_FAILURES_PER_WINDOW = 10;
 
+const EPHEMERAL_CUSTOMER_SIGNING_SECRET = crypto.randomBytes(32).toString('hex');
+
 function getCustomerSigningSecret(): Buffer {
   const seed = (
     process.env.KYC_CUSTOMER_SECRET ||
     process.env.SIFALO_WEBHOOK_SECRET ||
     process.env.SIFALO_API_KEY ||
     process.env.SIFALO_API_USER ||
-    'kycapproved-customer-auth-signing-key-v1'
+    EPHEMERAL_CUSTOMER_SIGNING_SECRET
   ).trim();
   return crypto.createHash('sha256').update(`kycapproved:customer-auth:${seed}`).digest();
 }
@@ -241,7 +243,7 @@ function buildAuthoritativePendingPlanView(
     amountCents: spec.amountCents,
     amountUsd: spec.amountUsdString,
     formattedPrice: spec.formattedPrice,
-    displayPrice: isPlan ? (isMonthly ? '$12/month' : '$55') : spec.formattedPrice,
+    displayPrice: isPlan ? (isMonthly ? '$9.80/month' : '$20.00') : spec.formattedPrice,
     currency: 'USD',
     countryKey: isPlan ? 'global' : cleanSlug(extra?.countryKey, 'kenya'),
     providerKey: isPlan ? 'paypal' : cleanSlug(extra?.providerKey, 'paypal'),
@@ -799,7 +801,7 @@ export class KycCustomerService {
 
     let oneTimeStatusLabel = 'Not Active';
     if (oneTimeActive) {
-      oneTimeStatusLabel = 'Active — Permanent One-Time Access ($55 USD)';
+      oneTimeStatusLabel = 'Active — Permanent One-Time Access ($20.00 USD)';
     } else if (customer.oneTimeAccess.status === 'REVOKED') {
       oneTimeStatusLabel = 'Revoked / Refunded';
     }
@@ -827,11 +829,11 @@ export class KycCustomerService {
 
     let accessStatusLabel = 'Standard Account (No Active Plan)';
     if (oneTimeActive && monthlyActive) {
-      accessStatusLabel = 'Active — One-Time Access ($55) & Monthly Access ($12/month)';
+      accessStatusLabel = 'Active — One-Time Access ($20.00) & Monthly Access ($9.80/month)';
     } else if (oneTimeActive) {
-      accessStatusLabel = 'Active — One-Time Access ($55)';
+      accessStatusLabel = 'Active — One-Time Access ($20.00)';
     } else if (monthlyActive) {
-      accessStatusLabel = 'Active — Monthly Access ($12/month)';
+      accessStatusLabel = 'Active — Monthly Access ($9.80/month)';
     } else if (customer.monthlyAccess.status === 'EXPIRED') {
       accessStatusLabel = 'Expired — Monthly Access Plan Expired';
     }
@@ -849,7 +851,7 @@ export class KycCustomerService {
         status: customer.oneTimeAccess.status,
         active: oneTimeActive,
         statusLabel: oneTimeStatusLabel,
-        priceLabel: '$55 USD (One-Time)',
+        priceLabel: '$20.00 USD (One-Time)',
         activatedAt: customer.oneTimeAccess.activatedAt,
         revokedAt: customer.oneTimeAccess.revokedAt,
         orderId: customer.oneTimeAccess.orderId,
@@ -858,7 +860,7 @@ export class KycCustomerService {
         status: customer.monthlyAccess.status,
         active: monthlyActive,
         statusLabel: monthlyStatusLabel,
-        priceLabel: '$12/month USD',
+        priceLabel: '$9.80/month USD',
         activatedAt: customer.monthlyAccess.activatedAt,
         expiresAt: customer.monthlyAccess.expiresAt,
         expiresAtMs: customer.monthlyAccess.expiresAtMs,
@@ -1212,7 +1214,7 @@ export class KycCustomerService {
 
   /**
    * Evaluates whether the request comes from an authenticated customer with active server-verified
-   * One-Time Access ($55) or active, non-expired Monthly Access ($12/month).
+   * One-Time Access ($20.00) or active, non-expired Monthly Access ($9.80/month).
    */
   public evaluateCustomerPaidAccess(req: Request): {
     authorized: boolean;
@@ -1248,7 +1250,7 @@ export class KycCustomerService {
         email: customer.email,
         activePlan: 'oneTimeAccess',
         label: 'One-Time Access',
-        formattedPrice: '$55.00',
+        formattedPrice: AUTHORITATIVE_PRODUCT_PRICING.oneTimeAccess.formattedPrice,
         orderId: customer.oneTimeAccess.orderId,
         sid: customer.oneTimeAccess.providerSid,
         // Permanent access (represented as 10 years ahead for client TTL checks while validated on every request)
@@ -1267,7 +1269,7 @@ export class KycCustomerService {
         email: customer.email,
         activePlan: 'monthlyAccess',
         label: 'Monthly Access',
-        formattedPrice: '$12.00',
+        formattedPrice: AUTHORITATIVE_PRODUCT_PRICING.monthlyAccess.formattedPrice,
         orderId: customer.monthlyAccess.orderId,
         sid: customer.monthlyAccess.providerSid,
         expiresAtMs: customer.monthlyAccess.expiresAtMs,
@@ -1586,7 +1588,7 @@ export class KycCustomerService {
       if (!productKey) {
         return res.status(400).json({
           ok: false,
-          error: 'Invalid access plan selected. Please choose One-Time Access ($55) or Monthly Access ($12/month).',
+          error: 'Invalid access plan selected. Please choose One-Time Access ($20.00) or Monthly Access ($9.80/month).',
         });
       }
 

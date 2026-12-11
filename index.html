@@ -1458,19 +1458,19 @@
       passport: {
         productKey: 'passport',
         label: 'Passport',
-        price: '$3.00',
+        price: '$2.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       idcard: {
         productKey: 'nationalIdentity',
         label: 'National Identity Card',
-        price: '$2.00',
+        price: '$1.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       nationalid: {
         productKey: 'nationalIdentity',
         label: 'Kenya National Identity Card',
-        price: '$2.00',
+        price: '$1.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       driverlicense: {
@@ -1500,8 +1500,8 @@
       niracertificate: {
         productKey: 'niraCertificate',
         label: 'NIRA Certificate',
-        price: '$0.80',
-        methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
+        price: '$0.50',
+        methodsText: 'EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet (Mobile Money)'
       },
       certificatecard: {
         productKey: 'certificateCard',
@@ -1512,13 +1512,13 @@
       onetimeaccess: {
         productKey: 'oneTimeAccess',
         label: 'One-Time Access',
-        price: '$55.00',
+        price: '$20.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       },
       monthlyaccess: {
         productKey: 'monthlyAccess',
         label: 'Monthly Access',
-        price: '$12.00',
+        price: '$9.80',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       }
     };
@@ -1533,7 +1533,7 @@
         sub === 'somalia-nira-certificate-card' ||
         sub.includes('nira-certificate')
       ) {
-        return '$0.80';
+        return '$0.50';
       }
       if (
         k === 'somalicertificate' ||
@@ -1542,13 +1542,13 @@
       ) {
         return '$2.00';
       }
-      if (k === 'passport') return '$3.00';
+      if (k === 'passport') return '$2.00';
       if (
         k === 'nationalidentity' ||
         k === 'nationalid' ||
         k === 'idcard'
       ) {
-        return '$2.00';
+        return '$1.00';
       }
       if (
         k === 'driverlicense' ||
@@ -1558,9 +1558,9 @@
       ) {
         return '$0.50';
       }
-      if (k === 'onetimeaccess') return '$55.00';
-      if (k === 'monthlyaccess') return '$12.00';
-      return '$3.00';
+      if (k === 'onetimeaccess') return '$20.00';
+      if (k === 'monthlyaccess') return '$9.80';
+      return '$2.00';
     }
     window.getAuthoritativeDocumentPrice = getAuthoritativeDocumentPrice;
 
@@ -2098,7 +2098,7 @@
         (nigCertEl && !nigCertEl.classList.contains('hidden') && typeof currentCountry === 'string' && currentCountry === 'nigeria')
       );
 
-      // Distinguish NIRA Certificate template ($0.80 standalone) vs General Certificates ($2.00)
+      // Distinguish NIRA Certificate template ($0.50 standalone) vs General Certificates ($2.00)
       if (!explicitFormOverride && rawType === 'somalicertificate' && !isNigCertViewActive) {
         const niraContainer = document.getElementById('somNiraCertCardContainer');
         const isNiraSelected =
@@ -2368,7 +2368,7 @@
           typeof activeSomCertTemplate === 'string' && activeSomCertTemplate === 'nira';
         if (somCertHeaderPriceBadge) {
           somCertHeaderPriceBadge.textContent = isNiraTplActive
-            ? '$0.80 · NIRA CERTIFICATE'
+            ? '$0.50 · NIRA CERTIFICATE'
             : '$2.00 · CERTIFICATES';
         }
         if (somCertBannerAccessLabel) {
@@ -2378,7 +2378,7 @@
         }
         if (somCertBannerPriceValue) {
           somCertBannerPriceValue.textContent = isNiraTplActive
-            ? '$0.80 USD · Sifalo Pay'
+            ? '$0.50 USD · Sifalo Pay'
             : '$2.00 USD · Sifalo Pay';
         }
 
@@ -2435,8 +2435,8 @@
         if (oneTimeUnlocked || monthlyUnlocked) {
           const activePlan = oneTimeUnlocked ? oneTimeEntry : monthlyEntry;
           const planTitle = oneTimeUnlocked
-            ? 'One-Time Access ($55 USD) — Payment Verified by Sifalo Pay'
-            : 'Monthly Access ($12/month USD) — Payment Verified by Sifalo Pay';
+            ? 'One-Time Access ($20.00 USD) — Payment Verified by Sifalo Pay'
+            : 'Monthly Access ($9.80/month USD) — Payment Verified by Sifalo Pay';
           const orderRef = activePlan && activePlan.orderId ? `Order ${activePlan.orderId}` : '';
           const sidRef = activePlan && activePlan.sid ? `Transaction SID: ${activePlan.sid}` : '';
           const refParts = [orderRef, sidRef].filter(Boolean).join(' · ');
@@ -3317,6 +3317,8 @@
       'downloadDeuPassPNG',
       'downloadCanPassPNG',
       'downloadGhaPassPNG',
+      'downloadCmrPassPNG',
+      'downloadGinPassPNG',
       'downloadNplPassPNG',
       'downloadMwiPassPNG',
       'downloadTzaPassPNG',
@@ -3711,7 +3713,7 @@
         rawType: normalizedKey.toLowerCase(),
         productKey: normalizedKey,
         label: normalizedKey === 'monthlyAccess' ? 'Monthly Access' : 'One-Time Access',
-        price: normalizedKey === 'monthlyAccess' ? '$12.00' : '$55.00',
+        price: normalizedKey === 'monthlyAccess' ? '$9.80' : '$20.00',
         methodsText: 'Visa, Mastercard, EVC Plus / Waafi, eDahab, Zaad, SAHAL & Premier Wallet'
       };
       if (
@@ -3783,18 +3785,9 @@
     }
 
     async function authorizeServerPaidUnlock(productKey, consumeUnlock = false) {
-      if (
-        window.__kycSessionUnlockedProducts &&
-        window.__kycSessionUnlockedProducts[productKey] === true
-      ) {
-        return true;
-      }
       const isCertRequest =
         productKey === 'somaliCertificate' ||
         productKey === 'certificateCard';
-      if (isCertRequest && window.__kycUnlockedCertificateFrontInSession === true) {
-        return true;
-      }
       const grantLookupKeys = isCertRequest
         ? [productKey, 'somaliCertificate', 'certificateCard']
         : [productKey];
@@ -4755,41 +4748,36 @@
         }
 
         if (!hasValidAdminTestAuth) {
-          // Check if already unlocked in the current verified session
-          if (isProductUnlockedInUi(docSpec.productKey)) {
-            hasValidPaidUnlock = true;
-          } else {
-            // Check customer authentication BEFORE sending the user to Sifalo Pay
-            const isCustomerLoggedIn =
-              typeof window.__kycIsCustomerAuthenticated === 'function' &&
-              window.__kycIsCustomerAuthenticated();
+          // Check customer authentication BEFORE allowing downloads or starting Sifalo Pay checkout
+          const isCustomerLoggedIn =
+            typeof window.__kycIsCustomerAuthenticated === 'function' &&
+            window.__kycIsCustomerAuthenticated();
 
-            if (!isCustomerLoggedIn) {
-              _isSifaloAuthorizingInFlight = false;
-              setSavePngButtonState(clickedBtn, 'idle');
-              if (typeof window.__kycPromptLoginForDocumentDownload === 'function') {
-                await window.__kycPromptLoginForDocumentDownload({
-                  docSpec,
-                  clickedBtn,
-                  actionDescriptor
-                });
-                return;
-              }
+          if (!isCustomerLoggedIn) {
+            _isSifaloAuthorizingInFlight = false;
+            setSavePngButtonState(clickedBtn, 'idle');
+            if (typeof window.__kycPromptLoginForDocumentDownload === 'function') {
+              await window.__kycPromptLoginForDocumentDownload({
+                docSpec,
+                clickedBtn,
+                actionDescriptor
+              });
+              return;
             }
-
-            // If initial page-load session verification is still in flight, wait up to 1500ms
-            if (!_kycSessionStatusResolved && _kycSessionStatusPromise) {
-              try {
-                await Promise.race([
-                  _kycSessionStatusPromise,
-                  new Promise((r) => setTimeout(r, 1500))
-                ]);
-              } catch (e) {}
-            }
-
-            // Verify with the server whether this authenticated customer or session has active access or a valid payment authorization
-            hasValidPaidUnlock = await authorizeServerPaidUnlock(docSpec.productKey, false);
           }
+
+          // If initial page-load session verification is still in flight, wait up to 1500ms
+          if (!_kycSessionStatusResolved && _kycSessionStatusPromise) {
+            try {
+              await Promise.race([
+                _kycSessionStatusPromise,
+                new Promise((r) => setTimeout(r, 1500))
+              ]);
+            } catch (e) {}
+          }
+
+          // Always verify with the server whether this authenticated customer or session has active access or a valid payment authorization
+          hasValidPaidUnlock = await authorizeServerPaidUnlock(docSpec.productKey, false);
         }
       } finally {
         _isSifaloAuthorizingInFlight = false;
@@ -6676,11 +6664,11 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'somalia-somalicertificate-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)'
+          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)'
         },
         'somalia-niracertificate-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)'
+          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)'
         },
         'somalia-proofofaccount-view': {
           name: 'Salaam Somali Bank – E Statement (Bank Statement)',
@@ -6688,7 +6676,7 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'certificatecard-doc-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)'
+          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)'
         }
       };
 
@@ -6703,7 +6691,7 @@ var $ = window.$ || (id => document.getElementById(id));
           description = `Federal Republic of Nigeria · Senior School Certificate (Sample / Demo) Accepted by ${providerMeta.name}`;
         } else if (docType === 'somalicertificate' || docType === 'niracertificate' || docType === 'certificatecard') {
           name = 'Certificates';
-          description = 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.80) & PEFA Certificate ($2.00)';
+          description = 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)';
         } else if (countryKey === 'somalia' && docType === 'idcard') {
           name = 'Somali National Identity Card';
           description = 'Federal Republic of Somalia · Official Smart Polycarbonate National Identity Card (Waraqadda Aqoonsiga)';
@@ -30095,290 +30083,29 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
 
   <!-- ================= HERO SECTION & PROVIDERS SHOWCASE ================= -->
   <section id="hero-section" class="no-print relative overflow-x-hidden bg-white">
-    <!-- Atmospheric Promotional Top Hero Band (Bright Blue Sky, Left Waterfront City & Plant, Glowing Ocean & Golden Oak Desk) -->
-    <div class="kyc-hero-promo-bg relative overflow-hidden pt-4 sm:pt-5 lg:pt-6 pb-0 px-3 sm:px-6 lg:px-8">
-      <!-- Bright Edge & Corner Sunburst Atmospheric Lighting + Diagonal Sunbeams -->
-      <div aria-hidden="true" class="kyc-hero-sunbeam-left pointer-events-none absolute top-0 left-0 w-72 h-72 sm:w-96 sm:h-96 opacity-90"></div>
-      <div aria-hidden="true" class="kyc-hero-sunbeam-right pointer-events-none absolute top-0 right-0 w-72 h-72 sm:w-96 sm:h-96 opacity-90"></div>
-      <div aria-hidden="true" class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-white/85 blur-3xl"></div>
-      <div aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-white/85 blur-3xl"></div>
-      <!-- Soft Horizon Clouds & Ocean Luminosity -->
-      <div aria-hidden="true" class="pointer-events-none absolute top-[28%] left-[12%] w-[420px] h-[140px] rounded-full bg-white/60 blur-3xl"></div>
-      <div aria-hidden="true" class="pointer-events-none absolute top-[31%] right-[10%] w-[440px] h-[135px] rounded-full bg-white/55 blur-3xl"></div>
-      <div aria-hidden="true" class="kyc-hero-ocean-caustics pointer-events-none absolute inset-x-0 top-[46%] bottom-[82px]"></div>
-      <!-- Crisp Left Waterfront City Skyline & Green Plant Backdrop -->
-      <div aria-hidden="true" class="kyc-hero-skyline-left pointer-events-none absolute left-0 bottom-[132px] sm:bottom-[142px] lg:bottom-[154px] w-[140px] sm:w-[190px] lg:w-[210px] xl:w-[230px] h-[330px] sm:h-[440px] lg:h-[485px] xl:h-[525px] z-[8] opacity-95"></div>
-      <!-- Unified Warm Sunlit Golden Oak Wooden Tabletop Extending Behind Desk, Mug, Laptop & Facebook Verified Card -->
-      <div aria-hidden="true" class="kyc-hero-desk-surface pointer-events-none absolute inset-x-0 bottom-[34px] sm:bottom-[44px] h-[96px] sm:h-[112px] lg:h-[124px] z-[15]"></div>
-
-      <div id="homepage-hero-content" class="max-w-[1160px] mx-auto relative z-10">
-        <!-- ================= TOP PROMOTIONAL HEADLINE, SUBTITLE, 3 BENEFITS & MAIN CTA ================= -->
-        <div class="text-center max-w-5xl mx-auto">
-          <!-- 1. Main Headline ("Get Your KYC" + "Verification Approved") -->
-          <h1 class="font-black tracking-tight leading-[1.0]">
-            <span class="kyc-hero-title-white block text-[2.45rem] sm:text-6xl lg:text-[4.65rem] xl:text-[5.2rem] font-black">
-              Get Your KYC
-            </span>
-            <span class="kyc-hero-title-gold block text-[2.1rem] sm:text-[3.35rem] lg:text-[4.2rem] xl:text-[4.65rem] font-black mt-0.5 sm:mt-1">
-              Verification Approved
-            </span>
-          </h1>
-
-          <!-- 2. Rounded Royal-Blue Subtitle Banner -->
-          <div class="mt-2 sm:mt-2.5">
-            <div class="kyc-hero-royal-pill inline-flex items-center justify-center px-6 sm:px-12 lg:px-16 py-2 sm:py-2.5 lg:py-2.5 rounded-full text-white font-extrabold text-[0.95rem] sm:text-2xl lg:text-[1.78rem] tracking-tight">
-              Global Virtual Accounts &amp; KYC Services
-            </div>
-          </div>
-
-          <!-- 3. Three Horizontally Aligned Benefit Indicators -->
-          <div class="mt-2.5 sm:mt-3 flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-4 lg:gap-x-5 gap-y-1.5 text-[0.82rem] sm:text-lg lg:text-[1.28rem] font-extrabold text-[#041948] drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)]">
-            <span class="inline-flex items-center gap-1.5 sm:gap-2.5">
-              <span class="kyc-hero-benefit-check w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full text-white inline-flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-check text-xs sm:text-sm font-black"></i>
-              </span>
-              <span>Fast Verification</span>
-            </span>
-            <span class="text-[#0a2768]/60 font-black text-sm sm:text-xl">|</span>
-            <span class="inline-flex items-center gap-1.5 sm:gap-2.5">
-              <span class="kyc-hero-benefit-check w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full text-white inline-flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-check text-xs sm:text-sm font-black"></i>
-              </span>
-              <span>Secure &amp; Reliable</span>
-            </span>
-            <span class="text-[#0a2768]/60 font-black text-sm sm:text-xl">|</span>
-            <span class="inline-flex items-center gap-1.5 sm:gap-2.5">
-              <span class="kyc-hero-benefit-check w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full text-white inline-flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-check text-xs sm:text-sm font-black"></i>
-              </span>
-              <span>Worldwide Access</span>
-            </span>
-          </div>
-
-          <!-- 4. Large Glowing Green Main CTA + Website Address Pill Beside It -->
-          <div class="mt-3 sm:mt-3.5 lg:mt-3 lg:pl-[19%] xl:pl-[21%] flex flex-wrap items-center justify-center gap-3 sm:gap-4 relative z-30">
-            <button type="button" onclick="setWorkflowViewStep('accounts')" class="kyc-hero-cta-glossy inline-flex items-center justify-center gap-3 px-8 sm:px-11 lg:px-12 py-2.5 sm:py-3 lg:py-3 rounded-full text-white font-extrabold text-lg sm:text-2xl lg:text-[1.58rem] tracking-tight transition-transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
-              <span>Get Started Now</span>
-              <i class="fa-solid fa-arrow-right text-base sm:text-xl"></i>
-            </button>
-
-            <div class="kyc-hero-royal-pill inline-flex items-center gap-2 px-4 sm:px-5 lg:px-6 py-2 sm:py-2.5 lg:py-2.5 rounded-full text-white font-extrabold text-xs sm:text-base lg:text-[1.04rem]">
-              <i class="fa-solid fa-globe text-sky-200 text-sm sm:text-lg"></i>
-              <span class="tracking-wide">www.kycapproved.online</span>
-            </div>
-          </div>
+    <!-- Promotional Top Hero Band -->
+    <div class="kyc-hero-promo-bg relative overflow-hidden pt-5 sm:pt-7 lg:pt-8 pb-10 sm:pb-12 px-3 sm:px-6 lg:px-8">
+      <div id="homepage-hero-content" class="max-w-[1160px] mx-auto relative z-10 flex flex-col items-center">
+        <div class="w-full max-w-[460px] sm:max-w-[520px] lg:max-w-[580px] xl:max-w-[620px] mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_24px_60px_-15px_rgba(4,24,78,0.48)] border-2 border-white/60 bg-[#0b6be0]">
+          <img
+            src="/assets/aistudio/file_000000004a3c8246949d601873fdefa1_214afe2d.png"
+            alt="KycApproved - Get Your KYC Verification Approved"
+            width="1024"
+            height="1536"
+            class="w-full h-auto block object-contain select-none"
+          />
         </div>
 
-        <!-- ================= MAIN HERO STAGE: PERSON + GLOBE + 8 VIRTUAL ACCOUNT BADGES + 3 RIGHT PROMO BADGES + FACEBOOK VERIFIED ================= -->
-        <div class="mt-4 sm:mt-5 lg:-mt-1 xl:-mt-2 relative w-full lg:h-[550px] xl:h-[595px] flex flex-col items-center lg:block">
+        <!-- Main Hero CTA & Website Pill -->
+        <div class="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4 relative z-30">
+          <button type="button" onclick="setWorkflowViewStep('accounts')" class="kyc-hero-cta-glossy inline-flex items-center justify-center gap-3 px-8 sm:px-11 lg:px-12 py-2.5 sm:py-3 lg:py-3 rounded-full text-white font-extrabold text-lg sm:text-2xl lg:text-[1.58rem] tracking-tight transition-transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+            <span>Get Started Now</span>
+            <i class="fa-solid fa-arrow-right text-base sm:text-xl"></i>
+          </button>
 
-          <!-- A. LARGE GLOWING DIGITAL GLOBE + VERIFIED SHIELD + 8 FLOATING VIRTUAL ACCOUNT PROVIDERS -->
-          <div class="order-1 lg:absolute lg:left-[33%] xl:left-[34%] lg:top-[2px] xl:top-[0px] relative w-[316px] h-[282px] sm:w-[445px] sm:h-[395px] lg:w-[470px] lg:h-[395px] xl:w-[515px] xl:h-[425px] flex items-center justify-center select-none z-[25] mx-auto">
-            <!-- Luminous Cyan/Blue Energy Aura Behind Globe -->
-            <div aria-hidden="true" class="pointer-events-none absolute inset-[12%] rounded-full bg-gradient-to-tr from-[#0284c7]/70 via-[#38bdf8]/82 to-[#e0f2fe]/90 blur-2xl"></div>
-
-            <!-- Glowing Orbital Network Lines & Particles SVG Behind Provider Badges -->
-            <svg viewBox="0 0 560 520" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full z-10">
-              <!-- Outer Dashed Cyber Orbit Ring & Tilted Network Ellipses -->
-              <circle cx="280" cy="260" r="214" stroke="#e0f2fe" stroke-width="1.6" stroke-dasharray="6 6" fill="none" opacity="0.88" />
-              <ellipse cx="280" cy="260" rx="236" ry="88" transform="rotate(-18 280 260)" stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.74" />
-              <ellipse cx="280" cy="260" rx="232" ry="84" transform="rotate(18 280 260)" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="7 5" fill="none" opacity="0.74" />
-
-              <!-- Glowing Network Rays Connecting Center Globe to 8 Floating Provider Badges -->
-              <g stroke="#ffffff" stroke-width="2" stroke-opacity="0.9">
-                <line x1="280" y1="260" x2="145" y2="74" />
-                <line x1="280" y1="260" x2="415" y2="74" />
-                <line x1="280" y1="260" x2="62" y2="215" />
-                <line x1="280" y1="260" x2="498" y2="215" />
-                <line x1="280" y1="260" x2="92" y2="355" />
-                <line x1="280" y1="260" x2="468" y2="355" />
-                <line x1="280" y1="260" x2="202" y2="458" />
-                <line x1="280" y1="260" x2="358" y2="458" />
-              </g>
-
-              <!-- Sparkling Light Particles Around Globe -->
-              <circle cx="280" cy="40" r="4" fill="#ffffff" />
-              <circle cx="152" cy="142" r="3.5" fill="#bae6fd" />
-              <circle cx="408" cy="142" r="3.5" fill="#bae6fd" />
-              <circle cx="132" cy="410" r="4" fill="#ffffff" />
-              <circle cx="428" cy="410" r="4" fill="#ffffff" />
-              <circle cx="280" cy="474" r="4.5" fill="#ffffff" />
-            </svg>
-
-            <!-- Large Glowing Digital Earth Globe & Prominent Green "Verified" Shield -->
-            <div class="relative z-[15] w-[72%] h-[72%] flex items-center justify-center pointer-events-none">
-              <img
-                src="/assets/aistudio/hero_digital_globe.png"
-                alt="Global KYC Verification Digital Globe with Green Verified Shield"
-                class="w-full h-full object-contain drop-shadow-[0_18px_36px_rgba(2,132,199,0.75)]"
-              />
-              <span class="sr-only">Verified</span>
-            </div>
-
-            <!-- 8 Circular Floating Virtual Account Provider Badges Arranged Around the Globe -->
-            <!-- 1. Top-Left: PayPal -->
-            <div data-hero-va-badge="paypal" onclick="selectWorkflowAccount('paypal')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('paypal')" title="PayPal" aria-label="PayPal" class="kyc-hero-badge-node animate-float-slow absolute top-[2%] left-[15.5%] w-[62px] h-[62px] sm:w-[82px] sm:h-[82px] lg:w-[84px] lg:h-[84px] xl:w-[92px] xl:h-[92px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
-              <img src="/assets/aistudio/hero_paypal_logo.png" alt="PayPal" class="w-[46px] h-[46px] sm:w-[62px] sm:h-[62px] lg:w-[64px] lg:h-[64px] xl:w-[70px] xl:h-[70px] object-contain select-none pointer-events-none" />
-            </div>
-
-            <!-- 2. Top-Right: Payoneer -->
-            <div data-hero-va-badge="payoneer" onclick="selectWorkflowAccount('payoneer')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('payoneer')" title="Payoneer" aria-label="Payoneer" class="kyc-hero-badge-node animate-float-reverse absolute top-[2%] right-[15.5%] w-[62px] h-[62px] sm:w-[82px] sm:h-[82px] lg:w-[84px] lg:h-[84px] xl:w-[92px] xl:h-[92px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
-              <img src="/assets/aistudio/hero_payoneer_logo.png" alt="Payoneer" class="w-[46px] h-[46px] sm:w-[62px] sm:h-[62px] lg:w-[64px] lg:h-[64px] xl:w-[70px] xl:h-[70px] object-contain select-none pointer-events-none" />
-            </div>
-
-            <!-- 3. Upper-Middle Left: Grey (Exact Official Grey Logo Used by the Project) -->
-            <div data-hero-va-badge="grey" onclick="selectWorkflowAccount('grey')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('grey')" title="Grey" aria-label="Grey" class="kyc-hero-badge-node animate-float-diag absolute top-[28.5%] left-[1.5%] w-[62px] h-[62px] sm:w-[82px] sm:h-[82px] lg:w-[84px] lg:h-[84px] xl:w-[92px] xl:h-[92px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
-              <img src="/assets/aistudio/hero_grey_logo.png" alt="Grey" class="w-[46px] h-[46px] sm:w-[62px] sm:h-[62px] lg:w-[64px] lg:h-[64px] xl:w-[70px] xl:h-[70px] object-contain select-none pointer-events-none" />
-            </div>
-
-            <!-- 4. Upper-Middle Right: Raenest (Exact Official Raenest Logo Used by the Project) -->
-            <div data-hero-va-badge="raenest" onclick="selectWorkflowAccount('raenest')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('raenest')" title="Raenest" aria-label="Raenest" class="kyc-hero-badge-node animate-float-diag-alt absolute top-[28.5%] right-[1.5%] w-[62px] h-[62px] sm:w-[82px] sm:h-[82px] lg:w-[84px] lg:h-[84px] xl:w-[92px] xl:h-[92px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
-              <img src="/assets/aistudio/hero_raenest_logo.png" alt="Raenest" class="w-[46px] h-[46px] sm:w-[62px] sm:h-[62px] lg:w-[64px] lg:h-[64px] xl:w-[70px] xl:h-[70px] object-contain select-none pointer-events-none" />
-            </div>
-
-            <!-- 5. Lower-Middle Left: Binance -->
-            <div data-hero-va-badge="binance" onclick="selectWorkflowAccount('binance')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('binance')" title="Binance" aria-label="Binance" class="kyc-hero-badge-node animate-float-lower-left absolute top-[55.5%] left-[6%] w-[62px] h-[62px] sm:w-[82px] sm:h-[82px] lg:w-[84px] lg:h-[84px] xl:w-[92px] xl:h-[92px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
-              <img src="/assets/aistudio/hero_binance_logo.png" alt="Binance" class="w-[46px] h-[46px] sm:w-[62px] sm:h-[62px] lg:w-[64px] lg:h-[64px] xl:w-[70px] xl:h-[70px] object-contain select-none pointer-events-none" />
-            </div>
-
-            <!-- 6. Lower-Middle Right: Salaam Somali Bank -->
-            <div data-hero-va-badge="salaam" onclick="selectWorkflowAccount('salaam')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('salaam')" title="Salaam Somali Bank" aria-label="Salaam Somali Bank" class="kyc-hero-badge-node animate-float-lower-right absolute top-[55.5%] right-[6%] w-[62px] h-[62px] sm:w-[82px] sm:h-[82px] lg:w-[84px] lg:h-[84px] xl:w-[92px] xl:h-[92px] rounded-full flex flex-col items-center justify-center p-1.5 overflow-hidden cursor-pointer z-30">
-              <img src="/assets/aistudio/hero_salaam_logo.png" alt="Salaam Somali Bank" class="w-[42px] h-[34px] sm:w-[56px] sm:h-[44px] lg:w-[58px] lg:h-[46px] xl:w-[64px] xl:h-[52px] object-contain select-none pointer-events-none" />
-              <span class="text-[5.8px] sm:text-[7.5px] lg:text-[8px] font-black text-[#092c74] tracking-tighter uppercase leading-none -mt-0.5 select-none pointer-events-none">SOMALI BANK</span>
-            </div>
-
-            <!-- 7. Bottom Center-Left: Wise -->
-            <div data-hero-va-badge="wise" onclick="selectWorkflowAccount('wise')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('wise')" title="Wise" aria-label="Wise" class="kyc-hero-badge-node animate-float-slow absolute bottom-[1%] left-[24%] w-[62px] h-[62px] sm:w-[82px] sm:h-[82px] lg:w-[84px] lg:h-[84px] xl:w-[92px] xl:h-[92px] rounded-full flex items-center justify-center p-2 overflow-hidden cursor-pointer z-30">
-              <img src="/assets/aistudio/hero_wise_logo.png" alt="Wise" class="w-[46px] h-[46px] sm:w-[62px] sm:h-[62px] lg:w-[64px] lg:h-[64px] xl:w-[70px] xl:h-[70px] object-contain select-none pointer-events-none" />
-            </div>
-
-            <!-- 8. Bottom Center-Right: Dahabshiil Bank -->
-            <div data-hero-va-badge="dahabshil" onclick="selectWorkflowAccount('dahabshil')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ')selectWorkflowAccount('dahabshil')" title="Dahabshiil Bank" aria-label="Dahabshiil Bank" class="kyc-hero-badge-node animate-float-reverse absolute bottom-[1%] right-[24%] w-[62px] h-[62px] sm:w-[82px] sm:h-[82px] lg:w-[84px] lg:h-[84px] xl:w-[92px] xl:h-[92px] rounded-full flex flex-col items-center justify-center p-1.5 overflow-hidden cursor-pointer z-30">
-              <img src="/assets/aistudio/hero_dahabshiil_logo.png" alt="Dahabshiil Bank" class="w-[44px] h-[34px] sm:w-[60px] sm:h-[44px] lg:w-[62px] lg:h-[46px] xl:w-[68px] xl:h-[50px] object-contain select-none pointer-events-none" />
-              <span class="text-[6.8px] sm:text-[8.5px] lg:text-[9px] font-black text-[#0c7c32] tracking-tight leading-none -mt-1 select-none pointer-events-none">Bank</span>
-            </div>
-          </div>
-
-          <!-- B. RIGHT-SIDE PROMOTIONAL PLATFORM BADGES (YouTube Verified, Google AdSense Verified, TikTok Verified - Decorative Promotional Graphics) -->
-          <div role="img" aria-label="Promotional graphics showing creator platform readiness visuals" class="order-2 mt-3 sm:mt-4 lg:mt-0 lg:absolute lg:right-[0.5%] xl:right-[1%] lg:top-[52px] xl:top-[64px] flex flex-row lg:flex-col items-center justify-center gap-3 sm:gap-4 lg:gap-3 xl:gap-3.5 z-30 select-none pointer-events-none">
-            <!-- 1. YouTube Verified Promotional Graphic -->
-            <div class="kyc-hero-platform-badge w-[86px] h-[86px] sm:w-[96px] sm:h-[96px] lg:w-[88px] lg:h-[88px] xl:w-[98px] xl:h-[98px] rounded-full flex flex-col items-center justify-center px-1.5 py-1 overflow-hidden">
-              <div class="w-8 h-5 sm:w-9 sm:h-[24px] lg:w-8 lg:h-[22px] xl:w-9 xl:h-[24px] rounded-[6px] bg-[#ff0000] flex items-center justify-center shadow-xs">
-                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-white ml-0.5"><polygon points="8,5 19,12 8,19" /></svg>
-              </div>
-              <span class="text-[11px] sm:text-[12.5px] lg:text-[11.5px] xl:text-[13px] font-black text-[#0f172a] tracking-tight leading-none mt-1">YouTube</span>
-              <div class="inline-flex items-center gap-1 mt-1">
-                <span class="w-3.5 h-3.5 rounded-full bg-[#16a34a] text-white inline-flex items-center justify-center text-[8px] shadow-xs">
-                  <i class="fa-solid fa-check font-black"></i>
-                </span>
-                <span class="text-[9.5px] sm:text-[10.5px] lg:text-[10px] xl:text-[11px] font-extrabold text-[#0f172a] leading-none">Verified</span>
-              </div>
-            </div>
-
-            <!-- 2. Google AdSense Verified Promotional Graphic -->
-            <div class="kyc-hero-platform-badge w-[86px] h-[86px] sm:w-[96px] sm:h-[96px] lg:w-[88px] lg:h-[88px] xl:w-[98px] xl:h-[98px] rounded-full flex flex-col items-center justify-center px-1.5 py-1 overflow-hidden">
-              <svg viewBox="0 0 40 30" class="w-8 h-6 sm:w-9 sm:h-[26px] lg:w-8 lg:h-6 xl:w-9 xl:h-[26px] shrink-0">
-                <path d="M5 25 L16 5 C17.4 2.5 20.6 2.5 22 5 L25 10.5 L14 28 C12.6 29.8 9.2 29.8 7.2 28 L5 25 Z" fill="#fbbc04" />
-                <path d="M17.5 14 L25 3.5 C26.6 1.5 29.8 1.5 31.4 3.6 L35.2 9.5 C36.5 11.6 35.8 14.5 33.4 16 L24 22 L17.5 14 Z" fill="#4285f4" />
-                <circle cx="29.5" cy="23.5" r="4.5" fill="#34a853" />
-              </svg>
-              <span class="text-[8.8px] sm:text-[9.8px] lg:text-[9px] xl:text-[10px] font-extrabold text-[#1e293b] tracking-tighter leading-none mt-1 whitespace-nowrap">Google AdSense</span>
-              <div class="inline-flex items-center gap-1 mt-1">
-                <span class="w-3.5 h-3.5 rounded-full bg-[#16a34a] text-white inline-flex items-center justify-center text-[8px] shadow-xs">
-                  <i class="fa-solid fa-check font-black"></i>
-                </span>
-                <span class="text-[9.5px] sm:text-[10.5px] lg:text-[10px] xl:text-[11px] font-extrabold text-[#0f172a] leading-none">Verified</span>
-              </div>
-            </div>
-
-            <!-- 3. TikTok Verified Promotional Graphic -->
-            <div class="kyc-hero-platform-badge w-[86px] h-[86px] sm:w-[96px] sm:h-[96px] lg:w-[88px] lg:h-[88px] xl:w-[98px] xl:h-[98px] rounded-full flex flex-col items-center justify-center px-1.5 py-1 overflow-hidden">
-              <svg viewBox="0 0 32 32" class="w-7 h-7 sm:w-8 sm:h-8 lg:w-7 lg:h-7 xl:w-8 xl:h-8 shrink-0">
-                <path d="M21 5.5c1.1 1.6 2.8 2.6 4.7 2.8v3.6c-1.8-.1-3.4-.7-4.7-1.7v7.5c0 4.3-3.5 7.8-7.8 7.8-4.2 0-7.7-3.4-7.7-7.7s3.4-7.7 7.7-7.7c.4 0 .8 0 1.2.1v3.9c-.4-.1-.8-.2-1.2-.2-2.1 0-3.9 1.7-3.9 3.9s1.7 3.9 3.9 3.9c2.2 0 4-1.7 4-4.1V4.5h3.8v1z" fill="#25f4ee" transform="translate(-1,-0.8)" />
-                <path d="M21 5.5c1.1 1.6 2.8 2.6 4.7 2.8v3.6c-1.8-.1-3.4-.7-4.7-1.7v7.5c0 4.3-3.5 7.8-7.8 7.8-4.2 0-7.7-3.4-7.7-7.7s3.4-7.7 7.7-7.7c.4 0 .8 0 1.2.1v3.9c-.4-.1-.8-.2-1.2-.2-2.1 0-3.9 1.7-3.9 3.9s1.7 3.9 3.9 3.9c2.2 0 4-1.7 4-4.1V4.5h3.8v1z" fill="#fe2c55" transform="translate(1,0.8)" />
-                <path d="M21 5.5c1.1 1.6 2.8 2.6 4.7 2.8v3.6c-1.8-.1-3.4-.7-4.7-1.7v7.5c0 4.3-3.5 7.8-7.8 7.8-4.2 0-7.7-3.4-7.7-7.7s3.4-7.7 7.7-7.7c.4 0 .8 0 1.2.1v3.9c-.4-.1-.8-.2-1.2-.2-2.1 0-3.9 1.7-3.9 3.9s1.7 3.9 3.9 3.9c2.2 0 4-1.7 4-4.1V4.5h3.8v1z" fill="#0f172a" />
-              </svg>
-              <span class="text-[11px] sm:text-[12.5px] lg:text-[11.5px] xl:text-[13px] font-black text-[#0f172a] tracking-tight leading-none mt-0.5">TikTok</span>
-              <div class="inline-flex items-center gap-1 mt-1">
-                <span class="w-3.5 h-3.5 rounded-full bg-[#16a34a] text-white inline-flex items-center justify-center text-[8px] shadow-xs">
-                  <i class="fa-solid fa-check font-black"></i>
-                </span>
-                <span class="text-[9.5px] sm:text-[10.5px] lg:text-[10px] xl:text-[11px] font-extrabold text-[#0f172a] leading-none">Verified</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- C. PERSON AT WOODEN DESK WITH PLAID SHIRT, LAPTOP, KYCAPPROVED MUG & SMARTPHONE -->
-          <div class="order-3 lg:absolute lg:left-[-1.5%] xl:left-[-1%] lg:bottom-[0px] w-full max-w-[390px] sm:max-w-[500px] lg:max-w-none lg:w-[54%] xl:w-[55.5%] z-20 select-none pointer-events-none mt-2 sm:mt-3 lg:mt-0">
-            <img
-              src="/assets/aistudio/hero_plaid_desk_portrait.png"
-              alt="KYC Verification Specialist at Desk with KycApproved Mug and Laptop"
-              class="w-full h-auto object-contain drop-shadow-[0_14px_26px_rgba(5,18,52,0.34)]"
-            />
-          </div>
-
-          <!-- D. FACEBOOK VERIFICATION VISUAL ON LOWER-RIGHT -->
-          <div class="order-4 mt-2 sm:mt-3 lg:mt-0 pb-3 lg:pb-0 lg:absolute lg:right-[0.5%] xl:right-[1%] lg:bottom-[14px] xl:bottom-[16px] z-30 flex justify-center">
-            <div class="inline-flex flex-col items-center select-none">
-              <!-- Upper 3D Glossy Blue Facebook Tile + Verification Shield Checkmark -->
-              <div class="relative">
-                <div class="kyc-hero-fb-tile w-[84px] h-[84px] sm:w-[96px] sm:h-[96px] lg:w-[98px] lg:h-[98px] xl:w-[112px] xl:h-[112px] rounded-[22px] xl:rounded-[24px] flex items-end justify-center overflow-hidden text-white">
-                  <i class="fa-brands fa-facebook-f text-[4rem] sm:text-[4.6rem] lg:text-[4.8rem] xl:text-[5.25rem] leading-none -mb-1 drop-shadow-[0_5px_10px_rgba(7,18,56,0.5)]"></i>
-                </div>
-                <!-- Overlapping 3D Blue Verification Shield with White Checkmark -->
-                <div class="absolute -bottom-1.5 -right-3 w-10 h-10 sm:w-11 sm:h-11 lg:w-11 lg:h-11 xl:w-12 xl:h-12 flex items-center justify-center drop-shadow-[0_6px_12px_rgba(7,18,56,0.55)]">
-                  <svg viewBox="0 0 64 68" class="w-full h-full">
-                    <defs>
-                      <linearGradient id="fbVerifyShieldRim" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#e0f2fe" />
-                        <stop offset="50%" stop-color="#60a5fa" />
-                        <stop offset="100%" stop-color="#1e3a8a" />
-                      </linearGradient>
-                      <linearGradient id="fbVerifyShieldFill" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#38bdf8" />
-                        <stop offset="45%" stop-color="#2563eb" />
-                        <stop offset="100%" stop-color="#1e3a8a" />
-                      </linearGradient>
-                    </defs>
-                    <path d="M32 3 L7 13 V33 C7 49 17 60 32 65 C47 60 57 49 57 33 V13 L32 3 Z" fill="url(#fbVerifyShieldRim)" stroke="#ffffff" stroke-width="2" />
-                    <path d="M32 8 L12 16 V33 C12 46 20 55 32 59 C44 55 52 46 52 33 V16 L32 8 Z" fill="url(#fbVerifyShieldFill)" />
-                    <path d="M22 33 L29 40 L43 25" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                  </svg>
-                </div>
-              </div>
-              <!-- Lower 3D Royal-Blue "Facebook Verified ✓" Pedestal Block -->
-              <div class="kyc-hero-fb-card -mt-1.5 px-5 sm:px-6 lg:px-6 xl:px-7 py-2 sm:py-2.5 rounded-[18px] text-center min-w-[168px] sm:min-w-[186px] lg:min-w-[182px] xl:min-w-[202px]">
-                <div class="text-white font-extrabold text-lg sm:text-xl lg:text-[1.25rem] xl:text-[1.38rem] leading-tight tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]">
-                  Facebook
-                </div>
-                <div class="inline-flex items-center justify-center gap-1.5 text-white font-extrabold text-lg sm:text-xl lg:text-[1.25rem] xl:text-[1.38rem] leading-tight mt-0.5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.4)]">
-                  <span>Verified</span>
-                  <span class="w-[20px] h-[20px] sm:w-[22px] sm:h-[22px] rounded-full bg-white text-[#1d4ed8] inline-flex items-center justify-center text-xs shadow-sm">
-                    <i class="fa-solid fa-check font-black"></i>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- ================= BOTTOM DARK-BLUE CURVED HERO RIBBON ("✓ Your Identity. Our Priority.") ================= -->
-      <div class="-mx-3 sm:-mx-6 lg:-mx-8 relative z-30">
-        <div class="kyc-hero-priority-ribbon rounded-t-[50%_22px] sm:rounded-t-[50%_34px] pt-3 sm:pt-4 pb-9 sm:pb-11 px-4">
-          <div class="max-w-4xl mx-auto flex items-center justify-center gap-3 sm:gap-5 text-white">
-            <span class="hidden sm:block h-[2px] w-28 md:w-44 bg-gradient-to-r from-transparent via-sky-300/90 to-white"></span>
-            <div class="inline-flex items-center gap-2.5 sm:gap-3">
-              <svg viewBox="0 0 44 48" class="w-6 h-7 sm:w-8 sm:h-8 shrink-0 drop-shadow-[0_2px_8px_rgba(74,222,128,0.65)]">
-                <path d="M22 2 L4 9 V23 C4 35 11 43 22 46 C33 43 40 35 40 23 V9 L22 2 Z" fill="#16a34a" stroke="#ffffff" stroke-width="2.5" />
-                <path d="M14 23 L20 29 L31 17" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-              </svg>
-              <span class="font-extrabold text-base sm:text-xl lg:text-2xl tracking-tight text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]">
-                Your Identity. Our Priority.
-              </span>
-            </div>
-            <span class="hidden sm:block h-[2px] w-28 md:w-44 bg-gradient-to-l from-transparent via-sky-300/90 to-white"></span>
+          <div class="kyc-hero-royal-pill inline-flex items-center gap-2 px-4 sm:px-5 lg:px-6 py-2 sm:py-2.5 lg:py-2.5 rounded-full text-white font-extrabold text-xs sm:text-base lg:text-[1.04rem]">
+            <i class="fa-solid fa-globe text-sky-200 text-sm sm:text-lg"></i>
+            <span class="tracking-wide">www.kycapproved.online</span>
           </div>
         </div>
       </div>
@@ -32319,7 +32046,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       <!-- Two Pricing Cards Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
 
-        <!-- CARD 1: ONE-TIME ($55 — One-Time Access) -->
+        <!-- CARD 1: ONE-TIME ($20.00 — One-Time Access) -->
         <div class="kyc-about-card rounded-3xl bg-white border-2 border-blue-200/90 p-6 sm:p-8 shadow-lg flex flex-col justify-between relative overflow-hidden transition-all hover:border-[#0d5bd9]">
           <div class="space-y-5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -32343,7 +32070,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             </div>
 
             <div class="pt-2 pb-4 border-b border-slate-100 flex items-baseline gap-2">
-              <span class="text-4xl sm:text-5xl font-black text-[#0d2658] tracking-tight">$55</span>
+              <span class="text-4xl sm:text-5xl font-black text-[#0d2658] tracking-tight">$20.00</span>
               <span class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wider">USD · One-time payment</span>
             </div>
 
@@ -32388,7 +32115,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           </div>
         </div>
 
-        <!-- CARD 2: MONTHLY ($12/month — Monthly Access) -->
+        <!-- CARD 2: MONTHLY ($9.80/month — Monthly Access) -->
         <div class="kyc-about-card rounded-3xl bg-white border-2 border-blue-200/90 p-6 sm:p-8 shadow-lg flex flex-col justify-between relative overflow-hidden transition-all hover:border-[#0d5bd9]">
           <div class="space-y-5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -32412,7 +32139,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             </div>
 
             <div class="pt-2 pb-4 border-b border-slate-100 flex items-baseline gap-1.5">
-              <span class="text-4xl sm:text-5xl font-black text-[#0d2658] tracking-tight">$12/month</span>
+              <span class="text-4xl sm:text-5xl font-black text-[#0d2658] tracking-tight">$9.80/month</span>
               <span class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wider">USD · Monthly payment</span>
             </div>
 
@@ -32519,7 +32246,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           </div>
           <div class="flex-1 min-w-0">
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#0d5bd9]">Selected Plan Saved</div>
-            <div id="customerPendingPlanTitle" class="text-sm sm:text-base font-extrabold text-[#0d2658]">One-Time Access — $55 USD</div>
+            <div id="customerPendingPlanTitle" class="text-sm sm:text-base font-extrabold text-[#0d2658]">One-Time Access — $20.00 USD</div>
             <p id="customerPendingPlanNote" class="text-xs font-medium text-[#3b5482] mt-0.5">
               Sign in or create your customer account below to automatically continue to Sifalo Pay checkout.
             </p>
@@ -32696,13 +32423,13 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               <span>No Active Plan</span>
             </div>
             <p id="customerCurrentAccessNote" class="text-xs font-medium text-slate-600 pt-1">
-              Purchase One-Time Access ($55) or Monthly Access ($12/month), or unlock individual documents per download.
+              Purchase One-Time Access ($20.00) or Monthly Access ($9.80/month), or unlock individual documents per download.
             </p>
           </div>
 
-          <!-- One-Time Access ($55 USD) Status -->
+          <!-- One-Time Access ($20.00 USD) Status -->
           <div class="rounded-2xl border border-blue-100 bg-slate-50/80 p-4 space-y-1.5">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">One-Time Access ($55)</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">One-Time Access ($20.00)</div>
             <div id="customerOneTimeStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-extrabold">
               <span>Not Active</span>
             </div>
@@ -32711,9 +32438,9 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             </p>
           </div>
 
-          <!-- Monthly Access ($12/month USD) Status -->
+          <!-- Monthly Access ($9.80/month USD) Status -->
           <div class="rounded-2xl border border-blue-100 bg-slate-50/80 p-4 space-y-1.5">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Monthly Access ($12/month)</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Monthly Access ($9.80/month)</div>
             <div id="customerMonthlyStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-extrabold">
               <span>Not Active</span>
             </div>
@@ -32740,7 +32467,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               class="min-h-[44px] px-5 py-2.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#0d5bd9] border border-blue-200 font-extrabold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               <i class="fa-solid fa-tags text-xs"></i>
-              <span>View Pricing Plans ($55 / $12)</span>
+              <span>View Pricing Plans ($20.00 / $9.80)</span>
             </button>
           </div>
 
@@ -33195,7 +32922,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           <span id="wbBarDocName" class="font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl max-w-full break-words leading-snug">Document Editor</span>
           <span id="wbBarUnlockStatusBadge" class="inline-flex items-center gap-1.5 font-bold text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl">
             <i class="fa-solid fa-lock text-amber-600"></i>
-            <span>Locked · $3.00</span>
+            <span>Locked · $2.00</span>
           </span>
         </div>
 
@@ -33231,7 +32958,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <h3 id="wbActiveDocDownloadCardTitle" class="text-sm sm:text-base font-extrabold text-[#0d2658] tracking-tight">📥 Download Passport</h3>
                 <span id="wbActiveDocDownloadCardStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold">
                   <i class="fa-solid fa-lock text-amber-600"></i>
-                  <span>Requires Access · $3.00 USD</span>
+                  <span>Requires Access · $2.00 USD</span>
                 </span>
               </div>
               <p id="wbActiveDocDownloadCardSub" class="text-xs font-medium text-slate-600">High-resolution PNG export for your configured document.</p>
@@ -33245,7 +32972,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           >
             <span class="text-base leading-none" aria-hidden="true">📥</span>
             <span id="wbActiveDocDownloadCardBtnLabel">Download Passport</span>
-            <span id="wbActiveDocDownloadCardBtnPrice" class="px-2.5 py-0.5 rounded-lg bg-slate-950/25 text-white border border-white/20 text-[11px] font-extrabold">🔒 $3.00</span>
+            <span id="wbActiveDocDownloadCardBtnPrice" class="px-2.5 py-0.5 rounded-lg bg-slate-950/25 text-white border border-white/20 text-[11px] font-extrabold">🔒 $2.00</span>
           </button>
         </div>
       </div>
@@ -34501,7 +34228,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               </div>
             </div>
 
-            <!-- Clear Front Side ($2.00 General / $0.80 NIRA via Sifalo) vs Back Side (FREE) Pricing Banner -->
+            <!-- Clear Front Side ($2.00 General / $0.50 NIRA via Sifalo) vs Back Side (FREE) Pricing Banner -->
             <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white border border-slate-700 shadow-xs">
               <div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-white/10">
                 <i class="fa-solid fa-lock text-amber-300 text-xs"></i>
@@ -34523,7 +34250,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5">
               <div class="flex items-center justify-between px-1">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Select Certificate Type:</span>
-                <span id="somCertSelectorPriceChip" class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">CERTIFICATES $2.00 · NIRA $0.80 · BACK FREE</span>
+                <span id="somCertSelectorPriceChip" class="text-[9.5px] font-mono-code font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">CERTIFICATES $2.00 · NIRA $0.50 · BACK FREE</span>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-1 rounded-lg border border-slate-200 shadow-2xs">
                 <button type="button" id="btn-somcert-tpl-highschool" onclick="switchSomCertTemplate('highschool')" class="py-2 px-2 rounded-lg font-bold bg-emerald-700 text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 text-center text-xs">
@@ -47506,63 +47233,163 @@ EPSOM</div>
   </div>
 
   <!-- ================= MISSING COUNTRY OR DOCUMENT INFORMATIONAL POPUP ================= -->
-  <div id="welcomeModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[255] hidden items-center justify-center p-4 sm:p-6 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle" aria-describedby="welcomeModalDescription">
-    <div class="bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.35)] border border-slate-200/90 relative animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 flex flex-col gap-5 overflow-hidden">
-      <!-- Subtle top accent bar -->
-      <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0d5bd9] via-indigo-500 to-emerald-500"></div>
+  <div id="welcomeModal" class="fixed inset-0 bg-[#041840]/65 backdrop-blur-sm z-[255] hidden items-center justify-center p-3 sm:p-6 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle" aria-describedby="welcomeModalDescription">
+    <div class="relative w-full max-w-[540px] max-h-[94vh] overflow-y-auto rounded-[24px] sm:rounded-[30px] bg-white shadow-[0_28px_72px_-12px_rgba(4,24,78,0.52)] border border-white/85 animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200 flex flex-col">
 
       <!-- Close Button (×) -->
-      <button type="button" onclick="closeWelcomeModal()" aria-label="Close popup" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100/80 hover:bg-slate-200/90 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer text-lg font-semibold leading-none">
-        &times;
+      <button type="button" onclick="closeWelcomeModal()" aria-label="Close popup" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#0c2d6b] hover:text-[#071d49] flex items-center justify-center shadow-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d5bd9]">
+        <i class="fa-solid fa-xmark text-lg leading-none"></i>
       </button>
 
-      <!-- Header with Globe Visual & Branding -->
-      <div class="flex flex-col items-start gap-3.5 pr-8 pt-1">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0d5bd9] to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-blue-600/25 ring-4 ring-blue-50 shrink-0">
-            <i class="fa-solid fa-earth-americas text-xl text-white"></i>
-          </div>
+      <!-- Upper Blue-Tinted Header Stage -->
+      <div class="relative overflow-hidden bg-gradient-to-br from-[#fafdff] via-[#edf5ff] to-[#d9ecff] px-5 sm:px-7 pt-5 sm:pt-6 pb-5 sm:pb-6">
+        <!-- Subtle World Map Backdrop Behind Support Agent -->
+        <svg viewBox="0 0 320 200" class="absolute right-0 top-0 w-[68%] h-full opacity-40 pointer-events-none select-none text-[#8dc2f8]" aria-hidden="true" fill="currentColor">
+          <path d="M56 38c14-8 34-6 44 4 8 8 4 21-4 28-10 8-8 16-2 24 6 8 18 14 14 25-4 10-16 20-23 12-7-8-6-22-15-30-9-8-22-14-24-28-2-14 0-27 10-35zm102-12c18-6 40-3 56 6 12 7 24 4 36 9 11 5 18 18 10 28-8 10-22 8-32 16-10 8-6 23-18 28-12 5-25-2-34-12-9-10-14-22-24-28-10-6-18-16-12-28 5-9 10-15 18-19zm94 64c12-4 28 2 34 12 6 10-2 24-12 28-10 4-24-2-28-14-4-12-6-22 6-26zm-78 46c14-4 32 4 36 16 4 12-6 24-18 26-12 2-24-8-26-20-2-12-4-18 8-22z" opacity="0.35"/>
+          <circle cx="215" cy="96" r="68" fill="#a8d5ff" opacity="0.28"/>
+        </svg>
+
+        <!-- KycApproved Brand Lockup -->
+        <div class="relative z-20 flex items-center gap-2.5 sm:gap-3 pr-10">
+          <!-- Shield Emblem SVG -->
+          <svg viewBox="0 0 48 54" class="w-10 h-11 sm:w-11 sm:h-12 shrink-0 drop-shadow-[0_4px_8px_rgba(13,91,217,0.2)]" aria-hidden="true">
+            <defs>
+              <linearGradient id="welcomeShieldBlue" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1976f3"/>
+                <stop offset="100%" stop-color="#0742a8"/>
+              </linearGradient>
+              <linearGradient id="welcomeCheckGreen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4ade2f"/>
+                <stop offset="100%" stop-color="#109624"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 2L44 10.5V25.5C44 38.2 35.4 47.7 24 52C12.6 47.7 4 38.2 4 25.5V10.5L24 2Z" fill="url(#welcomeShieldBlue)"/>
+            <path d="M24 7.5L38.5 13.7V25.2C38.5 34.7 32.1 41.9 24 45.4C15.9 41.9 9.5 34.7 9.5 25.2V13.7L24 7.5Z" fill="#ffffff"/>
+            <path d="M16.5 26.2L21.8 31.5L33.5 19.2" fill="none" stroke="url(#welcomeCheckGreen)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+
+          <span class="w-px h-8 sm:h-9 bg-[#0d5bd9]/25 shrink-0" aria-hidden="true"></span>
+
           <div class="flex flex-col">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#0d5bd9] border border-blue-200/80 w-fit">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#0d5bd9]"></span>
-              KycApproved Global Coverage
-            </span>
+            <div class="text-[21px] sm:text-[26px] font-extrabold leading-none tracking-tight">
+              <span class="text-[#0a4ec2]">Kyc</span><span class="text-[#149e2b]">Approved</span>
+            </div>
+            <span class="text-[11px] sm:text-[12.5px] font-semibold italic text-[#0c439e] mt-1 leading-none">Your KYC, Our Priority</span>
           </div>
         </div>
 
-        <div class="space-y-1">
-          <h3 id="welcomeModalTitle" class="font-extrabold text-slate-900 text-lg sm:text-xl tracking-tight leading-snug">
-            🌍 Missing Your Country or Document?
-          </h3>
-          <p class="text-xs sm:text-sm font-semibold text-[#0d5bd9]">
-            Can’t find the country or document you need?
+        <!-- Split Header: Info Icon + Headline on Left, Support Specialist on Right -->
+        <div class="relative z-20 mt-4 sm:mt-5 flex items-end justify-between gap-2 sm:gap-3">
+          <div class="flex-1 min-w-0 pb-3 sm:pb-4 z-20">
+            <div class="flex items-start gap-2.5 sm:gap-3">
+              <!-- Glossy Info Icon -->
+              <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-b from-[#3390ff] to-[#0852cc] text-white flex items-center justify-center shadow-[0_8px_18px_-4px_rgba(13,91,217,0.5)] ring-[3px] ring-white/85 shrink-0 mt-0.5" aria-hidden="true">
+                <span class="font-serif font-black text-xl sm:text-2xl leading-none">i</span>
+              </div>
+
+              <h3 id="welcomeModalTitle" class="font-extrabold text-[#0c2b66] text-[19px] sm:text-[25px] leading-[1.12] tracking-tight" style="text-wrap: balance;">
+                Missing Your Country or Document?
+              </h3>
+            </div>
+
+            <div class="mt-2.5 sm:mt-3">
+              <p class="text-[#0d3b8e] italic font-bold text-[12px] sm:text-[14px] leading-snug">
+                Let Us Know – We’re Here to Help!
+              </p>
+              <svg viewBox="0 0 180 10" class="w-36 sm:w-44 h-2.5 mt-0.5 text-[#38c729]" aria-hidden="true" fill="none">
+                <path d="M2 7.5C58 2 122 2 178 6.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Support Specialist Illustration -->
+          <div class="relative z-10 w-[134px] sm:w-[205px] shrink-0 -mr-3 sm:-mr-5 -mb-5 sm:-mb-6 pointer-events-none select-none flex justify-end">
+            <img
+              src="/assets/aistudio/welcome_support_specialist.png"
+              alt="KycApproved Customer Support Specialist"
+              width="443"
+              height="412"
+              class="w-full h-auto block object-contain drop-shadow-[0_10px_18px_rgba(7,35,95,0.16)]"
+            />
+          </div>
+        </div>
+
+        <!-- Smooth Curved White Wave Divider -->
+        <svg viewBox="0 0 540 28" preserveAspectRatio="none" class="absolute inset-x-0 bottom-0 w-full h-5 sm:h-6 z-20 pointer-events-none" aria-hidden="true">
+          <path d="M0 16C135 28 295 4 540 16V28H0V16Z" fill="#ffffff"/>
+        </svg>
+      </div>
+
+      <!-- White Content Body -->
+      <div class="relative z-20 bg-white px-5 sm:px-7 pt-3 sm:pt-4 pb-3 sm:pb-4 flex flex-col gap-3.5 sm:gap-4">
+        <!-- Message Body -->
+        <p id="welcomeModalDescription" class="text-center text-[13px] sm:text-[15px] text-[#1e293b] leading-relaxed max-w-[430px] mx-auto font-medium">
+          If you can’t find your country or document type on <span class="font-extrabold text-[#0b56d6]">KycApproved</span>, please contact us. We’ll add it as soon as possible to serve you better.
+        </p>
+
+        <!-- Three Feedback & Customer-Support Statements -->
+        <ul class="rounded-2xl bg-[#eaf3ff] border border-[#d4e6ff] px-4 sm:px-6 py-3.5 sm:py-4 space-y-2.5 text-[13px] sm:text-[15px] font-medium text-[#0f172a]">
+          <li class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-gradient-to-b from-[#2fd43b] to-[#119925] text-white flex items-center justify-center shrink-0 shadow-xs" aria-hidden="true">
+              <i class="fa-solid fa-check text-[11px]"></i>
+            </span>
+            <span>We value your feedback</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-gradient-to-b from-[#2fd43b] to-[#119925] text-white flex items-center justify-center shrink-0 shadow-xs" aria-hidden="true">
+              <i class="fa-solid fa-check text-[11px]"></i>
+            </span>
+            <span>We’re committed to your satisfaction</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full bg-gradient-to-b from-[#2fd43b] to-[#119925] text-white flex items-center justify-center shrink-0 shadow-xs" aria-hidden="true">
+              <i class="fa-solid fa-check text-[11px]"></i>
+            </span>
+            <span>Together, we make KYC easier for everyone</span>
+          </li>
+        </ul>
+
+        <!-- Action Buttons: Contact Us + Maybe Later -->
+        <div class="pt-0.5 flex flex-col items-center gap-2">
+          <button type="button" onclick="handleWelcomeContact()" class="w-full max-w-[390px] min-h-[48px] sm:min-h-[54px] px-6 rounded-full bg-gradient-to-b from-[#1f77f7] to-[#084ec7] hover:from-[#176ae6] hover:to-[#0742ad] active:scale-[0.99] text-white font-bold text-[15.5px] sm:text-[18px] shadow-[0_12px_28px_-6px_rgba(13,91,217,0.5)] border border-[#4ea0ff]/55 flex items-center justify-between gap-3 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d5bd9]">
+            <span class="flex items-center gap-3 shrink-0">
+              <i class="fa-solid fa-envelope text-base sm:text-lg"></i>
+              <span class="w-px h-5 bg-white/45" aria-hidden="true"></span>
+            </span>
+            <span class="tracking-tight">Contact Us</span>
+            <i class="fa-solid fa-arrow-right text-base sm:text-lg shrink-0"></i>
+          </button>
+
+          <button type="button" onclick="closeWelcomeModal()" class="min-h-[40px] px-5 py-1.5 rounded-full text-[13px] font-semibold text-[#47608e] hover:text-[#0d2658] hover:bg-blue-50 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0d5bd9]">
+            Maybe Later
+          </button>
+        </div>
+
+        <!-- Thank-You Flanking Hairline Note -->
+        <div class="flex items-center gap-3 pt-0.5 pb-1 text-center">
+          <span class="flex-1 h-px bg-[#cbddf5]" aria-hidden="true"></span>
+          <p class="text-[11.5px] sm:text-[13px] italic text-[#334e7b] font-medium whitespace-nowrap">
+            Thank you for being part of <span class="not-italic font-extrabold text-[#0a4ec2]">Kyc</span><span class="not-italic font-extrabold text-[#149e2b]">Approved!</span>
           </p>
+          <span class="flex-1 h-px bg-[#cbddf5]" aria-hidden="true"></span>
         </div>
       </div>
 
-      <!-- Message Body -->
-      <div id="welcomeModalDescription" class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50/80 p-4 rounded-2xl border border-slate-200/70">
-        <p class="font-medium text-slate-800">
-          KycApproved is continuously expanding to support more countries and document types.
-        </p>
-        <p class="text-slate-600">
-          If your desired country or document is not currently available, please contact us and tell us what you need. We’ll review your request and work to add it soon.
-        </p>
-        <p class="text-slate-700 font-semibold pt-0.5">
-          Your request helps us make KycApproved better for everyone.
-        </p>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-        <button type="button" onclick="handleWelcomeContact()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#0d5bd9] hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition-all cursor-pointer">
-          <i class="fa-solid fa-paper-plane text-xs"></i>
-          <span>Contact Us</span>
-        </button>
-        <button type="button" onclick="closeWelcomeModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/90 text-slate-700 font-semibold text-xs sm:text-sm transition-colors text-center cursor-pointer">
-          Maybe Later
-        </button>
-      </div>
+      <!-- Bottom Blue & Green Wave Ribbon -->
+      <svg viewBox="0 0 540 24" preserveAspectRatio="none" class="w-full h-4 sm:h-5 block shrink-0 pointer-events-none select-none" aria-hidden="true">
+        <defs>
+          <linearGradient id="welcomeBottomGreen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#30d24b"/>
+            <stop offset="100%" stop-color="#84e22b"/>
+          </linearGradient>
+          <linearGradient id="welcomeBottomBlue" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0b7bf2"/>
+            <stop offset="100%" stop-color="#044bb8"/>
+          </linearGradient>
+        </defs>
+        <path d="M270 20C375 15 460 7 540 0V24H270V20Z" fill="url(#welcomeBottomGreen)"/>
+        <path d="M0 10C135 24 315 22 540 4V24H0V10Z" fill="url(#welcomeBottomBlue)"/>
+      </svg>
     </div>
   </div>
 
@@ -48222,7 +48049,7 @@ EPSOM</div>
           </div>
           <div>
             <h2 id="kycSifaloPayTitle" class="text-lg font-extrabold tracking-tight text-[#0d2658]">Unlock Document Download</h2>
-            <p id="kycSifaloDocPriceLabel" class="text-xs font-bold text-emerald-700 mt-0.5">Passport — $3.00 USD</p>
+            <p id="kycSifaloDocPriceLabel" class="text-xs font-bold text-emerald-700 mt-0.5">Passport — $2.00 USD</p>
           </div>
         </div>
         <button type="button" onclick="closeSifaloPayModal(true)" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Close payment modal">
@@ -48238,7 +48065,7 @@ EPSOM</div>
           </div>
           <button type="button" id="kycSifaloPayBtn" onclick="choosePaidCheckoutUnlock()" class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#16a34a] to-[#059669] hover:brightness-105 disabled:opacity-60 disabled:cursor-wait text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition cursor-pointer">
             <i class="fa-solid fa-lock-open"></i>
-            <span id="kycSifaloPayBtnLabel">Pay $3.00 with Sifalo Pay</span>
+            <span id="kycSifaloPayBtnLabel">Pay $2.00 with Sifalo Pay</span>
           </button>
           <button type="button" id="kycSifaloRecheckBtn" onclick="recheckLastSifaloOrderStatus()" class="hidden w-full min-h-[40px] px-4 py-2 rounded-xl border border-emerald-600/30 bg-white hover:bg-emerald-50 disabled:opacity-60 text-[#0d2658] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer">
             <i class="fa-solid fa-rotate"></i>
@@ -51826,13 +51653,13 @@ EPSOM</div>
       };
 
       const _productPriceLookup = {
-        passport: '$3.00',
-        nationalIdentity: '$2.00',
+        passport: '$2.00',
+        nationalIdentity: '$1.00',
         driverLicense: '$0.50',
         proofOfAddress: '$0.50',
         proofOfAccount: '$0.50',
         somaliCertificate: '$2.00',
-        niraCertificate: '$0.80',
+        niraCertificate: '$0.50',
         certificateCard: '$2.00'
       };
 
@@ -51910,29 +51737,17 @@ EPSOM</div>
         if (typeof _isSifaloExecutingCallback !== 'undefined' && _isSifaloExecutingCallback) {
           return true;
         }
-        if (window.__kycSifaloRenderingInFlight === true) {
-          return true;
-        }
         if (typeof window.__kycIsAdminTestModeVerifiedActive === 'function' && window.__kycIsAdminTestModeVerifiedActive()) {
           return true;
         }
         const productKey = resolveCardProductKey(cardEl);
         const isCertProduct = (productKey === 'somaliCertificate' || productKey === 'certificateCard');
-        if (isCertProduct && window.__kycUnlockedCertificateFrontInSession === true) {
-          return true;
-        }
         const candidateKeys = isCertProduct
           ? ['somaliCertificate', 'certificateCard']
           : [productKey];
 
         for (let i = 0; i < candidateKeys.length; i++) {
           const checkKey = candidateKeys[i];
-          if (
-            window.__kycSessionUnlockedProducts &&
-            window.__kycSessionUnlockedProducts[checkKey] === true
-          ) {
-            return true;
-          }
           if (
             typeof window.__kycIsCustomerPaidAccessVerifiedActive === 'function' &&
             window.__kycIsCustomerPaidAccessVerifiedActive(checkKey)
@@ -51945,9 +51760,6 @@ EPSOM</div>
             serverEntry.authorized === true &&
             (serverEntry.expiresAt === 0 || serverEntry.expiresAt > Date.now())
           ) {
-            return true;
-          }
-          if (typeof isProductUnlockedInUi === 'function' && isProductUnlockedInUi(checkKey)) {
             return true;
           }
         }
@@ -52151,7 +51963,7 @@ EPSOM</div>
           _productPriceLookup[productKey] ||
           (typeof getAuthoritativeDocumentPrice === 'function'
             ? getAuthoritativeDocumentPrice(productKey, id)
-            : '$3.00');
+            : '$2.00');
         const serialNumber = extractCardSerialNumber(cardEl);
 
         let side = 'front';
@@ -52495,7 +52307,9 @@ EPSOM</div>
             const spec = typeof getActiveUnlockDocSpec === 'function'
               ? getActiveUnlockDocSpec()
               : { rawType: 'passport', productKey: 'passport' };
-            const grant = window.__kycVerifiedUnlockState && window.__kycVerifiedUnlockState[spec.productKey];
+            const isCertLookup = spec.productKey === 'somaliCertificate' || spec.productKey === 'certificateCard';
+            const stateMap = window.__kycVerifiedUnlockState || {};
+            const grant = stateMap[spec.productKey] || (isCertLookup ? (stateMap.somaliCertificate || stateMap.certificateCard) : null);
             const unlockToken = (grant && grant.unlocked && typeof grant.unlockToken === 'string')
               ? grant.unlockToken
               : '';
@@ -53078,7 +52892,7 @@ EPSOM</div>
             heroTitle.textContent = 'Customer Registration';
             heroSubtitle.textContent = hasActivePendingPlan && _pendingCheckoutPlan
               ? `Create your customer account to continue directly to ${_pendingCheckoutPlan.label} (${_pendingCheckoutPlan.displayPrice} USD) payment.`
-              : 'Create a secure customer account to manage your One-Time Access ($55) or Monthly Access ($12/month) plan.';
+              : 'Create a secure customer account to manage your One-Time Access ($20.00) or Monthly Access ($9.80/month) plan.';
           } else if (effectiveMode === 'account') {
             const activeUsername = (_customerProfile && _customerProfile.username)
               ? _customerProfile.username
@@ -53138,7 +52952,7 @@ EPSOM</div>
           if (currentNote) {
             currentNote.textContent = activeAccess
               ? 'Your customer account has active server-verified access. Full document previews and Save PNG / Download are unlocked.'
-              : 'No active account-wide plan. You can purchase One-Time Access ($55) or Monthly Access ($12/month), or unlock individual documents per download.';
+              : 'No active account-wide plan. You can purchase One-Time Access ($20.00) or Monthly Access ($9.80/month), or unlock individual documents per download.';
           }
 
           if (oneTimeBadge && oneTimeDetail) {
@@ -53159,7 +52973,7 @@ EPSOM</div>
               oneTimeBadge.className =
                 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-extrabold';
               oneTimeBadge.textContent = 'Not Purchased';
-              oneTimeDetail.textContent = 'One-time payment ($55 USD) · No recurring monthly charge.';
+              oneTimeDetail.textContent = 'One-time payment ($20.00 USD) · No recurring monthly charge.';
             }
           }
 
@@ -53189,7 +53003,7 @@ EPSOM</div>
               monthlyBadge.className =
                 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-extrabold';
               monthlyBadge.textContent = 'Not Subscribed';
-              monthlyDetail.textContent = 'Monthly payment ($12/month USD) · 30-day access period.';
+              monthlyDetail.textContent = 'Monthly payment ($9.80/month USD) · 30-day access period.';
             }
           }
         } else {
@@ -53200,7 +53014,7 @@ EPSOM</div>
       window.__kycSyncCustomerAccountUI = syncCustomerNavigationAndAccountUI;
 
       /**
-       * Select a Pricing Plan ($55 One-Time Access or $12/month Monthly Access):
+       * Select a Pricing Plan ($20.00 One-Time Access or $9.80/month Monthly Access):
        * 1. Always records and validates the selected plan on the server (/api/customer/checkout-intent).
        * 2. If the visitor is not authenticated on the server, redirects to Customer Login/Register first
        *    while preserving the selected plan on the server.
@@ -53245,8 +53059,8 @@ EPSOM</div>
               productKey: normalizedKey,
               productCode: normalizedKey === 'monthlyAccess' ? 'MONTHLY_ACCESS' : 'ONE_TIME_ACCESS',
               label: normalizedKey === 'monthlyAccess' ? 'Monthly Access' : 'One-Time Access',
-              formattedPrice: normalizedKey === 'monthlyAccess' ? '$12.00' : '$55.00',
-              displayPrice: normalizedKey === 'monthlyAccess' ? '$12/month' : '$55',
+              formattedPrice: normalizedKey === 'monthlyAccess' ? '$9.80' : '$20.00',
+              displayPrice: normalizedKey === 'monthlyAccess' ? '$9.80/month' : '$20.00',
               currency: 'USD',
               expiresAtMs: Date.now() + 30 * 60 * 1000
             };
@@ -53256,8 +53070,8 @@ EPSOM</div>
             productKey: normalizedKey,
             productCode: normalizedKey === 'monthlyAccess' ? 'MONTHLY_ACCESS' : 'ONE_TIME_ACCESS',
             label: normalizedKey === 'monthlyAccess' ? 'Monthly Access' : 'One-Time Access',
-            formattedPrice: normalizedKey === 'monthlyAccess' ? '$12.00' : '$55.00',
-            displayPrice: normalizedKey === 'monthlyAccess' ? '$12/month' : '$55',
+            formattedPrice: normalizedKey === 'monthlyAccess' ? '$9.80' : '$20.00',
+            displayPrice: normalizedKey === 'monthlyAccess' ? '$9.80/month' : '$20.00',
             currency: 'USD',
             expiresAtMs: Date.now() + 30 * 60 * 1000
           };
@@ -53292,7 +53106,7 @@ EPSOM</div>
           rawType: 'passport',
           productKey: 'passport',
           label: 'Passport',
-          price: '$3.00'
+          price: '$2.00'
         };
         const countryKey =
           (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
@@ -53444,13 +53258,13 @@ EPSOM</div>
               rawType: localDocCtx.rawDocType || 'passport',
               productKey: rawKey || 'passport',
               label: localDocCtx.label || 'Passport',
-              price: localDocCtx.price || '$3.00'
+              price: localDocCtx.price || '$2.00'
             }) ||
             (typeof getActiveUnlockDocSpec === 'function' ? getActiveUnlockDocSpec() : {
               rawType: 'passport',
               productKey: 'passport',
               label: 'Passport',
-              price: '$3.00'
+              price: '$2.00'
             });
 
           const restorePayload = {
@@ -53483,7 +53297,7 @@ EPSOM</div>
             (typeof findRestoredSavePngTriggerButton === 'function' && findRestoredSavePngTriggerButton(descriptor)) ||
             triggerBtn;
 
-          // 2. If the logged-in account already has an active plan (One-Time Access $55 or Monthly Access $12/month),
+          // 2. If the logged-in account already has an active plan (One-Time Access $20.00 or Monthly Access $9.80/month),
           //    trigger the PNG download automatically without sending them through another payment!
           if (isCustomerPaidAccessVerifiedActive()) {
             if (typeof window.showToast === 'function') {
@@ -53518,7 +53332,7 @@ EPSOM</div>
             ? 'monthlyAccess'
             : 'oneTimeAccess';
         const planLabel = (serverPlan && serverPlan.label) || (planKey === 'monthlyAccess' ? 'Monthly Access' : 'One-Time Access');
-        const planPrice = (serverPlan && (serverPlan.displayPrice || serverPlan.formattedPrice)) || (planKey === 'monthlyAccess' ? '$12/month' : '$55');
+        const planPrice = (serverPlan && (serverPlan.displayPrice || serverPlan.formattedPrice)) || (planKey === 'monthlyAccess' ? '$9.80/month' : '$20.00');
 
         if (typeof window.showToast === 'function') {
           window.showToast(
@@ -53634,7 +53448,7 @@ EPSOM</div>
           _customerAuthMode = 'account';
           applyServerCustomerAuthState(data);
 
-          // If the customer selected One-Time Access ($55), Monthly Access ($12), or a document download before logging in,
+          // If the customer selected One-Time Access ($20.00), Monthly Access ($9.80/month), or a document download before logging in,
           // automatically continue directly without making them select it again.
           if (planToResume && planToResume.productKey) {
             try {
@@ -53742,7 +53556,7 @@ EPSOM</div>
           _customerAuthMode = 'account';
           applyServerCustomerAuthState(data);
 
-          // If the customer selected One-Time Access ($55), Monthly Access ($12), or a document download before registering,
+          // If the customer selected One-Time Access ($20.00), Monthly Access ($9.80/month), or a document download before registering,
           // automatically continue directly without making them select it again.
           if (planToResume && planToResume.productKey) {
             try {

@@ -55,18 +55,6 @@ export const AUTHORITATIVE_PRODUCT_PRICING: Record<UnlockProductKey, ProductPric
   passport: {
     productKey: 'passport',
     label: 'Passport',
-    amountCents: 300,
-    amountUsdString: '3.00',
-    formattedPrice: '$3.00',
-    currency: 'USD',
-    sifaloHostedMethods: ['card', 'mobile_money'],
-    sifaloCardSupported: true,
-    sifaloMethodRuleNote:
-      'Amount is $3.00 (300 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
-  },
-  nationalIdentity: {
-    productKey: 'nationalIdentity',
-    label: 'National Identity Card',
     amountCents: 200,
     amountUsdString: '2.00',
     formattedPrice: '$2.00',
@@ -75,6 +63,18 @@ export const AUTHORITATIVE_PRODUCT_PRICING: Record<UnlockProductKey, ProductPric
     sifaloCardSupported: true,
     sifaloMethodRuleNote:
       'Amount is $2.00 (200 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
+  },
+  nationalIdentity: {
+    productKey: 'nationalIdentity',
+    label: 'National Identity Card',
+    amountCents: 100,
+    amountUsdString: '1.00',
+    formattedPrice: '$1.00',
+    currency: 'USD',
+    sifaloHostedMethods: ['card', 'mobile_money'],
+    sifaloCardSupported: true,
+    sifaloMethodRuleNote:
+      'Amount is $1.00 (100 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
   },
   driverLicense: {
     productKey: 'driverLicense',
@@ -127,14 +127,14 @@ export const AUTHORITATIVE_PRODUCT_PRICING: Record<UnlockProductKey, ProductPric
   niraCertificate: {
     productKey: 'niraCertificate',
     label: 'NIRA Certificate',
-    amountCents: 80,
-    amountUsdString: '0.80',
-    formattedPrice: '$0.80',
+    amountCents: 50,
+    amountUsdString: '0.50',
+    formattedPrice: '$0.50',
     currency: 'USD',
-    sifaloHostedMethods: ['card', 'mobile_money'],
-    sifaloCardSupported: true,
+    sifaloHostedMethods: ['mobile_money'],
+    sifaloCardSupported: false,
     sifaloMethodRuleNote:
-      'Amount is $0.80 (80 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo enables both Card and Mobile Money. NIRA Certificate has standalone $0.80 pricing separate from $2.00 General Certificates.',
+      'Amount is $0.50 (50 cents <= 51 cents threshold in Sifalo checkout.js), so Sifalo displays Mobile Money only. NIRA Certificate has standalone $0.50 pricing separate from $2.00 General Certificates.',
   },
   certificateCard: {
     productKey: 'certificateCard',
@@ -151,26 +151,26 @@ export const AUTHORITATIVE_PRODUCT_PRICING: Record<UnlockProductKey, ProductPric
   oneTimeAccess: {
     productKey: 'oneTimeAccess',
     label: 'One-Time Access',
-    amountCents: 5500,
-    amountUsdString: '55.00',
-    formattedPrice: '$55.00',
+    amountCents: 2000,
+    amountUsdString: '20.00',
+    formattedPrice: '$20.00',
     currency: 'USD',
     sifaloHostedMethods: ['card', 'mobile_money'],
     sifaloCardSupported: true,
     sifaloMethodRuleNote:
-      'Amount is $55.00 (5500 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
+      'Amount is $20.00 (2000 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
   },
   monthlyAccess: {
     productKey: 'monthlyAccess',
     label: 'Monthly Access',
-    amountCents: 1200,
-    amountUsdString: '12.00',
-    formattedPrice: '$12.00',
+    amountCents: 980,
+    amountUsdString: '9.80',
+    formattedPrice: '$9.80',
     currency: 'USD',
     sifaloHostedMethods: ['card', 'mobile_money'],
     sifaloCardSupported: true,
     sifaloMethodRuleNote:
-      'Amount is $12.00 (1200 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
+      'Amount is $9.80 (980 cents > 51 cents threshold in Sifalo checkout.js), so Sifalo displays both Card and Mobile Money.',
   },
 };
 
@@ -3783,7 +3783,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
           return res.status(400).json({ authorized: false, error: 'Missing document type.' });
         }
 
-        // Check if the caller is an authenticated customer with active server-verified One-Time Access ($55) or active non-expired Monthly Access ($12/month)
+        // Check if the caller is an authenticated customer with active server-verified One-Time Access ($20.00) or active non-expired Monthly Access ($9.80/month)
         if (deps.evaluateCustomerPaidAccess) {
           const customerAccess = deps.evaluateCustomerPaidAccess(req);
           if (customerAccess && customerAccess.authorized) {
