@@ -2510,6 +2510,9 @@
           (typeof currentVirtualAccount === 'string' ? currentVirtualAccount : 'paypal');
         if (!countryKey) return;
         const fieldSnapshot = precomputedSnapshot || captureWorkbenchFieldSnapshot();
+        const activeCertTpl = (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate)
+          ? activeSomCertTemplate
+          : ((typeof workflowSelectedCertTemplate === 'string' && workflowSelectedCertTemplate) ? workflowSelectedCertTemplate : 'highschool');
         sessionStorage.setItem(
           KYC_ACTIVE_EDITOR_UI_KEY,
           JSON.stringify({
@@ -2517,6 +2520,7 @@
             providerKey,
             countryKey,
             rawDocType,
+            sideState: rawDocType === 'somalicertificate' ? { activeSomCertTemplate: activeCertTpl } : undefined,
             fieldSnapshot,
             updatedAt: Date.now()
           })
@@ -6742,6 +6746,173 @@ var $ = window.$ || (id => document.getElementById(id));
     }
     window.getCountryDocumentItems = getCountryDocumentItems;
 
+    let workflowSelectedCategory = '';
+    let workflowSelectedCertTemplate = 'highschool';
+    let workflowSelectedPoaProvider = '';
+
+    function getCategorizedDocumentsForCountry(countryKey, providerKey) {
+      if (!countryKey) return [];
+      const activeProvider = providerKey || workflowActiveAccount || currentVirtualAccount || '';
+      const items = getCountryDocumentItems(countryKey, activeProvider);
+      if (!items.length) return [];
+
+      const hasNationalId = items.some(it => it.docType === 'nationalid');
+      const categoryDefs = [
+        { id: 'passport', label: 'Passport', icon: 'fa-solid fa-passport' },
+        { id: 'nationalid', label: 'National ID', icon: 'fa-solid fa-id-card' },
+        { id: 'driverlicense', label: 'Driver License', icon: 'fa-solid fa-car' },
+        { id: 'certificates', label: 'Certificates', icon: 'fa-solid fa-award' },
+        { id: 'proofofaddress', label: 'Proof of Address', icon: 'fa-solid fa-house-chimney' },
+        { id: 'other', label: 'Other Documents', icon: 'fa-solid fa-landmark' }
+      ];
+      const buckets = {};
+      categoryDefs.forEach(def => { buckets[def.id] = []; });
+
+      items.forEach(item => {
+        const dt = item.docType;
+        if (dt === 'passport') {
+          buckets.passport.push({
+            key: `passport:${dt}`,
+            docType: dt,
+            title: item.name || 'Passport',
+            subtitle: item.description || 'Official biometric passport',
+            icon: 'fa-solid fa-passport'
+          });
+        } else if (dt === 'nationalid') {
+          buckets.nationalid.push({
+            key: `nationalid:${dt}`,
+            docType: dt,
+            title: item.name || 'National Identity Card',
+            subtitle: item.description || 'Official national identity card',
+            icon: 'fa-solid fa-id-card'
+          });
+        } else if (dt === 'idcard') {
+          if (countryKey === 'kenya' && hasNationalId) {
+            buckets.other.push({
+              key: `other:${dt}`,
+              docType: dt,
+              title: item.name || 'Kenya Refugee ID Card',
+              subtitle: item.description || 'Official Refugee Identity Card',
+              icon: 'fa-solid fa-id-card-clip'
+            });
+          } else {
+            buckets.nationalid.push({
+              key: `nationalid:${dt}`,
+              docType: dt,
+              title: item.name || 'National Identity Card',
+              subtitle: item.description || 'Official identity card',
+              icon: 'fa-solid fa-id-card'
+            });
+          }
+        } else if (dt === 'driverlicense') {
+          buckets.driverlicense.push({
+            key: `driverlicense:${dt}`,
+            docType: dt,
+            title: countryKey === 'newzealand' ? 'New Zealand Driver Licence' : "Driver's License",
+            subtitle: item.description || 'Government-issued driver license',
+            icon: 'fa-solid fa-car'
+          });
+        } else if (dt === 'somalicertificate' || dt === 'niracertificate' || dt === 'certificatecard') {
+          if (countryKey === 'nigeria') {
+            buckets.certificates.push({
+              key: 'certificates:nigeria',
+              docType: 'somalicertificate',
+              title: 'Senior School Certificate',
+              subtitle: 'Official Senior School Certificate · $2.00',
+              icon: 'fa-solid fa-certificate'
+            });
+          } else {
+            buckets.certificates.push(
+              {
+                key: 'certificates:highschool',
+                docType: 'somalicertificate',
+                somCertTpl: 'highschool',
+                title: 'High School Certificate',
+                subtitle: 'SLNECB Secondary Certificate · $2.00 (Back FREE)',
+                icon: 'fa-solid fa-graduation-cap'
+              },
+              {
+                key: 'certificates:nira',
+                docType: 'somalicertificate',
+                somCertTpl: 'nira',
+                title: 'NIRA Certificate',
+                subtitle: 'Birth & Civil Identity Record · $0.50',
+                icon: 'fa-solid fa-file-shield'
+              },
+              {
+                key: 'certificates:pefa',
+                docType: 'somalicertificate',
+                somCertTpl: 'pefa',
+                title: 'PEFA Certificate',
+                subtitle: 'Professional Training Certificate · $2.00',
+                icon: 'fa-solid fa-award'
+              },
+              {
+                key: 'certificates:aigov',
+                docType: 'somalicertificate',
+                somCertTpl: 'aigov',
+                title: 'AI Governance & Risk Management',
+                subtitle: 'IIAS Completion Certificate · $2.00',
+                icon: 'fa-solid fa-shield-halved'
+              }
+            );
+          }
+        } else if (dt === 'refugeecard') {
+          buckets.proofofaddress.push({
+            key: `proofofaddress:${dt}`,
+            docType: dt,
+            title: 'Proof of Address',
+            subtitle: item.description || 'Residential proof of address',
+            icon: 'fa-solid fa-house-chimney'
+          });
+        } else if (dt === 'proofofaccount') {
+          const poaCfg = typeof getDocumentProviderConfig === 'function'
+            ? getDocumentProviderConfig(countryKey, 'proofofaccount')
+            : null;
+          if (poaCfg && poaCfg.requiresProviderSelection && Array.isArray(poaCfg.providers) && poaCfg.providers.length > 1) {
+            poaCfg.providers.forEach(pKey => {
+              const pMeta = (typeof DOCUMENT_PROVIDER_CATALOG === 'object' && DOCUMENT_PROVIDER_CATALOG[pKey]) ? DOCUMENT_PROVIDER_CATALOG[pKey] : null;
+              buckets.proofofaddress.push({
+                key: `proofofaddress:poa:${pKey}`,
+                docType: 'proofofaccount',
+                poaProvider: pKey,
+                title: pMeta ? pMeta.title : `${pKey.toUpperCase()} Proof of Account`,
+                subtitle: pMeta ? pMeta.subtitle : 'Proof of Address & Account Confirmation PDF',
+                icon: 'fa-solid fa-file-invoice-dollar'
+              });
+            });
+          } else {
+            buckets.proofofaddress.push({
+              key: `proofofaddress:${dt}`,
+              docType: dt,
+              title: countryKey === 'somalia' ? 'Salaam Somali Bank – E Statement' : (item.name || 'Proof of Address / Account'),
+              subtitle: item.description || 'Official Proof of Address & Account Confirmation',
+              icon: 'fa-solid fa-building-columns'
+            });
+          }
+        } else {
+          buckets.other.push({
+            key: `other:${dt}`,
+            docType: dt,
+            title: item.name || dt,
+            subtitle: item.description || '',
+            icon: item.icon || 'fa-solid fa-file-lines'
+          });
+        }
+      });
+
+      return categoryDefs
+        .map(def => ({ ...def, templates: buckets[def.id] || [] }))
+        .filter(cat => cat.templates.length > 0);
+    }
+    window.getCategorizedDocumentsForCountry = getCategorizedDocumentsForCountry;
+
+    function getCategoryIdForDocType(countryKey, docType, providerKey) {
+      const cats = getCategorizedDocumentsForCountry(countryKey, providerKey);
+      const found = cats.find(c => c.templates.some(t => t.docType === docType));
+      return found ? found.id : (cats[0] ? cats[0].id : '');
+    }
+
     function refreshActiveDocumentPreview(countryKey, docType) {
       if (!countryKey || !docType) return;
       if (docType === 'proofofaccount') {
@@ -6752,9 +6923,12 @@ var $ = window.$ || (id => document.getElementById(id));
         if (typeof switchPoaViewMode === 'function') switchPoaViewMode('letter', true);
         if (typeof updatePoaCountryDisplay === 'function') updatePoaCountryDisplay(countryKey);
         if (typeof switchPoaProvider === 'function') {
-          const initialProvider = (currentVirtualAccount === 'grey' || currentVirtualAccount === 'wise' || currentVirtualAccount === 'revolut')
-            ? currentVirtualAccount
-            : (window.currentPoaProvider || 'wise');
+          const preferredPoa = workflowSelectedPoaProvider || window.selectedProvider || window.currentPoaProvider;
+          const initialProvider = (preferredPoa === 'grey' || preferredPoa === 'wise' || preferredPoa === 'revolut')
+            ? preferredPoa
+            : ((currentVirtualAccount === 'grey' || currentVirtualAccount === 'wise' || currentVirtualAccount === 'revolut')
+              ? currentVirtualAccount
+              : 'wise');
           switchPoaProvider(initialProvider, true);
         } else if (typeof updateProofOfAccountPreview === 'function') {
           updateProofOfAccountPreview();
@@ -6764,6 +6938,12 @@ var $ = window.$ || (id => document.getElementById(id));
       if (docType === 'somalicertificate') {
         if (countryKey === 'nigeria') {
           if (typeof updateNgaSchoolCertPreview === 'function') updateNgaSchoolCertPreview();
+        } else if (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate === 'nira' && typeof updateSomNiraCertificatePreview === 'function') {
+          updateSomNiraCertificatePreview();
+        } else if (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate === 'highschool' && typeof updateSomHighSchoolPreview === 'function') {
+          updateSomHighSchoolPreview();
+        } else if (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate === 'aigov' && typeof updateSomAiGovPreview === 'function') {
+          updateSomAiGovPreview();
         } else if (typeof updateSomPreview === 'function') {
           updateSomPreview();
         }
@@ -7099,6 +7279,12 @@ var $ = window.$ || (id => document.getElementById(id));
           ? 'Back to Documents'
           : `Back to ${platformMeta.name} Card`;
       }
+      if (typeof syncEditorCountryDropdownUI === 'function') {
+        syncEditorCountryDropdownUI(activeCountryKey);
+      }
+      if (typeof renderEditorCountryDocumentSwitcher === 'function') {
+        renderEditorCountryDocumentSwitcher();
+      }
       if (typeof window.syncActiveProductUnlockUI === 'function') {
         window.syncActiveProductUnlockUI();
       }
@@ -7193,13 +7379,19 @@ var $ = window.$ || (id => document.getElementById(id));
       const emptyEl = $('wbUnifiedDocsEmpty');
       const emptyCountryEl = $('wbNoDocsCountryName');
       const emptyProviderEl = $('wbNoDocsProviderName');
+      const templatesBoxEl = $('wbUnifiedTemplatesBox');
+      const templatesGridEl = $('wbUnifiedTemplatesGrid');
+      const templatesLabelEl = $('wbUnifiedTemplatesLabel');
+      const helperBannerTextEl = $('wbUnifiedDocInfoText');
 
       const resolvedCountryKey = normalizeCountryKey(countryKey);
 
       if (!resolvedCountryKey) {
+        workflowSelectedCategory = '';
         if (promptEl) promptEl.classList.remove('hidden');
         if (docsSectionEl) docsSectionEl.classList.add('hidden');
         if (docsListEl) docsListEl.innerHTML = '';
+        if (templatesBoxEl) templatesBoxEl.classList.add('hidden');
         if (emptyEl) emptyEl.classList.add('hidden');
         syncUnifiedContinueButton();
         return;
@@ -7210,76 +7402,195 @@ var $ = window.$ || (id => document.getElementById(id));
       const countries = getExistingWebsiteCountries();
       const countryInfo = countries.find(c => c.key === resolvedCountryKey);
       const countryName = countryInfo ? countryInfo.name : resolvedCountryKey;
-      const items = getCountryDocumentItems(resolvedCountryKey, activeProvider);
+      const categories = getCategorizedDocumentsForCountry(resolvedCountryKey, activeProvider);
 
       if (promptEl) promptEl.classList.add('hidden');
       if (docsSectionEl) docsSectionEl.classList.remove('hidden');
       if (docsHeadingEl) {
-        docsHeadingEl.textContent = `ELIGIBLE DOCUMENTS FOR ${countryName.toUpperCase()}`;
+        docsHeadingEl.textContent = 'Choose Document Type';
       }
       if (docsCountEl) {
-        docsCountEl.textContent = items.length === 1 ? '1 supported document' : `${items.length} supported documents`;
+        docsCountEl.textContent = categories.length === 1 ? '1 category available' : `${categories.length} categories available`;
       }
       if (emptyCountryEl) emptyCountryEl.textContent = countryName;
       if (emptyProviderEl) emptyProviderEl.textContent = providerMeta.name;
 
-      if (items.length === 0) {
+      if (categories.length === 0) {
         if (docsListEl) {
           docsListEl.innerHTML = '';
           docsListEl.classList.add('hidden');
         }
+        if (templatesBoxEl) templatesBoxEl.classList.add('hidden');
         if (emptyEl) emptyEl.classList.remove('hidden');
         syncUnifiedContinueButton();
         return;
       }
 
       if (emptyEl) emptyEl.classList.add('hidden');
+
+      let activeCategoryObj = workflowSelectedCategory
+        ? categories.find(c => c.id === workflowSelectedCategory)
+        : null;
+      if (!activeCategoryObj && workflowSelectedDoc) {
+        activeCategoryObj = categories.find(c => c.templates.some(t => t.docType === workflowSelectedDoc)) || null;
+      }
+      if (activeCategoryObj) {
+        workflowSelectedCategory = activeCategoryObj.id;
+      }
+
       if (docsListEl) {
         docsListEl.classList.remove('hidden');
-        docsListEl.className = items.length === 1
+        const colClass = categories.length === 1
           ? 'grid grid-cols-1 gap-3'
-          : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+          : categories.length === 2
+          ? 'grid grid-cols-2 gap-3'
+          : 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3';
+        docsListEl.className = colClass;
 
-        const displayTitleByType = {
-          idcard: resolvedCountryKey === 'kenya' ? 'Kenya Refugee ID Card' : (resolvedCountryKey === 'ghana' ? 'Ghana Voter Card' : 'National Identity Card'),
-          nationalid: 'Kenya National Identity Card',
-          passport: resolvedCountryKey === 'ukraine' ? 'Ukraine Passport' : 'Passport',
-          somalicertificate: resolvedCountryKey === 'nigeria' ? 'Senior School Certificate' : 'Certificates',
-          niracertificate: 'Certificates',
-          driverlicense: "Driver's License",
-          refugeecard: 'Proof of Address',
-          proofofaccount: resolvedCountryKey === 'somalia' ? 'Salaam Somali Bank – E Statement' : 'Proof of Account',
-          certificatecard: 'Certificates'
-        };
-
-        docsListEl.innerHTML = items.map(item => {
-          const isSelected = workflowSelectedDoc === item.docType;
-          const displayTitle = displayTitleByType[item.docType] || item.category;
+        docsListEl.innerHTML = categories.map(cat => {
+          const isSelected = Boolean(activeCategoryObj && activeCategoryObj.id === cat.id);
+          const countHint = cat.templates.length > 1 ? `${cat.templates.length} templates` : '';
           return `
             <button
               type="button"
               role="radio"
               aria-checked="${isSelected ? 'true' : 'false'}"
-              data-unified-doc="${item.docType}"
-              onclick="selectUnifiedDocument('${item.docType.replace(/'/g, "\\'")}')"
-              class="w-full min-h-[62px] px-4 py-3.5 rounded-2xl text-left flex items-center gap-3 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f4f8ff] shadow-sm' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50/80'}">
-              <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors ${isSelected ? 'border-2 border-[#0d5bd9] bg-white' : 'border-2 border-slate-300 bg-white'}">
-                ${isSelected ? '<span class="w-2.5 h-2.5 rounded-full bg-[#0d5bd9]"></span>' : ''}
+              data-unified-category="${cat.id}"
+              onclick="selectUnifiedCategory('${cat.id}')"
+              class="w-full min-h-[104px] px-3 py-3.5 rounded-2xl text-center flex flex-col items-center justify-center gap-2 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-sm ring-2 ring-[#0d5bd9]/15' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30'}">
+              <span class="w-11 h-11 rounded-xl flex items-center justify-center text-lg shrink-0 transition-colors ${isSelected ? 'bg-[#0d5bd9] text-white shadow-xs' : 'bg-[#e8f2ff] text-[#0d5bd9]'}">
+                <i class="${cat.icon}"></i>
               </span>
-              <span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 transition-colors ${isSelected ? 'bg-[#0d5bd9]/10 text-[#0d5bd9]' : 'bg-slate-100 text-[#0d2658]'}">
-                <i class="${item.icon}"></i>
-              </span>
-              <span class="min-w-0 flex-1">
-                <span class="block text-sm font-extrabold text-[#0d2658] break-words leading-snug">${displayTitle}</span>
-              </span>
+              <span class="text-xs sm:text-[13px] font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
+              ${isSelected
+                ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#10b981] text-white text-[10.5px] font-bold leading-tight"><i class="fa-solid fa-check text-[9px]"></i><span>Selected</span></span>'
+                : (countHint ? `<span class="text-[10.5px] font-semibold text-[#47608e]">${countHint}</span>` : '')}
             </button>
           `;
         }).join('');
       }
 
+      if (templatesBoxEl && templatesGridEl) {
+        if (activeCategoryObj && activeCategoryObj.templates.length > 0) {
+          const multiCount = activeCategoryObj.templates.length;
+          if (multiCount > 1) {
+            templatesBoxEl.classList.remove('hidden');
+            if (templatesLabelEl) {
+              templatesLabelEl.textContent = `Available ${activeCategoryObj.label} Templates for ${countryName}`;
+            }
+            templatesGridEl.className = multiCount === 2
+              ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
+              : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+            templatesGridEl.innerHTML = activeCategoryObj.templates.map(tpl => {
+              let isTplSelected = workflowSelectedDoc === tpl.docType;
+              if (tpl.somCertTpl) {
+                isTplSelected = isTplSelected && workflowSelectedCertTemplate === tpl.somCertTpl;
+              } else if (tpl.poaProvider) {
+                isTplSelected = isTplSelected && (workflowSelectedPoaProvider || 'wise') === tpl.poaProvider;
+              }
+              return `
+                <button
+                  type="button"
+                  onclick="selectUnifiedTemplate('${tpl.docType.replace(/'/g, "\\'")}', '${tpl.somCertTpl || ''}', '${tpl.poaProvider || ''}')"
+                  class="w-full px-3.5 py-2.5 rounded-xl text-left flex items-center gap-3 transition-all cursor-pointer ${isTplSelected ? 'border-2 border-[#0d5bd9] bg-white shadow-xs' : 'border border-blue-100 bg-white/80 hover:border-blue-300 hover:bg-white'}">
+                  <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs shrink-0 ${isTplSelected ? 'bg-[#0d5bd9] text-white' : 'bg-[#e8f2ff] text-[#0d5bd9]'}">
+                    <i class="${tpl.icon}"></i>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-xs font-extrabold text-[#0d2658] leading-snug">${tpl.title}</span>
+                    ${tpl.subtitle ? `<span class="block text-[11px] font-medium text-[#47608e] truncate">${tpl.subtitle}</span>` : ''}
+                  </span>
+                  ${isTplSelected ? '<i class="fa-solid fa-circle-check text-[#10b981] text-sm shrink-0"></i>' : ''}
+                </button>
+              `;
+            }).join('');
+          } else {
+            templatesBoxEl.classList.add('hidden');
+            templatesGridEl.innerHTML = '';
+          }
+        } else {
+          templatesBoxEl.classList.add('hidden');
+          templatesGridEl.innerHTML = '';
+        }
+      }
+
+      if (helperBannerTextEl) {
+        if (activeCategoryObj) {
+          const activeTpl = activeCategoryObj.templates.find(t => {
+            if (t.docType !== workflowSelectedDoc) return false;
+            if (t.somCertTpl) return t.somCertTpl === workflowSelectedCertTemplate;
+            if (t.poaProvider) return t.poaProvider === (workflowSelectedPoaProvider || 'wise');
+            return true;
+          }) || activeCategoryObj.templates[0];
+          helperBannerTextEl.textContent = activeTpl
+            ? `Ready for ${countryName}: ${activeTpl.title}. Click Continue below to customize.`
+            : `Select a document type above to view available templates for ${countryName}.`;
+        } else {
+          helperBannerTextEl.textContent = `Select a document type above to view available templates for ${countryName}.`;
+        }
+      }
+
       syncUnifiedContinueButton();
     }
     window.renderUnifiedCountryDocuments = renderUnifiedCountryDocuments;
+
+    function selectUnifiedCategory(categoryId) {
+      if (!workflowSelectedCountry) {
+        showToast('Select Your Country', 'Please choose a country inside the card first.');
+        return;
+      }
+      const activeProvider = normalizeProviderKey(workflowActiveAccount || currentVirtualAccount || 'paypal');
+      const categories = getCategorizedDocumentsForCountry(workflowSelectedCountry, activeProvider);
+      const cat = categories.find(c => c.id === categoryId);
+      if (!cat || !cat.templates.length) return;
+
+      workflowSelectedCategory = cat.id;
+      const existingMatch = cat.templates.find(t => {
+        if (t.docType !== workflowSelectedDoc) return false;
+        if (t.somCertTpl) return t.somCertTpl === workflowSelectedCertTemplate;
+        if (t.poaProvider) return t.poaProvider === workflowSelectedPoaProvider;
+        return true;
+      });
+      const chosenTpl = existingMatch || cat.templates[0];
+      workflowSelectedDoc = chosenTpl.docType;
+      if (chosenTpl.somCertTpl) workflowSelectedCertTemplate = chosenTpl.somCertTpl;
+      if (chosenTpl.poaProvider) workflowSelectedPoaProvider = chosenTpl.poaProvider;
+
+      renderUnifiedCountryDocuments(workflowSelectedCountry);
+      try {
+        switchVerificationDoc(chosenTpl.docType, true);
+      } catch (err) {
+        console.error('switchVerificationDoc sync warning:', err);
+      }
+    }
+    window.selectUnifiedCategory = selectUnifiedCategory;
+
+    function selectUnifiedTemplate(docType, somCertTpl, poaProvider) {
+      if (!workflowSelectedCountry) return;
+      const normalizedDoc = String(docType || '').toLowerCase().trim();
+      const activeProvider = normalizeProviderKey(workflowActiveAccount || currentVirtualAccount || 'paypal');
+      const configuredDocs = getConfiguredDocsForCountry(workflowSelectedCountry, activeProvider);
+      if (!configuredDocs.includes(normalizedDoc)) return;
+
+      workflowSelectedDoc = normalizedDoc;
+      if (somCertTpl) workflowSelectedCertTemplate = somCertTpl;
+      if (poaProvider) workflowSelectedPoaProvider = poaProvider;
+      workflowSelectedCategory = getCategoryIdForDocType(workflowSelectedCountry, normalizedDoc, activeProvider);
+
+      renderUnifiedCountryDocuments(workflowSelectedCountry);
+      try {
+        switchVerificationDoc(normalizedDoc, true);
+        if (normalizedDoc === 'somalicertificate' && somCertTpl && typeof switchSomCertTemplate === 'function') {
+          switchSomCertTemplate(somCertTpl);
+        }
+        if (normalizedDoc === 'proofofaccount' && poaProvider && typeof switchPoaProvider === 'function') {
+          switchPoaProvider(poaProvider, true);
+        }
+      } catch (err) {
+        console.error('selectUnifiedTemplate sync warning:', err);
+      }
+    }
+    window.selectUnifiedTemplate = selectUnifiedTemplate;
 
     function selectUnifiedDocument(docType) {
       if (!workflowSelectedCountry) {
@@ -7293,6 +7604,7 @@ var $ = window.$ || (id => document.getElementById(id));
         return;
       }
       workflowSelectedDoc = normalizedDoc;
+      workflowSelectedCategory = getCategoryIdForDocType(workflowSelectedCountry, normalizedDoc, activeProvider);
       renderUnifiedCountryDocuments(workflowSelectedCountry);
       try {
         switchVerificationDoc(normalizedDoc, true);
@@ -7318,10 +7630,14 @@ var $ = window.$ || (id => document.getElementById(id));
         return;
       }
       if (!workflowSelectedDoc || !configuredDocs.includes(workflowSelectedDoc)) {
-        showToast('Select Document', 'Please select the document you have before continuing.');
+        showToast('Select Document', 'Please select a document type before continuing.');
         return;
       }
-      openCountryDocumentEditor(workflowSelectedCountry, workflowSelectedDoc, { scrollToEditor: true });
+      openCountryDocumentEditor(workflowSelectedCountry, workflowSelectedDoc, {
+        scrollToEditor: true,
+        somCertTpl: workflowSelectedDoc === 'somalicertificate' ? workflowSelectedCertTemplate : undefined,
+        poaProvider: workflowSelectedDoc === 'proofofaccount' ? workflowSelectedPoaProvider : undefined
+      });
     }
     window.continueFromUnifiedProviderCard = continueFromUnifiedProviderCard;
 
@@ -7330,6 +7646,7 @@ var $ = window.$ || (id => document.getElementById(id));
       workflowActiveAccount = '';
       workflowSelectedCountry = '';
       workflowSelectedDoc = '';
+      workflowSelectedCategory = '';
       const cardEl = $('wb-unified-provider-card');
       if (cardEl) cardEl.classList.add('hidden');
       syncWorkflowAccountsHighlight();
@@ -7339,8 +7656,218 @@ var $ = window.$ || (id => document.getElementById(id));
     }
     window.closeUnifiedProviderCard = closeUnifiedProviderCard;
 
+    function syncEditorCountryDropdownUI(countryKey) {
+      const activeProvider = normalizeProviderKey(workflowActiveAccount || currentVirtualAccount || 'paypal');
+      const resolvedCountryKey = normalizeCountryKey(countryKey || workflowSelectedCountry || currentCountry);
+      const countries = getSupportedCountriesForProvider(activeProvider);
+      const info = resolvedCountryKey ? countries.find(c => c.key === resolvedCountryKey) : null;
+      const flagEl = $('wbEditorCountrySelectedFlag');
+      const nameEl = $('wbEditorCountrySelectedName');
+      const countEl = $('wbEditorCountryCountText');
+
+      if (info) {
+        if (flagEl) flagEl.textContent = info.flag || '🌍';
+        if (nameEl) nameEl.textContent = info.name || resolvedCountryKey;
+      } else {
+        if (flagEl) flagEl.textContent = '🌍';
+        if (nameEl) nameEl.textContent = 'Select Country';
+      }
+      if (countEl) {
+        countEl.textContent = `${countries.length} countries available`;
+      }
+    }
+    window.syncEditorCountryDropdownUI = syncEditorCountryDropdownUI;
+
+    function renderEditorCountryDocumentSwitcher() {
+      const switcherEl = $('wb-editor-country-doc-switcher');
+      const gridEl = $('wbEditorDocCategoriesGrid');
+      const templatesWrapEl = $('wbEditorTemplatesWrap');
+      const templatesGridEl = $('wbEditorTemplatesGrid');
+      const templatesHeadingEl = $('wbEditorTemplatesHeading');
+      const infoTextEl = $('wbEditorSwitcherInfoText');
+      const countBadgeEl = $('wbEditorDocTypeCount');
+      if (!switcherEl || !gridEl) return;
+
+      const activeProvider = normalizeProviderKey(workflowActiveAccount || currentVirtualAccount || 'paypal');
+      const resolvedCountryKey = normalizeCountryKey(workflowSelectedCountry || currentCountry || 'kenya');
+      const countries = getExistingWebsiteCountries();
+      const countryInfo = countries.find(c => c.key === resolvedCountryKey);
+      const countryName = countryInfo ? countryInfo.name : resolvedCountryKey;
+      const categories = getCategorizedDocumentsForCountry(resolvedCountryKey, activeProvider);
+      const activeDocKey = workflowSelectedDoc || currentDocType;
+
+      syncEditorCountryDropdownUI(resolvedCountryKey);
+
+      if (categories.length === 0) {
+        gridEl.innerHTML = '';
+        if (templatesWrapEl) templatesWrapEl.classList.add('hidden');
+        if (countBadgeEl) countBadgeEl.textContent = '0 available';
+        if (infoTextEl) infoTextEl.textContent = `No document templates configured for ${countryName}. Select another country above.`;
+        return;
+      }
+
+      if (countBadgeEl) {
+        countBadgeEl.textContent = categories.length === 1 ? '1 category' : `${categories.length} categories`;
+      }
+
+      const activeCategoryObj = categories.find(c => c.templates.some(t => t.docType === activeDocKey)) || categories[0];
+
+      const colsClass = categories.length === 1
+        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3'
+        : categories.length === 2
+        ? 'grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3'
+        : categories.length === 3
+        ? 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3'
+        : categories.length === 4
+        ? 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3'
+        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3';
+      gridEl.className = colsClass;
+
+      gridEl.innerHTML = categories.map(cat => {
+        const isSelected = activeCategoryObj && activeCategoryObj.id === cat.id;
+        const tplCountNote = cat.templates.length > 1 ? `${cat.templates.length} templates` : '';
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isSelected ? 'true' : 'false'}"
+            data-editor-category="${cat.id}"
+            onclick="selectEditorDocumentCategory('${cat.id}')"
+            class="w-full min-h-[92px] px-3 py-3 rounded-2xl text-center flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-sm ring-2 ring-[#0d5bd9]/15' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/35'}">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0 transition-colors ${isSelected ? 'bg-[#0d5bd9] text-white shadow-xs' : 'bg-[#e8f2ff] text-[#0d5bd9]'}">
+              <i class="${cat.icon}"></i>
+            </span>
+            <span class="text-xs sm:text-[13px] font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
+            ${isSelected
+              ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#10b981] text-white text-[10px] font-bold leading-tight"><i class="fa-solid fa-check text-[9px]"></i><span>Selected</span></span>'
+              : (tplCountNote ? `<span class="text-[10.5px] font-semibold text-[#47608e]">${tplCountNote}</span>` : '')}
+          </button>
+        `;
+      }).join('');
+
+      if (templatesWrapEl && templatesGridEl) {
+        if (activeCategoryObj && activeCategoryObj.templates.length > 1) {
+          templatesWrapEl.classList.remove('hidden');
+          if (templatesHeadingEl) {
+            templatesHeadingEl.textContent = `Choose ${activeCategoryObj.label} Template for ${countryName}`;
+          }
+          const tplCols = activeCategoryObj.templates.length >= 4
+            ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5'
+            : activeCategoryObj.templates.length === 3
+            ? 'grid grid-cols-1 sm:grid-cols-3 gap-2.5'
+            : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+          templatesGridEl.className = tplCols;
+
+          const currentCertTpl = (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate) ? activeSomCertTemplate : workflowSelectedCertTemplate;
+          const currentPoaProv = (typeof window.selectedProvider === 'string' && window.selectedProvider)
+            ? window.selectedProvider
+            : (workflowSelectedPoaProvider || 'wise');
+
+          templatesGridEl.innerHTML = activeCategoryObj.templates.map(tpl => {
+            let isTplActive = activeDocKey === tpl.docType;
+            if (tpl.somCertTpl) isTplActive = isTplActive && currentCertTpl === tpl.somCertTpl;
+            if (tpl.poaProvider) isTplActive = isTplActive && currentPoaProv === tpl.poaProvider;
+            return `
+              <button
+                type="button"
+                data-editor-template="${tpl.key}"
+                onclick="selectEditorDocumentTemplate('${tpl.docType.replace(/'/g, "\\'")}', '${tpl.somCertTpl || ''}', '${tpl.poaProvider || ''}')"
+                class="w-full px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2.5 transition-all cursor-pointer ${isTplActive ? 'border-2 border-[#0d5bd9] bg-[#f4f8ff] shadow-xs' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'}">
+                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs shrink-0 ${isTplActive ? 'bg-[#0d5bd9] text-white' : 'bg-[#e8f2ff] text-[#0d5bd9]'}">
+                  <i class="${tpl.icon}"></i>
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-xs font-extrabold text-[#0d2658] leading-snug">${tpl.title}</span>
+                  ${tpl.subtitle ? `<span class="block text-[10.5px] font-medium text-[#47608e] truncate">${tpl.subtitle}</span>` : ''}
+                </span>
+                ${isTplActive ? '<i class="fa-solid fa-circle-check text-[#10b981] text-sm shrink-0"></i>' : ''}
+              </button>
+            `;
+          }).join('');
+        } else {
+          templatesWrapEl.classList.add('hidden');
+          templatesGridEl.innerHTML = '';
+        }
+      }
+
+      if (infoTextEl && activeCategoryObj) {
+        const currentCertTpl = (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate) ? activeSomCertTemplate : workflowSelectedCertTemplate;
+        const currentPoaProv = (typeof window.selectedProvider === 'string' && window.selectedProvider)
+          ? window.selectedProvider
+          : (workflowSelectedPoaProvider || 'wise');
+        const currentTpl = activeCategoryObj.templates.find(t => {
+          if (t.docType !== activeDocKey) return false;
+          if (t.somCertTpl) return t.somCertTpl === currentCertTpl;
+          if (t.poaProvider) return t.poaProvider === currentPoaProv;
+          return true;
+        }) || activeCategoryObj.templates[0];
+        infoTextEl.textContent = currentTpl
+          ? `Viewing ${currentTpl.title} for ${countryName}. Select another document type above anytime to switch.`
+          : `Select a document type above to view available templates for ${countryName}.`;
+      }
+    }
+    window.renderEditorCountryDocumentSwitcher = renderEditorCountryDocumentSwitcher;
+
+    function selectEditorDocumentCategory(categoryId) {
+      const activeProvider = normalizeProviderKey(workflowActiveAccount || currentVirtualAccount || 'paypal');
+      const resolvedCountryKey = normalizeCountryKey(workflowSelectedCountry || currentCountry);
+      const categories = getCategorizedDocumentsForCountry(resolvedCountryKey, activeProvider);
+      const cat = categories.find(c => c.id === categoryId);
+      if (!cat || !cat.templates.length) return;
+
+      const activeDocKey = workflowSelectedDoc || currentDocType;
+      const existingTpl = cat.templates.find(t => {
+        if (t.docType !== activeDocKey) return false;
+        if (t.somCertTpl) return t.somCertTpl === (typeof activeSomCertTemplate === 'string' ? activeSomCertTemplate : workflowSelectedCertTemplate);
+        if (t.poaProvider) return t.poaProvider === (window.selectedProvider || workflowSelectedPoaProvider || 'wise');
+        return true;
+      });
+      const chosenTpl = existingTpl || cat.templates[0];
+      selectEditorDocumentTemplate(chosenTpl.docType, chosenTpl.somCertTpl || '', chosenTpl.poaProvider || '');
+    }
+    window.selectEditorDocumentCategory = selectEditorDocumentCategory;
+
+    function selectEditorDocumentTemplate(docType, somCertTpl, poaProvider) {
+      const resolvedCountryKey = normalizeCountryKey(workflowSelectedCountry || currentCountry);
+      if (!resolvedCountryKey) return;
+      if (somCertTpl) workflowSelectedCertTemplate = somCertTpl;
+      if (poaProvider) workflowSelectedPoaProvider = poaProvider;
+      openCountryDocumentEditor(resolvedCountryKey, docType, {
+        scrollToEditor: false,
+        somCertTpl: somCertTpl || undefined,
+        poaProvider: poaProvider || undefined
+      });
+    }
+    window.selectEditorDocumentTemplate = selectEditorDocumentTemplate;
+
+    function getDropdownDomIds(scope) {
+      if (scope === 'flow') {
+        return {
+          menuId: 'flowCountryDropdownMenu',
+          btnId: 'flowCountryDropdownBtn',
+          searchId: 'flowCountrySearchInput',
+          listId: 'flowCountryOptionsList'
+        };
+      }
+      if (scope === 'editor') {
+        return {
+          menuId: 'wbEditorCountryDropdownMenu',
+          btnId: 'wbEditorCountryDropdownBtn',
+          searchId: 'wbEditorCountrySearchInput',
+          listId: 'wbEditorCountryOptionsList'
+        };
+      }
+      return {
+        menuId: 'wbCountryDropdownMenu',
+        btnId: 'wbCountryDropdownBtn',
+        searchId: 'wbCountrySearchInput',
+        listId: 'wbCountryOptionsList'
+      };
+    }
+
     function renderSearchableCountryOptions(scope, queryText) {
-      const listEl = $(scope === 'flow' ? 'flowCountryOptionsList' : 'wbCountryOptionsList');
+      const { listId } = getDropdownDomIds(scope);
+      const listEl = $(listId);
       if (!listEl) return;
 
       const activeProvider = workflowActiveAccount || currentVirtualAccount || 'paypal';
@@ -7351,7 +7878,9 @@ var $ = window.$ || (id => document.getElementById(id));
         ? countries.filter(c => c.name.toLowerCase().includes(q) || c.key.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q))
         : countries;
 
-      const activeKey = scope === 'flow' ? flowSelectedCountry : workflowSelectedCountry;
+      const activeKey = scope === 'flow'
+        ? flowSelectedCountry
+        : (scope === 'editor' ? (workflowSelectedCountry || currentCountry) : workflowSelectedCountry);
 
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="px-4 py-5 text-center text-xs font-semibold text-slate-500">No supported country matching "${q}" for ${providerMeta.name}</div>`;
@@ -7386,7 +7915,8 @@ var $ = window.$ || (id => document.getElementById(id));
 
     function handleCountrySearchKeydown(event, scope) {
       if (!event || event.key !== 'Enter') return;
-      const listEl = $(scope === 'flow' ? 'flowCountryOptionsList' : 'wbCountryOptionsList');
+      const { listId } = getDropdownDomIds(scope);
+      const listEl = $(listId);
       if (!listEl) return;
       const firstOption = listEl.querySelector('button[data-country-key]');
       if (firstOption) {
@@ -7398,9 +7928,7 @@ var $ = window.$ || (id => document.getElementById(id));
     window.handleCountrySearchKeydown = handleCountrySearchKeydown;
 
     function positionSearchableCountryDropdown(scope) {
-      const menuId = scope === 'flow' ? 'flowCountryDropdownMenu' : 'wbCountryDropdownMenu';
-      const btnId = scope === 'flow' ? 'flowCountryDropdownBtn' : 'wbCountryDropdownBtn';
-      const listId = scope === 'flow' ? 'flowCountryOptionsList' : 'wbCountryOptionsList';
+      const { menuId, btnId, listId } = getDropdownDomIds(scope);
       const menu = $(menuId);
       const btn = $(btnId);
       const listEl = $(listId);
@@ -7434,10 +7962,7 @@ var $ = window.$ || (id => document.getElementById(id));
     window.positionSearchableCountryDropdown = positionSearchableCountryDropdown;
 
     function toggleSearchableCountryDropdown(scope) {
-      const menuId = scope === 'flow' ? 'flowCountryDropdownMenu' : 'wbCountryDropdownMenu';
-      const btnId = scope === 'flow' ? 'flowCountryDropdownBtn' : 'wbCountryDropdownBtn';
-      const searchId = scope === 'flow' ? 'flowCountrySearchInput' : 'wbCountrySearchInput';
-
+      const { menuId, btnId, searchId } = getDropdownDomIds(scope);
       const menu = $(menuId);
       const btn = $(btnId);
       if (!menu) return;
@@ -7460,10 +7985,7 @@ var $ = window.$ || (id => document.getElementById(id));
 
     function openSearchableCountryDropdown(scope, opts) {
       const options = opts || {};
-      const menuId = scope === 'flow' ? 'flowCountryDropdownMenu' : 'wbCountryDropdownMenu';
-      const btnId = scope === 'flow' ? 'flowCountryDropdownBtn' : 'wbCountryDropdownBtn';
-      const searchId = scope === 'flow' ? 'flowCountrySearchInput' : 'wbCountrySearchInput';
-
+      const { menuId, btnId, searchId } = getDropdownDomIds(scope);
       const menu = $(menuId);
       const btn = $(btnId);
       if (!menu) return;
@@ -7474,7 +7996,7 @@ var $ = window.$ || (id => document.getElementById(id));
       menu.classList.remove('hidden');
       positionSearchableCountryDropdown(scope);
       if (btn) btn.setAttribute('aria-expanded', 'true');
-      if (scope === 'wb') {
+      if (scope === 'wb' || scope === 'editor') {
         skipNextCountryOutsideClose = true;
         setTimeout(() => { skipNextCountryOutsideClose = false; }, 0);
       }
@@ -7485,23 +8007,23 @@ var $ = window.$ || (id => document.getElementById(id));
     window.openSearchableCountryDropdown = openSearchableCountryDropdown;
 
     function closeSearchableCountryDropdowns() {
-      const wbMenu = $('wbCountryDropdownMenu');
-      const flowMenu = $('flowCountryDropdownMenu');
-      const wbBtn = $('wbCountryDropdownBtn');
-      const flowBtn = $('flowCountryDropdownBtn');
-      if (wbMenu) wbMenu.classList.add('hidden');
-      if (flowMenu) flowMenu.classList.add('hidden');
-      if (wbBtn) wbBtn.setAttribute('aria-expanded', 'false');
-      if (flowBtn) flowBtn.setAttribute('aria-expanded', 'false');
+      ['wb', 'flow', 'editor'].forEach(scope => {
+        const { menuId, btnId } = getDropdownDomIds(scope);
+        const m = $(menuId);
+        const b = $(btnId);
+        if (m) m.classList.add('hidden');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
     }
     window.closeSearchableCountryDropdowns = closeSearchableCountryDropdowns;
 
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', () => {
-        const wbMenu = $('wbCountryDropdownMenu');
-        const flowMenu = $('flowCountryDropdownMenu');
-        if (wbMenu && !wbMenu.classList.contains('hidden')) positionSearchableCountryDropdown('wb');
-        if (flowMenu && !flowMenu.classList.contains('hidden')) positionSearchableCountryDropdown('flow');
+        ['wb', 'flow', 'editor'].forEach(scope => {
+          const { menuId } = getDropdownDomIds(scope);
+          const m = $(menuId);
+          if (m && !m.classList.contains('hidden')) positionSearchableCountryDropdown(scope);
+        });
       });
     }
 
@@ -7531,6 +8053,7 @@ var $ = window.$ || (id => document.getElementById(id));
       if (countEl) {
         countEl.textContent = `${countries.length} supported countries`;
       }
+      syncEditorCountryDropdownUI(resolvedCountryKey);
     }
 
     function selectCountryFromDropdown(scope, countryKey) {
@@ -7547,8 +8070,17 @@ var $ = window.$ || (id => document.getElementById(id));
         showToast('Unsupported Country', `${pMeta.name} does not support ${countryKey}. Please choose a supported country.`);
         return;
       }
+      if (scope === 'editor') {
+        if (resolvedCountryKey) {
+          workflowSelectedCategory = '';
+          workflowSelectedPoaProvider = '';
+          openCountryDocumentEditor(resolvedCountryKey, currentDocType || 'passport', { scrollToEditor: false });
+        }
+        return;
+      }
       workflowSelectedCountry = resolvedCountryKey || '';
       workflowSelectedDoc = '';
+      workflowSelectedCategory = '';
       flowSelectedCountry = workflowSelectedCountry;
       syncWorkbenchCountryDropdownUI(workflowSelectedCountry);
       renderUnifiedCountryDocuments(workflowSelectedCountry);
@@ -7924,6 +8456,14 @@ var $ = window.$ || (id => document.getElementById(id));
       switchVerificationCountry(countryKey, { silent: true, preferredDocType: targetDoc });
       if (targetDoc) {
         switchVerificationDoc(targetDoc, true);
+      }
+      if (targetDoc === 'somalicertificate' && options.somCertTpl && typeof switchSomCertTemplate === 'function') {
+        workflowSelectedCertTemplate = options.somCertTpl;
+        switchSomCertTemplate(options.somCertTpl);
+      }
+      if (targetDoc === 'proofofaccount' && options.poaProvider && typeof switchPoaProvider === 'function') {
+        workflowSelectedPoaProvider = options.poaProvider;
+        switchPoaProvider(options.poaProvider, true);
       }
       refreshActiveDocumentPreview(countryKey, targetDoc);
       setWorkflowViewStep('editor', { noScroll: !options.scrollToEditor });
@@ -17364,8 +17904,14 @@ var $ = window.$ || (id => document.getElementById(id));
         if (refViewBtn) refViewBtn.href = '/assets/aistudio/1793954903894_cb01dc06.jpg';
       }
 
+      if (typeof workflowSelectedPoaProvider !== 'undefined') {
+        workflowSelectedPoaProvider = provider;
+      }
       switchPoaViewMode('letter', true);
       updateProofOfAccountPreview(false);
+      if (typeof renderEditorCountryDocumentSwitcher === 'function' && typeof workflowStep !== 'undefined' && workflowStep === 'editor') {
+        renderEditorCountryDocumentSwitcher();
+      }
 
       if (!silent) {
         const labels = { grey: 'Grey Account', wise: 'Wise Account', revolut: 'Revolut Account' };
@@ -23813,6 +24359,12 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       if (typeof syncActiveProductUnlockUI === 'function') {
         syncActiveProductUnlockUI();
       }
+      if (typeof workflowSelectedCertTemplate !== 'undefined') {
+        workflowSelectedCertTemplate = activeSomCertTemplate;
+      }
+      if (typeof renderEditorCountryDocumentSwitcher === 'function') {
+        renderEditorCountryDocumentSwitcher();
+      }
       if (typeof window.__kycRefreshPreviewProtection === 'function') {
         window.__kycRefreshPreviewProtection();
       }
@@ -26324,13 +26876,22 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
 
         const wbRoot = $('wbCountryDropdownRoot');
         const flowRoot = $('flowCountryDropdownRoot');
+        const editorRoot = $('wbEditorCountryDropdownRoot');
         if (skipNextCountryOutsideClose) {
           skipNextCountryOutsideClose = false;
-        } else if (wbRoot && !wbRoot.contains(e.target)) {
-          const m = $('wbCountryDropdownMenu');
-          const b = $('wbCountryDropdownBtn');
-          if (m) m.classList.add('hidden');
-          if (b) b.setAttribute('aria-expanded', 'false');
+        } else {
+          if (wbRoot && !wbRoot.contains(e.target)) {
+            const m = $('wbCountryDropdownMenu');
+            const b = $('wbCountryDropdownBtn');
+            if (m) m.classList.add('hidden');
+            if (b) b.setAttribute('aria-expanded', 'false');
+          }
+          if (editorRoot && !editorRoot.contains(e.target)) {
+            const m = $('wbEditorCountryDropdownMenu');
+            const b = $('wbEditorCountryDropdownBtn');
+            if (m) m.classList.add('hidden');
+            if (b) b.setAttribute('aria-expanded', 'false');
+          }
         }
         if (flowRoot && !flowRoot.contains(e.target)) {
           const m = $('flowCountryDropdownMenu');
@@ -26345,7 +26906,8 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         if (e.key === 'Escape') {
           const wbMenu = $('wbCountryDropdownMenu');
           const flowMenu = $('flowCountryDropdownMenu');
-          if ((wbMenu && !wbMenu.classList.contains('hidden')) || (flowMenu && !flowMenu.classList.contains('hidden'))) {
+          const editorMenu = $('wbEditorCountryDropdownMenu');
+          if ((wbMenu && !wbMenu.classList.contains('hidden')) || (flowMenu && !flowMenu.classList.contains('hidden')) || (editorMenu && !editorMenu.classList.contains('hidden'))) {
             closeSearchableCountryDropdowns();
             return;
           }
@@ -30313,17 +30875,26 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <p class="text-[11px] sm:text-xs text-[#47608e]">Only documents configured and supported for your selected country and provider will appear here.</p>
               </div>
 
-              <!-- ELIGIBLE DOCUMENTS FOR SELECTED COUNTRY (Rendered dynamically inside SAME card) -->
-              <div id="wbUnifiedDocsSection" class="hidden space-y-3">
+              <!-- CHOOSE DOCUMENT TYPE FOR SELECTED COUNTRY (Rendered dynamically inside SAME card) -->
+              <div id="wbUnifiedDocsSection" class="hidden space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#0d2658]">
-                    <i class="fa-regular fa-file-lines text-[#1e3a6e] text-xs"></i>
-                    <span id="wbUnifiedDocsHeading">Eligible Documents</span>
+                  <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#0d2658]">
+                    <i class="fa-solid fa-file-lines text-[#0d5bd9] text-sm"></i>
+                    <span id="wbUnifiedDocsHeading">Choose Document Type</span>
                   </div>
-                  <span id="wbUnifiedDocsCount" class="text-[11px] font-semibold text-slate-400 tabular-nums"></span>
+                  <span id="wbUnifiedDocsCount" class="text-[11px] font-semibold text-[#47608e] tabular-nums"></span>
                 </div>
 
-                <div id="wbUnifiedDocsList" role="radiogroup" aria-labelledby="wbUnifiedDocsHeading" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div id="wbUnifiedDocsList" role="radiogroup" aria-labelledby="wbUnifiedDocsHeading" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
+
+                <!-- Specific Document Templates Picker when Category Contains Multiple Templates -->
+                <div id="wbUnifiedTemplatesBox" class="hidden rounded-2xl bg-[#f5f9ff] border border-blue-200/80 p-3.5 space-y-2.5">
+                  <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0d2658]">
+                    <i class="fa-solid fa-layer-group text-[#0d5bd9]"></i>
+                    <span id="wbUnifiedTemplatesLabel">Available Templates</span>
+                  </div>
+                  <div id="wbUnifiedTemplatesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
 
                 <!-- Empty State inside SAME card if selected country has no configured documents -->
                 <div id="wbUnifiedDocsEmpty" class="hidden rounded-2xl border border-dashed border-amber-300 bg-amber-50/70 p-5 text-center space-y-1.5">
@@ -30331,12 +30902,15 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                   <p class="text-xs text-slate-600">This country currently has no supported document templates configured for <span id="wbNoDocsProviderName">this provider</span>. Select another country above.</p>
                 </div>
 
-                <div id="wbUnifiedDocHelperWrap" class="flex items-center justify-center gap-1.5 pt-1">
-                  <i class="fa-solid fa-circle-check text-[#16a34a] text-xs"></i>
-                  <p id="wbUnifiedDocHelper" class="text-xs font-semibold text-[#1e3a6e]">
-                    Select the document you have
+                <div id="wbUnifiedDocHelperWrap" class="rounded-xl bg-[#eaf3ff] border border-[#cfe2ff] px-3.5 py-2.5 flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center text-[10px] shrink-0" aria-hidden="true">
+                    <i class="fa-solid fa-info"></i>
+                  </span>
+                  <p id="wbUnifiedDocInfoText" class="text-xs font-semibold text-[#0d2658] leading-snug">
+                    Select a document type above to view available templates.
                   </p>
                 </div>
+                <span id="wbUnifiedDocHelper" class="sr-only">Select the document you have</span>
               </div>
 
               <!-- Continue Action (Always visible at bottom of card) -->
@@ -32943,6 +33517,70 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             <i class="fa-solid fa-house text-[10px]"></i>
             <span>Home</span>
           </button>
+        </div>
+      </div>
+
+      <!-- CLEAR COUNTRY & DOCUMENT TYPE SWITCHER IN EDITOR (KEEP COUNTRY + CHOOSE DOCUMENT TYPE) -->
+      <div id="wb-editor-country-doc-switcher" class="no-print rounded-2xl sm:rounded-3xl bg-white border border-blue-200/85 shadow-sm p-4 sm:p-5 lg:p-6 space-y-4">
+        <!-- 1. Select Country -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="wbEditorCountryDropdownBtn" class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#0d2658]">
+              <i class="fa-solid fa-globe text-[#0d5bd9] text-sm"></i>
+              <span>Select Country</span>
+            </label>
+            <span id="wbEditorCountryCountText" class="text-[11px] font-semibold text-[#47608e] tabular-nums"></span>
+          </div>
+
+          <div id="wbEditorCountryDropdownRoot" class="relative">
+            <button type="button" id="wbEditorCountryDropdownBtn" onclick="toggleSearchableCountryDropdown('editor')" aria-haspopup="listbox" aria-expanded="false" class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-[#3b82f6]/60 bg-white hover:border-[#0d5bd9] focus:border-[#0d5bd9] focus:outline-none flex items-center justify-between gap-3 text-left transition-all cursor-pointer shadow-2xs">
+              <span class="flex items-center gap-3 min-w-0">
+                <span id="wbEditorCountrySelectedFlag" class="text-xl leading-none shrink-0">🌍</span>
+                <span id="wbEditorCountrySelectedName" class="text-sm sm:text-base font-extrabold text-[#0d2658] truncate">Select Country</span>
+              </span>
+              <i class="fa-solid fa-chevron-down text-xs text-[#0d5bd9] shrink-0"></i>
+            </button>
+
+            <div id="wbEditorCountryDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-blue-200 shadow-2xl z-[90] overflow-hidden">
+              <div class="relative border-b border-slate-100 bg-slate-50">
+                <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="wbEditorCountrySearchInput" type="text" placeholder="Search country..." autocomplete="off" oninput="renderSearchableCountryOptions('editor', this.value)" onkeydown="handleCountrySearchKeydown(event, 'editor')" class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0d2658] bg-transparent focus:outline-none focus:bg-white">
+              </div>
+              <div id="wbEditorCountryOptionsList" role="listbox" class="max-h-64 overflow-y-auto p-1.5 space-y-0.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Immediately Below Country Selector: Choose Document Type -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#0d2658]">
+              <i class="fa-solid fa-file-lines text-[#0d5bd9] text-sm"></i>
+              <span id="wbEditorChooseDocHeading">Choose Document Type</span>
+            </div>
+            <span id="wbEditorDocTypeCount" class="text-[11px] font-semibold text-[#47608e] tabular-nums"></span>
+          </div>
+
+          <div id="wbEditorDocCategoriesGrid" role="tablist" aria-labelledby="wbEditorChooseDocHeading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"></div>
+
+          <!-- Multi-Template Picker (e.g. Somalia Certificates: High School, NIRA, PEFA, AI Governance) -->
+          <div id="wbEditorTemplatesWrap" class="hidden rounded-2xl bg-[#f5f9ff] border border-blue-200/80 p-3 sm:p-3.5 space-y-2.5">
+            <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0d2658]">
+              <i class="fa-solid fa-layer-group text-[#0d5bd9]"></i>
+              <span id="wbEditorTemplatesHeading">Available Templates</span>
+            </div>
+            <div id="wbEditorTemplatesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <!-- Helpful Contextual Info Banner -->
+          <div class="rounded-xl bg-[#eaf3ff] border border-[#cfe2ff] px-3.5 py-2.5 flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center text-[10px] shrink-0" aria-hidden="true">
+              <i class="fa-solid fa-info"></i>
+            </span>
+            <p id="wbEditorSwitcherInfoText" class="text-xs font-semibold text-[#0d2658] leading-snug">
+              Select a document type above to switch templates for your selected country.
+            </p>
+          </div>
         </div>
       </div>
 
