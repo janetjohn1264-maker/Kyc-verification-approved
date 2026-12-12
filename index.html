@@ -6523,6 +6523,102 @@ var $ = window.$ || (id => document.getElementById(id));
       'ukraine:passport': '/assets/aistudio/1796281035391_92cb7a2b.jpg'
     };
 
+    function buildHtmlDocMiniPreview(countryKey, docType, meta) {
+      const cKey = String(countryKey || '').toLowerCase().trim();
+      const dt = String(docType || '').toLowerCase().trim();
+      const countryLabel = escapeThumbHtmlAttr((meta && meta.countryName) || cKey || 'Document');
+      if (cKey === 'senegal' && dt === 'passport') {
+        return `
+          <div class="h-full aspect-[3/4] mx-auto rounded-md overflow-hidden border border-[#cfc9bb] bg-[#fbeef1] shadow-xs flex flex-col select-none pointer-events-none text-left">
+            <div class="h-[46%] px-2 py-1.5 flex items-center justify-between gap-1.5 border-b border-[#e5d5d9]" style="background:linear-gradient(125deg,#fdf5f6 0%,#fbe9ed 55%,#f7dde5 100%);">
+              <div class="w-6 h-6 rounded-full border border-[#8f1f3f]/50 bg-[#fff5f0] flex items-center justify-center shrink-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#1f8a4c]/80 border border-[#f2c200]"></span>
+              </div>
+              <div class="min-w-0 flex-1 text-right">
+                <div class="text-[6.5px] font-black uppercase tracking-wide text-[#8f1f3f] truncate">République du Sénégal</div>
+                <div class="text-[8px] font-black text-[#8f1f3f] leading-tight">PASSEPORT</div>
+                <div class="text-[5.5px] font-bold text-[#9d2449]">CEDEAO · ECOWAS</div>
+              </div>
+            </div>
+            <div class="flex-1 px-2 py-1.5 flex flex-col justify-between relative" style="background:linear-gradient(132deg,#e4f3f2 0%,#dcefee 45%,#eef6e2 100%);">
+              <div class="flex items-start gap-1.5">
+                <img src="/assets/aistudio/senegal_passport_portrait.jpg" alt="Senegal Passport Specimen" class="w-7 h-9 rounded-[2px] object-cover object-top border border-slate-300/80 shrink-0" />
+                <div class="min-w-0 flex-1 space-y-0.5 pt-0.5">
+                  <div class="text-[6px] font-black uppercase tracking-wider text-emerald-900 truncate">PASSEPORT / PASSPORT</div>
+                  <div class="text-[6px] font-mono font-bold text-slate-800 truncate">P · SEN · A04163606</div>
+                  <div class="h-1 w-4/5 rounded bg-slate-500/35"></div>
+                  <div class="h-1 w-3/5 rounded bg-slate-500/25"></div>
+                </div>
+              </div>
+              <div class="pt-0.5 border-t border-slate-400/30 font-mono text-[5.5px] font-bold tracking-tight text-slate-800 truncate leading-none">
+                P&lt;SENKASSE&lt;&lt;DIEYNABA&lt;&lt;&lt;&lt;&lt;&lt;
+              </div>
+            </div>
+          </div>`;
+      }
+      if (cKey === 'newzealand' && dt === 'passport') {
+        return `
+          <div class="h-full aspect-[3/4] mx-auto rounded-md overflow-hidden border border-slate-300 bg-[#f8fafc] shadow-xs flex flex-col select-none pointer-events-none text-left">
+            <div class="h-[44%] px-2 py-1.5 flex flex-col justify-between border-b border-slate-300" style="background:linear-gradient(135deg,#f8fafc 0%,#eef2f7 100%);">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[6px] font-black uppercase tracking-wider text-slate-700 truncate">NEW ZEALAND · NZL</span>
+                <span class="px-1 py-0.5 rounded bg-slate-900 text-white text-[5px] font-bold leading-none">e-PASS</span>
+              </div>
+              <div class="flex items-center justify-center">
+                <div class="w-7 h-7 rounded-full border border-slate-400/60 bg-slate-900 text-sky-400 flex items-center justify-center text-[10px] font-black">NZ</div>
+              </div>
+              <div class="text-[5.5px] font-bold text-slate-500 text-center truncate">URUWHENUA AOTEAROA</div>
+            </div>
+            <div class="flex-1 flex flex-col justify-between bg-white">
+              <div class="px-2 py-1 bg-[#111827] text-white flex items-center justify-between">
+                <span class="text-[5.5px] font-extrabold tracking-wider uppercase truncate">NEW ZEALAND PASSPORT</span>
+                <span class="text-[5.5px] font-mono text-sky-300 font-bold">NZL</span>
+              </div>
+              <div class="px-2 py-1 flex items-center gap-1.5">
+                <div class="w-7 h-8 rounded-[2px] bg-slate-200 border border-slate-300 overflow-hidden shrink-0">
+                  <img src="/assets/aistudio/images_9bd6b29a.png" alt="New Zealand Passport Specimen" class="w-full h-full object-cover object-top" />
+                </div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="text-[6px] font-mono font-bold text-slate-900 truncate">P · NZL · LA8392041</div>
+                  <div class="h-1 w-full rounded bg-slate-300"></div>
+                  <div class="h-1 w-3/4 rounded bg-slate-200"></div>
+                </div>
+              </div>
+              <div class="px-1.5 py-0.5 bg-[#eef3f8] border-t border-slate-200 font-mono text-[5.5px] font-bold text-slate-800 truncate leading-none">
+                P&lt;NZLMCKENZIE&lt;&lt;HARPER&lt;&lt;&lt;&lt;
+              </div>
+            </div>
+          </div>`;
+      }
+      if (dt === 'passport' || dt === 'nationalid' || dt === 'idcard' || dt === 'driverlicense') {
+        const isLandscape = dt === 'nationalid' || dt === 'idcard' || dt === 'driverlicense';
+        const shapeCls = isLandscape ? 'w-full max-w-[165px] aspect-[1.58/1]' : 'h-full aspect-[3/4]';
+        const headerBg = dt === 'driverlicense' ? '#0369a1' : dt === 'passport' ? '#0f2d6b' : '#1e3a8a';
+        const docBadge = dt === 'driverlicense' ? 'DRIVER LICENCE' : dt === 'passport' ? 'PASSPORT' : 'IDENTITY CARD';
+        return `
+          <div class="${shapeCls} mx-auto rounded-md overflow-hidden border border-slate-300 bg-white shadow-xs flex flex-col justify-between select-none pointer-events-none text-left">
+            <div class="px-2 py-1 text-white flex items-center justify-between gap-1" style="background:${headerBg};">
+              <span class="text-[6px] font-extrabold uppercase tracking-wider truncate">${countryLabel}</span>
+              <span class="text-[5px] font-mono font-bold opacity-90 shrink-0">${docBadge}</span>
+            </div>
+            <div class="p-1.5 flex items-center gap-1.5 flex-1">
+              <div class="w-6 h-7 rounded-[2px] bg-slate-200 border border-slate-300 shrink-0 overflow-hidden">
+                <img src="/assets/aistudio/images_9bd6b29a.png" alt="${countryLabel}" class="w-full h-full object-cover object-top" />
+              </div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="h-1.5 w-4/5 rounded bg-slate-700/70"></div>
+                <div class="h-1 w-full rounded bg-slate-300"></div>
+                <div class="h-1 w-2/3 rounded bg-slate-200"></div>
+              </div>
+            </div>
+            <div class="px-1.5 py-0.5 bg-slate-100 border-t border-slate-200 font-mono text-[5.5px] font-bold text-slate-600 truncate leading-none">
+              ID&lt;&lt;${countryLabel.toUpperCase().slice(0, 10)}&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+            </div>
+          </div>`;
+      }
+      return '';
+    }
+
     function extractViewThumbnail(viewEl, docType, countryKey) {
       const normalizedCountry = countryKey
         ? String(countryKey).toLowerCase().trim()
@@ -6862,7 +6958,25 @@ var $ = window.$ || (id => document.getElementById(id));
         grey: '/assets/aistudio/1793954903894_cb01dc06.jpg',
         revolut: ''
       };
-      const revolutMiniPreviewHtml = '<div class="w-full h-full rounded-lg bg-gradient-to-br from-[#f8fafc] to-[#eef5ff] border border-blue-100 flex flex-col justify-between p-1.5 text-left"><div class="flex items-center justify-between"><span class="text-[9px] font-black tracking-tight text-[#0d2658]">Revolut</span><span class="px-1 py-0.5 rounded bg-[#0075EB] text-white text-[7px] font-bold leading-none">PDF</span></div><div class="space-y-1"><div class="h-1 w-3/4 rounded bg-slate-300/80"></div><div class="h-1 w-1/2 rounded bg-slate-200"></div></div><div class="text-[8px] font-bold text-[#0075EB] leading-none">Account Statement</div></div>';
+      const revolutMiniPreviewHtml = `
+        <div class="h-full aspect-[720/1004] mx-auto rounded-md bg-white border border-slate-300/90 shadow-xs flex flex-col justify-between p-2 text-left select-none pointer-events-none overflow-hidden">
+          <div>
+            <div class="flex items-start justify-between border-b border-slate-200 pb-1">
+              <div>
+                <div class="text-[9px] font-black tracking-tight text-[#191c1f] leading-none">Revolut</div>
+                <div class="text-[5px] text-slate-400 mt-0.5 leading-none">Revolut Bank UAB</div>
+              </div>
+              <span class="px-1 py-0.5 rounded bg-[#0075EB] text-white text-[5.5px] font-bold leading-none">Account</span>
+            </div>
+            <div class="mt-1.5 text-[6px] font-bold text-[#191c1f] leading-tight">Account Confirmation</div>
+            <div class="mt-1 rounded bg-[#f7f8fa] border border-slate-200/80 p-1 space-y-1">
+              <div class="flex justify-between gap-1"><span class="text-[5px] text-slate-400">Holder</span><span class="h-1 w-10 rounded bg-slate-700/60 mt-0.5"></span></div>
+              <div class="flex justify-between gap-1"><span class="text-[5px] text-slate-400">IBAN</span><span class="h-1 w-12 rounded bg-[#0075EB]/60 mt-0.5"></span></div>
+              <div class="flex justify-between gap-1"><span class="text-[5px] text-slate-400">BIC</span><span class="h-1 w-7 rounded bg-slate-500/60 mt-0.5"></span></div>
+            </div>
+          </div>
+          <div class="pt-1 border-t border-slate-100 text-[5px] text-slate-400 leading-none truncate">Licensed credit institution · EUR</div>
+        </div>`;
 
       items.forEach(item => {
         const dt = item.docType;
@@ -6873,6 +6987,7 @@ var $ = window.$ || (id => document.getElementById(id));
             title: item.name || 'Passport',
             subtitle: item.description || 'Official biometric passport',
             thumbnail: item.thumbnail || '',
+            customThumbHtml: !item.thumbnail ? buildHtmlDocMiniPreview(countryKey, dt, { countryName }) : '',
             countryFlag,
             countryName,
             icon: 'fa-solid fa-passport'
@@ -6884,6 +6999,7 @@ var $ = window.$ || (id => document.getElementById(id));
             title: item.name || 'National Identity Card',
             subtitle: item.description || 'Official national identity card',
             thumbnail: item.thumbnail || '',
+            customThumbHtml: !item.thumbnail ? buildHtmlDocMiniPreview(countryKey, dt, { countryName }) : '',
             countryFlag,
             countryName,
             icon: 'fa-solid fa-id-card'
@@ -6907,6 +7023,7 @@ var $ = window.$ || (id => document.getElementById(id));
               title: item.name || 'National Identity Card',
               subtitle: item.description || 'Official identity card',
               thumbnail: item.thumbnail || '',
+              customThumbHtml: !item.thumbnail ? buildHtmlDocMiniPreview(countryKey, dt, { countryName }) : '',
               countryFlag,
               countryName,
               icon: 'fa-solid fa-id-card'
@@ -6919,6 +7036,7 @@ var $ = window.$ || (id => document.getElementById(id));
             title: countryKey === 'newzealand' ? 'New Zealand Driver Licence' : "Driver's License",
             subtitle: item.description || 'Government-issued driver license',
             thumbnail: item.thumbnail || '',
+            customThumbHtml: !item.thumbnail ? buildHtmlDocMiniPreview(countryKey, dt, { countryName }) : '',
             countryFlag,
             countryName,
             icon: 'fa-solid fa-car'
@@ -7542,16 +7660,18 @@ var $ = window.$ || (id => document.getElementById(id));
       const altText = escapeThumbHtmlAttr(item.thumbAlt || item.title || item.label || 'Document preview');
       const iconCls = item.icon || 'fa-solid fa-file-lines';
       const boxSize = sizeMode === 'compact'
-        ? 'w-20 h-14 rounded-lg'
-        : 'w-full aspect-[16/10] rounded-xl';
+        ? 'w-24 h-24 sm:w-28 sm:h-24 rounded-xl p-1.5'
+        : sizeMode === 'template'
+        ? 'w-full h-28 sm:h-32 rounded-xl p-1.5 sm:p-2'
+        : 'w-full h-32 sm:h-40 rounded-xl p-1.5 sm:p-2';
       if (item.thumbnail) {
-        return `<div class="${boxSize} bg-slate-50/90 border border-slate-200/75 overflow-hidden flex items-center justify-center p-1 shrink-0"><img src="${escapeThumbHtmlAttr(item.thumbnail)}" alt="${altText}" loading="lazy" decoding="async" class="w-full h-full object-contain rounded-[6px] select-none pointer-events-none" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" /><span class="hidden w-9 h-9 rounded-lg bg-[#e8f2ff] text-[#0d5bd9] items-center justify-center text-base"><i class="${iconCls}"></i></span></div>`;
+        return `<div class="${boxSize} bg-[#f8fbff] border border-slate-200/80 overflow-hidden flex items-center justify-center shrink-0"><img src="${escapeThumbHtmlAttr(item.thumbnail)}" alt="${altText}" loading="lazy" decoding="async" class="w-full h-full object-contain rounded-[6px] select-none pointer-events-none drop-shadow-[0_2px_6px_rgba(15,23,42,0.08)]" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" /><span class="hidden w-10 h-10 rounded-xl bg-[#e8f2ff] text-[#0d5bd9] items-center justify-center text-lg"><i class="${iconCls}"></i></span></div>`;
       }
       if (item.customThumbHtml) {
-        return `<div class="${boxSize} bg-slate-50/90 border border-slate-200/75 overflow-hidden flex items-center justify-center p-1 shrink-0">${item.customThumbHtml}</div>`;
+        return `<div class="${boxSize} bg-[#f8fbff] border border-slate-200/80 overflow-hidden flex items-center justify-center shrink-0">${item.customThumbHtml}</div>`;
       }
       const countryCodeLabel = escapeThumbHtmlAttr(item.countryName || '');
-      return `<div class="${boxSize} bg-gradient-to-br from-[#f4f8ff] to-[#e8f1ff] border border-blue-200/70 overflow-hidden flex flex-col items-center justify-center gap-1 p-1.5 text-center shrink-0"><span class="w-8 h-8 rounded-lg bg-white/95 text-[#0d5bd9] shadow-2xs flex items-center justify-center text-sm"><i class="${iconCls}"></i></span><span class="text-[9.5px] font-bold text-[#1e3a6e] leading-tight truncate max-w-full">${countryCodeLabel ? `${countryCodeLabel} · Preview` : 'HTML Preview'}</span></div>`;
+      return `<div class="${boxSize} bg-gradient-to-br from-[#f4f8ff] to-[#e8f1ff] border border-blue-200/70 overflow-hidden flex flex-col items-center justify-center gap-1.5 text-center shrink-0"><span class="w-10 h-10 rounded-xl bg-white/95 text-[#0d5bd9] shadow-xs flex items-center justify-center text-base"><i class="${iconCls}"></i></span><span class="text-[10px] font-bold text-[#1e3a6e] leading-tight truncate max-w-full">${countryCodeLabel ? `${countryCodeLabel} · Preview` : 'Template Preview'}</span></div>`;
     }
 
     function renderUnifiedCountryDocuments(countryKey) {
@@ -7630,10 +7750,10 @@ var $ = window.$ || (id => document.getElementById(id));
       if (docsListEl) {
         docsListEl.classList.remove('hidden');
         const colClass = categories.length === 1
-          ? 'grid grid-cols-1 gap-3'
+          ? 'grid grid-cols-1 max-w-[270px] mx-auto w-full gap-3.5'
           : categories.length === 2
-          ? 'grid grid-cols-2 gap-3'
-          : 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3';
+          ? 'grid grid-cols-2 max-w-xl mx-auto w-full gap-3.5 sm:gap-4'
+          : 'grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4';
         docsListEl.className = colClass;
 
         docsListEl.innerHTML = categories.map(cat => {
@@ -7641,9 +7761,12 @@ var $ = window.$ || (id => document.getElementById(id));
           const countHint = cat.templates.length > 1
             ? `${cat.templates.length} templates`
             : (cat.id === 'refugeecards' && cat.templates[0] ? cat.templates[0].title : '');
-          const thumbSource = (isSelected && cat.id === 'proofofaddress' && workflowSelectedPoaProvider)
-            ? (cat.templates.find(t => t.poaProvider === workflowSelectedPoaProvider) || cat)
-            : cat;
+          let thumbSource = cat;
+          if (isSelected && cat.id === 'certificates' && resolvedCountryKey === 'somalia' && workflowSelectedCertTemplate) {
+            thumbSource = cat.templates.find(t => t.somCertTpl === workflowSelectedCertTemplate) || cat;
+          } else if (isSelected && cat.id === 'proofofaddress' && workflowSelectedPoaProvider) {
+            thumbSource = cat.templates.find(t => t.poaProvider === workflowSelectedPoaProvider) || cat;
+          }
           return `
             <button
               type="button"
@@ -7651,12 +7774,12 @@ var $ = window.$ || (id => document.getElementById(id));
               aria-checked="${isSelected ? 'true' : 'false'}"
               data-unified-category="${cat.id}"
               onclick="selectUnifiedCategory('${cat.id}')"
-              class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-sm ring-2 ring-[#0d5bd9]/15' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30'}">
-              ${isSelected ? '<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-sm ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
+              class="relative w-full p-3 sm:p-3.5 rounded-2xl text-center flex flex-col items-center justify-between gap-2.5 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-[0_8px_22px_-8px_rgba(13,91,217,0.28)] ring-2 ring-[#0d5bd9]/12' : 'border border-slate-200/95 bg-white hover:border-[#60a5fa] hover:bg-[#f8fbff] shadow-[0_2px_8px_-3px_rgba(15,23,42,0.06)]'}">
+              ${isSelected ? '<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-sm ring-2 ring-white z-10"><i class="fa-solid fa-check text-[11px]"></i></span>' : ''}
               ${renderDocThumbnailFrame(thumbSource, 'card')}
               <span class="block w-full px-0.5">
-                <span class="block text-xs sm:text-[13px] font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
-                ${countHint ? `<span class="block text-[10px] font-semibold text-[#47608e] leading-tight mt-0.5">${countHint}</span>` : ''}
+                <span class="block text-xs sm:text-sm font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
+                ${countHint ? `<span class="block text-[10.5px] font-semibold text-[#47608e] leading-tight mt-0.5">${countHint}</span>` : ''}
               </span>
             </button>
           `;
@@ -7673,7 +7796,11 @@ var $ = window.$ || (id => document.getElementById(id));
                 ? `Available ${activeCategoryObj.label} Templates for ${countryName}`
                 : `Available ${activeCategoryObj.label} for ${countryName}`;
             }
-            templatesGridEl.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+            templatesGridEl.className = multiCount === 1
+              ? 'grid grid-cols-1 sm:grid-cols-2 gap-3'
+              : multiCount === 2
+              ? 'grid grid-cols-2 gap-3'
+              : 'grid grid-cols-2 sm:grid-cols-3 gap-3';
             templatesGridEl.innerHTML = activeCategoryObj.templates.map(tpl => {
               let isTplSelected = workflowSelectedDoc === tpl.docType;
               if (tpl.somCertTpl) {
@@ -7685,13 +7812,13 @@ var $ = window.$ || (id => document.getElementById(id));
                 <button
                   type="button"
                   onclick="selectUnifiedTemplate('${tpl.docType.replace(/'/g, "\\'")}', '${tpl.somCertTpl || ''}', '${tpl.poaProvider || ''}')"
-                  class="relative w-full p-2.5 rounded-xl text-left flex items-center gap-3 transition-all cursor-pointer ${isTplSelected ? 'border-2 border-[#0d5bd9] bg-white shadow-xs ring-2 ring-[#0d5bd9]/10' : 'border border-blue-100 bg-white/85 hover:border-blue-300 hover:bg-white'}">
-                  ${renderDocThumbnailFrame(tpl, 'compact')}
-                  <span class="min-w-0 flex-1 pr-5">
+                  class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isTplSelected ? 'border-2 border-[#0d5bd9] bg-white shadow-sm ring-2 ring-[#0d5bd9]/12' : 'border border-blue-100 bg-white/90 hover:border-blue-300 hover:bg-white'}">
+                  ${isTplSelected ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-xs ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
+                  ${renderDocThumbnailFrame(tpl, 'template')}
+                  <span class="min-w-0 w-full px-0.5">
                     <span class="block text-xs font-extrabold text-[#0d2658] leading-snug">${tpl.title}</span>
-                    ${tpl.subtitle ? `<span class="block text-[10.5px] font-medium text-[#47608e] truncate mt-0.5">${tpl.subtitle}</span>` : ''}
+                    ${tpl.subtitle ? `<span class="block text-[10px] font-medium text-[#47608e] line-clamp-1 mt-0.5">${tpl.subtitle}</span>` : ''}
                   </span>
-                  ${isTplSelected ? '<span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shrink-0 shadow-xs"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
                 </button>
               `;
             }).join('');
@@ -7925,16 +8052,12 @@ var $ = window.$ || (id => document.getElementById(id));
       }
 
       const colsClass = categories.length === 1
-        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3'
+        ? 'grid grid-cols-1 max-w-[280px] w-full gap-3.5'
         : categories.length === 2
-        ? 'grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3'
-        : categories.length === 3
-        ? 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3'
-        : categories.length === 4
-        ? 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3'
-        : categories.length === 5
-        ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3'
-        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3';
+        ? 'grid grid-cols-2 max-w-2xl w-full gap-3.5 sm:gap-4'
+        : (categories.length === 3 || categories.length === 5 || categories.length === 6)
+        ? 'grid grid-cols-2 sm:grid-cols-3 max-w-5xl w-full gap-3.5 sm:gap-4'
+        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-w-5xl w-full gap-3.5 sm:gap-4';
       gridEl.className = colsClass;
 
       gridEl.innerHTML = categories.map(cat => {
@@ -7955,12 +8078,12 @@ var $ = window.$ || (id => document.getElementById(id));
             aria-selected="${isSelected ? 'true' : 'false'}"
             data-editor-category="${cat.id}"
             onclick="selectEditorDocumentCategory('${cat.id}')"
-            class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-sm ring-2 ring-[#0d5bd9]/15' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/35'}">
-            ${isSelected ? '<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-sm ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
+            class="relative w-full p-3 sm:p-3.5 rounded-2xl text-center flex flex-col items-center justify-between gap-2.5 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-[0_8px_22px_-8px_rgba(13,91,217,0.28)] ring-2 ring-[#0d5bd9]/12' : 'border border-slate-200/95 bg-white hover:border-[#60a5fa] hover:bg-[#f8fbff] shadow-[0_2px_8px_-3px_rgba(15,23,42,0.06)]'}">
+            ${isSelected ? '<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-sm ring-2 ring-white z-10"><i class="fa-solid fa-check text-[11px]"></i></span>' : ''}
             ${renderDocThumbnailFrame(thumbSource, 'card')}
             <span class="block w-full px-0.5">
-              <span class="block text-xs sm:text-[13px] font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
-              ${tplCountNote ? `<span class="block text-[10px] font-semibold text-[#47608e] leading-tight mt-0.5">${tplCountNote}</span>` : ''}
+              <span class="block text-xs sm:text-sm font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
+              ${tplCountNote ? `<span class="block text-[10.5px] font-semibold text-[#47608e] leading-tight mt-0.5">${tplCountNote}</span>` : ''}
             </span>
           </button>
         `;
@@ -7975,12 +8098,12 @@ var $ = window.$ || (id => document.getElementById(id));
               : `Selected ${activeCategoryObj.label} Document for ${countryName}`;
           }
           const tplCols = activeCategoryObj.templates.length >= 4
-            ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5'
+            ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-w-5xl w-full gap-3'
             : activeCategoryObj.templates.length === 3
-            ? 'grid grid-cols-1 sm:grid-cols-3 gap-2.5'
+            ? 'grid grid-cols-2 sm:grid-cols-3 max-w-4xl w-full gap-3'
             : activeCategoryObj.templates.length === 2
-            ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
-            : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+            ? 'grid grid-cols-2 max-w-2xl w-full gap-3'
+            : 'grid grid-cols-1 max-w-xs w-full gap-3';
           templatesGridEl.className = tplCols;
 
           templatesGridEl.innerHTML = activeCategoryObj.templates.map(tpl => {
@@ -7992,13 +8115,13 @@ var $ = window.$ || (id => document.getElementById(id));
                 type="button"
                 data-editor-template="${tpl.key}"
                 onclick="selectEditorDocumentTemplate('${tpl.docType.replace(/'/g, "\\'")}', '${tpl.somCertTpl || ''}', '${tpl.poaProvider || ''}')"
-                class="relative w-full p-2.5 rounded-xl text-left flex items-center gap-3 transition-all cursor-pointer ${isTplActive ? 'border-2 border-[#0d5bd9] bg-[#f4f8ff] shadow-xs ring-2 ring-[#0d5bd9]/10' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'}">
-                ${renderDocThumbnailFrame(tpl, 'compact')}
-                <span class="min-w-0 flex-1 pr-5">
+                class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isTplActive ? 'border-2 border-[#0d5bd9] bg-[#f4f8ff] shadow-sm ring-2 ring-[#0d5bd9]/12' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-[#f8fbff]'}">
+                ${isTplActive ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-xs ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
+                ${renderDocThumbnailFrame(tpl, 'template')}
+                <span class="min-w-0 w-full px-0.5">
                   <span class="block text-xs font-extrabold text-[#0d2658] leading-snug">${tpl.title}</span>
-                  ${tpl.subtitle ? `<span class="block text-[10.5px] font-medium text-[#47608e] truncate mt-0.5">${tpl.subtitle}</span>` : ''}
+                  ${tpl.subtitle ? `<span class="block text-[10px] font-medium text-[#47608e] line-clamp-1 mt-0.5">${tpl.subtitle}</span>` : ''}
                 </span>
-                ${isTplActive ? '<span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shrink-0 shadow-xs"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
               </button>
             `;
           }).join('');
@@ -31032,7 +31155,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
 
         <!-- ONE UNIFIED VIRTUAL ACCOUNT PROVIDER CARD (Provider -> Country Selector -> Dynamic Eligible Documents -> Continue) -->
         <div id="wb-unified-provider-card" class="hidden scroll-mt-24 pt-2">
-          <div class="max-w-2xl mx-auto rounded-3xl bg-white border border-blue-200/80 shadow-[0_24px_60px_-15px_rgba(13,38,88,0.16)] overflow-visible">
+          <div class="max-w-3xl mx-auto rounded-3xl bg-white border border-blue-200/85 shadow-[0_24px_60px_-15px_rgba(13,38,88,0.16)] overflow-visible">
             <!-- Top Section: Provider Identity -->
             <div class="p-5 sm:p-7 pb-5 border-b border-slate-100 flex items-start justify-between gap-4">
               <div class="flex items-center gap-3.5 min-w-0">
@@ -31094,24 +31217,24 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               </div>
 
               <!-- CHOOSE DOCUMENT TYPE FOR SELECTED COUNTRY (Rendered dynamically inside SAME card) -->
-              <div id="wbUnifiedDocsSection" class="hidden space-y-3.5">
+              <div id="wbUnifiedDocsSection" class="hidden space-y-4">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#0d2658]">
+                  <div class="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0d2658]">
                     <i class="fa-solid fa-file-lines text-[#0d5bd9] text-sm"></i>
                     <span id="wbUnifiedDocsHeading">Choose Document Type</span>
                   </div>
-                  <span id="wbUnifiedDocsCount" class="text-[11px] font-semibold text-[#47608e] tabular-nums"></span>
+                  <span id="wbUnifiedDocsCount" class="text-xs font-semibold text-[#47608e] tabular-nums"></span>
                 </div>
 
-                <div id="wbUnifiedDocsList" role="radiogroup" aria-labelledby="wbUnifiedDocsHeading" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
+                <div id="wbUnifiedDocsList" role="radiogroup" aria-labelledby="wbUnifiedDocsHeading" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
 
                 <!-- Specific Document Templates Picker when Category Contains Multiple Templates -->
-                <div id="wbUnifiedTemplatesBox" class="hidden rounded-2xl bg-[#f5f9ff] border border-blue-200/80 p-3.5 space-y-2.5">
+                <div id="wbUnifiedTemplatesBox" class="hidden rounded-2xl bg-[#f5f9ff] border border-blue-200/80 p-3.5 sm:p-4 space-y-3">
                   <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0d2658]">
                     <i class="fa-solid fa-layer-group text-[#0d5bd9]"></i>
                     <span id="wbUnifiedTemplatesLabel">Available Templates</span>
                   </div>
-                  <div id="wbUnifiedTemplatesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                  <div id="wbUnifiedTemplatesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
                 </div>
 
                 <!-- Empty State inside SAME card if selected country has no configured documents -->
@@ -31120,7 +31243,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                   <p class="text-xs text-slate-600">This country currently has no supported document templates configured for <span id="wbNoDocsProviderName">this provider</span>. Select another country above.</p>
                 </div>
 
-                <div id="wbUnifiedDocHelperWrap" class="rounded-xl bg-[#eaf3ff] border border-[#cfe2ff] px-3.5 py-2.5 flex items-center gap-2.5">
+                <div id="wbUnifiedDocHelperWrap" class="rounded-xl bg-[#eaf3ff] border border-[#cfe2ff] px-4 py-3 flex items-center gap-3">
                   <span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center text-[10px] shrink-0" aria-hidden="true">
                     <i class="fa-solid fa-info"></i>
                   </span>
@@ -31132,11 +31255,21 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               </div>
 
               <!-- Continue Action (Always visible at bottom of card) -->
-              <div class="pt-1">
+              <div class="pt-1 space-y-4">
                 <button type="button" id="wbUnifiedContinueBtn" disabled aria-disabled="true" onclick="continueFromUnifiedProviderCard()" class="w-full min-h-[52px] px-6 py-3.5 rounded-full bg-slate-100 text-slate-400 border border-slate-200 font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all cursor-not-allowed">
                   <span id="wbUnifiedContinueLabel">Continue</span>
                   <i class="fa-solid fa-arrow-right text-xs"></i>
                 </button>
+
+                <div class="rounded-2xl bg-[#ecfdf5] border border-[#bbf7d0] px-4 py-3.5 flex items-center gap-3.5">
+                  <span class="w-10 h-10 rounded-full bg-[#16a34a] text-white flex items-center justify-center text-lg shadow-xs shrink-0" aria-hidden="true">
+                    <i class="fa-solid fa-shield-halved"></i>
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-extrabold text-[#0d2658] leading-tight">Your Documents, Our Priority</div>
+                    <p class="text-[11px] sm:text-xs font-medium text-[#3b5482] leading-snug mt-0.5">Get authentic and reliable KYC documents for your needs.</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -33739,7 +33872,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       </div>
 
       <!-- CLEAR COUNTRY & DOCUMENT TYPE SWITCHER IN EDITOR (KEEP COUNTRY + CHOOSE DOCUMENT TYPE) -->
-      <div id="wb-editor-country-doc-switcher" class="no-print rounded-2xl sm:rounded-3xl bg-white border border-blue-200/85 shadow-sm p-4 sm:p-5 lg:p-6 space-y-4">
+      <div id="wb-editor-country-doc-switcher" class="no-print rounded-2xl sm:rounded-3xl bg-white border border-blue-200/85 shadow-sm p-4 sm:p-6 space-y-4">
         <!-- 1. Select Country -->
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -33770,28 +33903,28 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         </div>
 
         <!-- 2. Immediately Below Country Selector: Choose Document Type -->
-        <div class="space-y-3">
+        <div class="space-y-3.5">
           <div class="flex items-center justify-between gap-2">
-            <div class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#0d2658]">
+            <div class="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0d2658]">
               <i class="fa-solid fa-file-lines text-[#0d5bd9] text-sm"></i>
               <span id="wbEditorChooseDocHeading">Choose Document Type</span>
             </div>
-            <span id="wbEditorDocTypeCount" class="text-[11px] font-semibold text-[#47608e] tabular-nums"></span>
+            <span id="wbEditorDocTypeCount" class="text-xs font-semibold text-[#47608e] tabular-nums"></span>
           </div>
 
-          <div id="wbEditorDocCategoriesGrid" role="tablist" aria-labelledby="wbEditorChooseDocHeading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"></div>
+          <div id="wbEditorDocCategoriesGrid" role="tablist" aria-labelledby="wbEditorChooseDocHeading" class="grid grid-cols-2 sm:grid-cols-3 max-w-5xl w-full gap-3.5 sm:gap-4"></div>
 
           <!-- Multi-Template Picker (e.g. Somalia Certificates: High School, NIRA, PEFA, AI Governance) -->
-          <div id="wbEditorTemplatesWrap" class="hidden rounded-2xl bg-[#f5f9ff] border border-blue-200/80 p-3 sm:p-3.5 space-y-2.5">
+          <div id="wbEditorTemplatesWrap" class="hidden rounded-2xl bg-[#f5f9ff] border border-blue-200/80 p-3.5 sm:p-4 space-y-3">
             <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0d2658]">
               <i class="fa-solid fa-layer-group text-[#0d5bd9]"></i>
               <span id="wbEditorTemplatesHeading">Available Templates</span>
             </div>
-            <div id="wbEditorTemplatesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+            <div id="wbEditorTemplatesGrid" class="grid grid-cols-2 sm:grid-cols-3 max-w-4xl w-full gap-3"></div>
           </div>
 
           <!-- Helpful Contextual Info Banner -->
-          <div class="rounded-xl bg-[#eaf3ff] border border-[#cfe2ff] px-3.5 py-2.5 flex items-center gap-2.5">
+          <div class="rounded-xl bg-[#eaf3ff] border border-[#cfe2ff] px-4 py-3 flex items-center gap-3">
             <span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center text-[10px] shrink-0" aria-hidden="true">
               <i class="fa-solid fa-info"></i>
             </span>
