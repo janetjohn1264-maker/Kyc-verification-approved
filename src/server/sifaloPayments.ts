@@ -235,6 +235,32 @@ export function normalizeDocTypeToProductKey(rawDocType: unknown): UnlockProduct
   }
 }
 
+export function resolveAuthoritativeDisplayLabel(
+  productKey: UnlockProductKey,
+  countryKey?: unknown,
+  rawDocType?: unknown
+): string {
+  const baseSpec = AUTHORITATIVE_PRODUCT_PRICING[productKey];
+  const baseLabel = baseSpec ? baseSpec.label : '';
+  const cKey = typeof countryKey === 'string' ? countryKey.trim().toLowerCase() : '';
+  const rDoc =
+    typeof rawDocType === 'string'
+      ? rawDocType.trim().toLowerCase().replace(/[\s_-]+/g, '')
+      : '';
+  if (productKey === 'nationalIdentity') {
+    if (cKey === 'kenya' && rDoc === 'idcard') {
+      return 'Kenya Refugee ID Card';
+    }
+    if (cKey === 'kenya' && rDoc === 'nationalid') {
+      return 'Kenya National Identity Card';
+    }
+    if (cKey === 'ghana' && rDoc === 'idcard') {
+      return 'Ghana Voter Card';
+    }
+  }
+  return baseLabel;
+}
+
 export type UnlockLifecycleStatus =
   | 'CREATED'
   | 'PAYMENT_VERIFIED'
@@ -303,6 +329,7 @@ export interface SifaloOrderRecord {
   orderId: string;
   authorizationId?: string | null;
   productKey: UnlockProductKey;
+  rawDocType?: string | null;
   countryKey: string;
   providerKey: string;
   sessionId?: string | null;
@@ -371,6 +398,7 @@ export interface SifaloPaymentServiceDeps {
 interface SignedOrderPayload {
   orderId: string;
   productKey: UnlockProductKey;
+  rawDocType?: string | null;
   countryKey: string;
   providerKey: string;
   sessionId?: string | null;
@@ -1489,6 +1517,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
     const payload: SignedOrderPayload = {
       orderId: order.orderId,
       productKey: order.productKey,
+      rawDocType: order.rawDocType || null,
       countryKey: order.countryKey,
       providerKey: order.providerKey,
       sessionId: order.sessionId || null,
@@ -1556,11 +1585,18 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
         if (!existing.customerId && typeof parsed.customerId === 'string' && parsed.customerId.trim()) {
           existing.customerId = parsed.customerId.trim();
         }
+        if (!existing.rawDocType && typeof parsed.rawDocType === 'string' && parsed.rawDocType.trim()) {
+          existing.rawDocType = sanitizeShortSlug(parsed.rawDocType, '') || null;
+        }
         return existing;
       }
       const recovered: SifaloOrderRecord = {
         orderId: parsed.orderId,
         productKey: parsed.productKey,
+        rawDocType:
+          typeof parsed.rawDocType === 'string' && parsed.rawDocType.trim()
+            ? sanitizeShortSlug(parsed.rawDocType, '') || null
+            : null,
         countryKey: sanitizeShortSlug(parsed.countryKey, 'global'),
         providerKey: sanitizeShortSlug(parsed.providerKey, 'virtual-account'),
         sessionId: sanitizeSessionId(parsed.sessionId),
@@ -2575,6 +2611,17 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
 
         const countryKey = sanitizeShortSlug(body.countryKey, 'global');
         const providerKey = sanitizeShortSlug(body.providerKey, 'virtual-account');
+        const rawDocType =
+          typeof body.rawDocType === 'string' && body.rawDocType.trim()
+            ? sanitizeShortSlug(body.rawDocType, '') || null
+            : typeof body.docType === 'string' && body.docType.trim()
+              ? sanitizeShortSlug(body.docType, '') || null
+              : null;
+        const resolvedOrderLabel = resolveAuthoritativeDisplayLabel(
+          productKey,
+          countryKey,
+          rawDocType
+        );
         const sessionBinding = resolveSessionBinding(req, body);
         const sessionId =
           sessionBinding.effectiveSessionId || `kycsess_${crypto.randomUUID().replace(/-/g, '')}`;
@@ -2625,6 +2672,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
           orderId,
           authorizationId,
           productKey,
+          rawDocType,
           countryKey,
           providerKey,
           sessionId,
@@ -2654,7 +2702,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
           nextStatus: 'CREATED',
           paymentVerificationResult: 'UNVERIFIED',
           sessionId,
-          reason: `Created Sifalo checkout order for ${priceSpec.label} ($${priceSpec.amountUsdString} USD).`,
+          reason: `Created Sifalo checkout order for ${resolvedOrderLabel} ($${priceSpec.amountUsdString} USD).`,
         });
 
         const prelimStateToken = signOrderStateToken(order);
@@ -2750,7 +2798,8 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
           checkoutHostname,
           environment,
           productKey: order.productKey,
-          label: priceSpec.label,
+          rawDocType: order.rawDocType || null,
+          label: resolvedOrderLabel,
           amount: priceSpec.amountUsdString,
           amountCents: order.amountCents,
           currency: order.currency,
@@ -2816,6 +2865,11 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
         }
 
         const priceSpec = AUTHORITATIVE_PRODUCT_PRICING[order.productKey];
+        const resolvedOrderLabel = resolveAuthoritativeDisplayLabel(
+          order.productKey,
+          order.countryKey,
+          order.rawDocType
+        );
 
         const currentCustomerId = deps.resolveAuthenticatedCustomerId
           ? deps.resolveAuthenticatedCustomerId(req)
@@ -2828,7 +2882,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
             status: order.status,
             orderId: order.orderId,
             productKey: order.productKey,
-            label: priceSpec.label,
+            label: resolvedOrderLabel,
             formattedPrice: priceSpec.formattedPrice,
             error: 'Payment order belongs to a different customer account.',
           });
@@ -2841,7 +2895,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
             status: order.status,
             orderId: order.orderId,
             productKey: order.productKey,
-            label: priceSpec.label,
+            label: resolvedOrderLabel,
             formattedPrice: priceSpec.formattedPrice,
             error: 'Payment order belongs to a different user session.',
           });
@@ -2876,7 +2930,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
             status: order.status,
             productKey: order.productKey,
             orderId: order.orderId,
-            label: priceSpec.label,
+            label: resolvedOrderLabel,
             formattedPrice: priceSpec.formattedPrice,
             error: `Payment ${order.status.toLowerCase()}. Save PNG & Download remain locked. Please start a new payment.`,
           });
@@ -2939,7 +2993,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
               status: effectiveStatus,
               orderId: order.orderId,
               productKey: order.productKey,
-              label: priceSpec.label,
+              label: resolvedOrderLabel,
               formattedPrice: priceSpec.formattedPrice,
               error: effectiveError,
             });
@@ -2958,7 +3012,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
             status: order.status,
             orderId: order.orderId,
             productKey: order.productKey,
-            label: priceSpec.label,
+            label: resolvedOrderLabel,
             formattedPrice: priceSpec.formattedPrice,
             error: 'Payment has not been verified with a valid Sifalo transaction ID.',
           });
@@ -2978,7 +3032,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
             status: 'EXPIRED',
             orderId: order.orderId,
             productKey: order.productKey,
-            label: priceSpec.label,
+            label: resolvedOrderLabel,
             formattedPrice: priceSpec.formattedPrice,
             error: 'This payment authorization has already been used. Please start a new payment.',
           });
@@ -2999,7 +3053,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
             status: 'EXPIRED',
             orderId: order.orderId,
             productKey: order.productKey,
-            label: priceSpec.label,
+            label: resolvedOrderLabel,
             formattedPrice: priceSpec.formattedPrice,
             error: 'Paid session has expired. Please start a new payment.',
           });
@@ -3039,10 +3093,11 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
           orderStateToken: signOrderStateToken(order),
           sid: order.providerSid,
           productKey: order.productKey,
+          rawDocType: order.rawDocType || null,
           countryKey: order.countryKey,
           providerKey: order.providerKey,
           sessionId: activeSessionId,
-          label: priceSpec.label,
+          label: resolvedOrderLabel,
           amount: priceSpec.amountUsdString,
           amountCents: order.amountCents,
           currency: order.currency,
@@ -3494,7 +3549,11 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
         orderId: order.orderId,
         sid: order.providerSid,
         productKey: requestedProductKey,
-        label: expectedSpec.label,
+        label: resolveAuthoritativeDisplayLabel(
+          requestedProductKey,
+          order.countryKey,
+          order.rawDocType
+        ),
         formattedPrice: expectedSpec.formattedPrice,
         expiresAt: freshGrant.expiresAt,
         unlockToken: freshGrant.unlockToken,
@@ -3532,7 +3591,8 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
         orderId: order.orderId,
         status: order.status,
         productKey: order.productKey,
-        label: priceSpec.label,
+        rawDocType: order.rawDocType || null,
+        label: resolveAuthoritativeDisplayLabel(order.productKey, order.countryKey, order.rawDocType),
         formattedPrice: priceSpec.formattedPrice,
         verified: order.status === 'PAID' && Boolean(order.providerSid),
       });
@@ -3788,6 +3848,11 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
           const customerAccess = deps.evaluateCustomerPaidAccess(req);
           if (customerAccess && customerAccess.authorized) {
             const spec = AUTHORITATIVE_PRODUCT_PRICING[requestedProductKey];
+            const resolvedUnlockLabel = resolveAuthoritativeDisplayLabel(
+              requestedProductKey,
+              body.countryKey,
+              body.rawDocType
+            );
             return res.status(200).json({
               authorized: true,
               consumed: false,
@@ -3797,7 +3862,7 @@ export function createSifaloPaymentService(deps: SifaloPaymentServiceDeps = {}) 
               orderId: customerAccess.orderId || '',
               sid: customerAccess.sid || '',
               productKey: requestedProductKey,
-              label: spec ? spec.label : customerAccess.label || '',
+              label: resolvedUnlockLabel || (spec ? spec.label : customerAccess.label || ''),
               formattedPrice: spec ? spec.formattedPrice : customerAccess.formattedPrice || '',
               expiresAt: customerAccess.expiresAtMs,
               unlockToken: '',

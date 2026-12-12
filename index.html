@@ -2010,15 +2010,35 @@
       return `<span class="inline-flex items-center justify-center gap-1.5 flex-wrap"><i class="fa-solid fa-lock text-amber-400"></i><i class="fa-solid fa-print"></i><span>${baseText}</span><span data-kyc-print-badge="1" class="ml-1 px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-400/35 text-[10px] font-extrabold tracking-wide leading-none shrink-0">${priceText}</span></span>`;
     }
 
-    function getDocSpecByProductKey(productKey) {
+    function getDocSpecByProductKey(productKey, rawDocType, countryKey) {
+      const cleanCountry = typeof countryKey === 'string'
+        ? countryKey.trim().toLowerCase()
+        : ((typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) || (typeof currentCountry === 'string' ? currentCountry : '')).trim().toLowerCase();
+      const cleanRawDoc = typeof rawDocType === 'string'
+        ? rawDocType.trim().toLowerCase()
+        : ((typeof workflowSelectedDoc === 'string' && workflowSelectedDoc) || (typeof currentDocType === 'string' ? currentDocType : '')).trim().toLowerCase();
       const entries = Object.entries(KYC_SIFALO_DOC_CATALOG);
       for (let i = 0; i < entries.length; i++) {
         const [rawType, spec] = entries[i];
         if (spec.productKey === productKey) {
+          let label = spec.label;
+          let resolvedRawType = rawType;
+          if (productKey === 'nationalIdentity') {
+            if (cleanCountry === 'kenya' && cleanRawDoc === 'idcard') {
+              label = 'Kenya Refugee ID Card';
+              resolvedRawType = 'idcard';
+            } else if (cleanCountry === 'kenya' && cleanRawDoc === 'nationalid') {
+              label = 'Kenya National Identity Card';
+              resolvedRawType = 'nationalid';
+            } else if (cleanCountry === 'ghana' && cleanRawDoc === 'idcard') {
+              label = 'Ghana Voter Card';
+              resolvedRawType = 'idcard';
+            }
+          }
           return {
-            rawType,
+            rawType: resolvedRawType,
             productKey: spec.productKey,
-            label: spec.label,
+            label,
             price: spec.price,
             methodsText: spec.methodsText
           };
@@ -2116,15 +2136,31 @@
       let resolvedLabel = spec.label;
       if (rawType === 'somalicertificate' && isNigCertViewActive) {
         resolvedLabel = 'Senior School Certificate';
-      } else if (rawType === 'idcard') {
+      } else if (rawType === 'idcard' || rawType === 'nationalid') {
         const ghaVoterView = document.getElementById('ghana-idcard-view');
         const fromGhaBtn = Boolean(triggerBtn && typeof triggerBtn.closest === 'function' && triggerBtn.closest('#ghana-idcard-view'));
         const isGhaVoterActive = fromGhaBtn || Boolean(
           ghaVoterView && !ghaVoterView.classList.contains('hidden') &&
           typeof currentCountry === 'string' && currentCountry === 'ghana'
         );
+        const kenyaRefugeeView = document.getElementById('kenya-idcard-view');
+        const fromKenyaRefugeeBtn = Boolean(triggerBtn && typeof triggerBtn.closest === 'function' && triggerBtn.closest('#kenya-idcard-view'));
+        const isKenyaRefugeeActive = fromKenyaRefugeeBtn || Boolean(
+          kenyaRefugeeView && !kenyaRefugeeView.classList.contains('hidden') &&
+          typeof currentCountry === 'string' && currentCountry === 'kenya'
+        );
+        const kenyaNidView = document.getElementById('kenya-nationalid-view');
+        const fromKenyaNidBtn = Boolean(triggerBtn && typeof triggerBtn.closest === 'function' && triggerBtn.closest('#kenya-nationalid-view'));
+        const isKenyaNidActive = fromKenyaNidBtn || Boolean(
+          kenyaNidView && !kenyaNidView.classList.contains('hidden') &&
+          typeof currentCountry === 'string' && currentCountry === 'kenya'
+        );
         if (isGhaVoterActive) {
           resolvedLabel = 'Ghana Voter Card';
+        } else if (isKenyaRefugeeActive) {
+          resolvedLabel = 'Kenya Refugee ID Card';
+        } else if (isKenyaNidActive) {
+          resolvedLabel = 'Kenya National Identity Card';
         }
       }
       return {
@@ -3594,6 +3630,7 @@
         headers: checkoutHeaders,
         body: JSON.stringify({
           docType: spec.productKey,
+          rawDocType: spec.rawType,
           sessionId,
           countryKey,
           providerKey
@@ -3845,6 +3882,8 @@
             orderId: (activeGrant && activeGrant.orderId) || '',
             docType: productKey,
             productKey,
+            countryKey: (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) || (typeof currentCountry === 'string' ? currentCountry : ''),
+            rawDocType: (typeof workflowSelectedDoc === 'string' && workflowSelectedDoc) || (typeof currentDocType === 'string' ? currentDocType : ''),
             sessionId,
             consumeUnlock: Boolean(consumeUnlock)
           })
@@ -4118,6 +4157,8 @@
             unlockToken: verifyData.unlockToken || '',
             docType: productKey,
             productKey,
+            countryKey: verifyData.countryKey || (pendingSavePng && pendingSavePng.countryKey) || '',
+            rawDocType: verifyData.rawDocType || (pendingSavePng && pendingSavePng.rawDocType) || '',
             orderId,
             sessionId,
             consumePostPaymentAutoDownload: true,
@@ -4479,19 +4520,23 @@
                 await window.__kycRefreshCustomerAuthStatus();
               }
               const hasActiveEditor = Boolean(effectiveUiContext && effectiveUiContext.countryKey);
+              const resolvedRawDocType =
+                verifyData.rawDocType ||
+                (effectiveUiContext && effectiveUiContext.rawDocType) ||
+                '';
               if (!hasActiveEditor && verifyData.countryKey && verifyData.countryKey !== 'global') {
-                const fallbackSpec = getDocSpecByProductKey(verifyData.productKey);
+                const fallbackSpec = getDocSpecByProductKey(verifyData.productKey, resolvedRawDocType, verifyData.countryKey);
                 restoreEditorContextFromData({
                   countryKey: verifyData.countryKey,
                   providerKey: verifyData.providerKey || 'paypal',
-                  rawDocType: (fallbackSpec && fallbackSpec.rawType) || 'passport'
+                  rawDocType: resolvedRawDocType || (fallbackSpec && fallbackSpec.rawType) || 'passport'
                 }, true);
               } else if (!hasActiveEditor && !restoreSavedEditorUiOnRefresh()) {
-                const fallbackSpec = getDocSpecByProductKey(verifyData.productKey);
+                const fallbackSpec = getDocSpecByProductKey(verifyData.productKey, resolvedRawDocType, 'kenya');
                 restoreEditorContextFromData({
                   countryKey: 'kenya',
                   providerKey: verifyData.providerKey || 'paypal',
-                  rawDocType: (fallbackSpec && fallbackSpec.rawType) || 'passport'
+                  rawDocType: resolvedRawDocType || (fallbackSpec && fallbackSpec.rawType) || 'passport'
                 }, true);
               }
             }
@@ -4562,7 +4607,11 @@
               productKey: targetProductKey
             };
 
-            const docSpec = getDocSpecByProductKey(targetProductKey) || getActiveUnlockDocSpec();
+            const docSpec = getDocSpecByProductKey(
+              targetProductKey,
+              (verifyData && verifyData.rawDocType) || (effectiveUiContext && effectiveUiContext.rawDocType),
+              (verifyData && verifyData.countryKey) || (effectiveUiContext && effectiveUiContext.countryKey)
+            ) || getActiveUnlockDocSpec();
             openSifaloPayModal(docSpec, {
               title,
               message: `${title}: ${errorMsg}`,
@@ -6794,16 +6843,16 @@ var $ = window.$ || (id => document.getElementById(id));
       const countryInfo = countries.find(c => c.key === countryKey);
       const countryName = countryInfo ? countryInfo.name : countryKey;
       const countryFlag = countryInfo ? countryInfo.flag : '';
-      const hasNationalId = items.some(it => it.docType === 'nationalid');
 
       const categoryDefs = [
         { id: 'passport', label: 'Passport', icon: 'fa-solid fa-passport' },
         { id: 'nationalid', label: 'National ID', icon: 'fa-solid fa-id-card' },
         { id: 'driverlicense', label: 'Driver License', icon: 'fa-solid fa-car' },
+        { id: 'refugeecards', label: 'Refugee Cards', icon: 'fa-solid fa-id-card-clip' },
         { id: 'certificates', label: 'Certificates', icon: 'fa-solid fa-award' },
         { id: 'niracertificate', label: 'NIRA Certificate', icon: 'fa-solid fa-file-shield' },
         { id: 'proofofaddress', label: 'Proof of Address', icon: 'fa-solid fa-house-chimney' },
-        { id: 'other', label: countryKey === 'kenya' ? 'Refugee ID Card' : 'Other Documents', icon: 'fa-solid fa-landmark' }
+        { id: 'other', label: 'Other Documents', icon: 'fa-solid fa-landmark' }
       ];
       const buckets = {};
       categoryDefs.forEach(def => { buckets[def.id] = []; });
@@ -6840,13 +6889,13 @@ var $ = window.$ || (id => document.getElementById(id));
             icon: 'fa-solid fa-id-card'
           });
         } else if (dt === 'idcard') {
-          if (countryKey === 'kenya' && hasNationalId) {
-            buckets.other.push({
-              key: `other:${dt}`,
+          if (countryKey === 'kenya') {
+            buckets.refugeecards.push({
+              key: `refugeecards:${dt}`,
               docType: dt,
-              title: item.name || 'Kenya Refugee ID Card',
+              title: 'Kenya Refugee ID Card',
               subtitle: item.description || 'Official Refugee Identity Card',
-              thumbnail: item.thumbnail || '',
+              thumbnail: item.thumbnail || '/assets/aistudio/kenya_refugee_front_reference.png',
               countryFlag,
               countryName,
               icon: 'fa-solid fa-id-card-clip'
@@ -7013,6 +7062,10 @@ var $ = window.$ || (id => document.getElementById(id));
 
     function getCategoryIdForDocType(countryKey, docType, providerKey, somCertTpl) {
       const cats = getCategorizedDocumentsForCountry(countryKey, providerKey);
+      if (countryKey === 'kenya' && docType === 'idcard') {
+        const refCat = cats.find(c => c.id === 'refugeecards');
+        if (refCat) return refCat.id;
+      }
       if (countryKey === 'somalia' && (docType === 'niracertificate' || (docType === 'somalicertificate' && somCertTpl === 'nira'))) {
         const niraCat = cats.find(c => c.id === 'niracertificate');
         if (niraCat) return niraCat.id;
@@ -7585,7 +7638,9 @@ var $ = window.$ || (id => document.getElementById(id));
 
         docsListEl.innerHTML = categories.map(cat => {
           const isSelected = Boolean(activeCategoryObj && activeCategoryObj.id === cat.id);
-          const countHint = cat.templates.length > 1 ? `${cat.templates.length} templates` : '';
+          const countHint = cat.templates.length > 1
+            ? `${cat.templates.length} templates`
+            : (cat.id === 'refugeecards' && cat.templates[0] ? cat.templates[0].title : '');
           const thumbSource = (isSelected && cat.id === 'proofofaddress' && workflowSelectedPoaProvider)
             ? (cat.templates.find(t => t.poaProvider === workflowSelectedPoaProvider) || cat)
             : cat;
@@ -7609,12 +7664,14 @@ var $ = window.$ || (id => document.getElementById(id));
       }
 
       if (templatesBoxEl && templatesGridEl) {
-        if (activeCategoryObj && activeCategoryObj.templates.length > 0) {
+        if (activeCategoryObj && (activeCategoryObj.templates.length > 1 || (activeCategoryObj.id === 'refugeecards' && activeCategoryObj.templates.length > 0))) {
           const multiCount = activeCategoryObj.templates.length;
-          if (multiCount > 1) {
+          if (multiCount > 1 || activeCategoryObj.id === 'refugeecards') {
             templatesBoxEl.classList.remove('hidden');
             if (templatesLabelEl) {
-              templatesLabelEl.textContent = `Available ${activeCategoryObj.label} Templates for ${countryName}`;
+              templatesLabelEl.textContent = multiCount > 1
+                ? `Available ${activeCategoryObj.label} Templates for ${countryName}`
+                : `Available ${activeCategoryObj.label} for ${countryName}`;
             }
             templatesGridEl.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
             templatesGridEl.innerHTML = activeCategoryObj.templates.map(tpl => {
@@ -7882,7 +7939,9 @@ var $ = window.$ || (id => document.getElementById(id));
 
       gridEl.innerHTML = categories.map(cat => {
         const isSelected = Boolean(activeCategoryObj && activeCategoryObj.id === cat.id);
-        const tplCountNote = cat.templates.length > 1 ? `${cat.templates.length} templates` : '';
+        const tplCountNote = cat.templates.length > 1
+          ? `${cat.templates.length} templates`
+          : (cat.id === 'refugeecards' && cat.templates[0] ? cat.templates[0].title : '');
         let thumbSource = cat;
         if (isSelected && cat.id === 'certificates' && resolvedCountryKey === 'somalia' && currentCertTpl) {
           thumbSource = cat.templates.find(t => t.somCertTpl === currentCertTpl) || cat;
@@ -7908,15 +7967,19 @@ var $ = window.$ || (id => document.getElementById(id));
       }).join('');
 
       if (templatesWrapEl && templatesGridEl) {
-        if (activeCategoryObj && activeCategoryObj.templates.length > 1) {
+        if (activeCategoryObj && (activeCategoryObj.templates.length > 1 || (activeCategoryObj.id === 'refugeecards' && activeCategoryObj.templates.length > 0))) {
           templatesWrapEl.classList.remove('hidden');
           if (templatesHeadingEl) {
-            templatesHeadingEl.textContent = `Choose ${activeCategoryObj.label} Template for ${countryName}`;
+            templatesHeadingEl.textContent = activeCategoryObj.templates.length > 1
+              ? `Choose ${activeCategoryObj.label} Template for ${countryName}`
+              : `Selected ${activeCategoryObj.label} Document for ${countryName}`;
           }
           const tplCols = activeCategoryObj.templates.length >= 4
             ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5'
             : activeCategoryObj.templates.length === 3
             ? 'grid grid-cols-1 sm:grid-cols-3 gap-2.5'
+            : activeCategoryObj.templates.length === 2
+            ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
             : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
           templatesGridEl.className = tplCols;
 
@@ -21952,7 +22015,7 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
       triggerWithSifaloPay(async () => {
         const card = $('kenya-id-front');
         if (!card) return;
-        showToast('Rendering...', 'Generating Front Side Kenya Refugee ID PNG');
+        showToast('Rendering...', 'Generating Front Side Kenya Refugee ID Card PNG');
         try {
           const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#eef5fb' });
           const imgData = canvas.toDataURL('image/png');
@@ -21966,7 +22029,7 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
             modal.classList.remove('hidden');
             modal.classList.add('flex');
           }
-          showToast('Ready!', 'Front Side Kenya Refugee ID PNG generated');
+          showToast('Ready!', 'Front Side Kenya Refugee ID Card PNG generated');
         } catch (err) {
           console.error(err);
           showToast('Error', 'Failed to generate front card image');
@@ -21978,7 +22041,7 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
       return exportFreeDocumentBackPNG('kenya-id-back', 'kenya-refugee-id-back.png', {
         scale: 3,
         backgroundColor: '#eef5fb',
-        label: 'Kenya Refugee ID Back Side'
+        label: 'Kenya Refugee ID Card Back Side'
       });
     }
 
@@ -21991,7 +22054,7 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
         if (frontWrap) frontWrap.classList.remove('hidden');
         if (backWrap) backWrap.classList.remove('hidden');
 
-        showToast('Rendering...', 'Generating Complete Kenya Refugee ID (Both Sides) PNG');
+        showToast('Rendering...', 'Generating Complete Kenya Refugee ID Card (Both Sides) PNG');
         try {
           const canvas = await html2canvas(card, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
           const imgData = canvas.toDataURL('image/png');
@@ -22005,7 +22068,7 @@ MRZ Line 3: ${$('sycPreviewMrz3')?.textContent || 'AGBONDE<<AFOLABI<MICHAEL<<<<<
             modal.classList.remove('hidden');
             modal.classList.add('flex');
           }
-          showToast('Ready!', 'Kenya Refugee ID Set (Front & Back) generated');
+          showToast('Ready!', 'Kenya Refugee ID Card Set (Front & Back) generated');
         } catch (err) {
           console.error(err);
           showToast('Error', 'Failed to generate ID set image');
@@ -34102,14 +34165,14 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
           <section class="lg:col-span-5 bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 no-print space-y-4">
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
-                <h1 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-id-card text-blue-700"></i> Kenya Refugee ID Card Builder</h1>
-                <p class="text-xs text-slate-500 mt-0.5">Republic of Kenya Refugee Identity Card (Issued under the Kenya Refugee Act).</p>
+                <h1 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-id-card text-blue-700"></i> Kenya Refugee ID Card</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Republic of Kenya · Kenya Refugee ID Card (Issued under the Kenya Refugee Act).</p>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="randomizeKenyaIdCard()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Kenya Refugee ID data">
+                <button type="button" onclick="randomizeKenyaIdCard()" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center gap-1 cursor-pointer" title="Generate random Kenya Refugee ID Card data">
                   <i class="fa-solid fa-shuffle"></i> Randomize
                 </button>
-                <span class="text-xs bg-blue-50 text-blue-800 font-semibold px-2.5 py-1 rounded-full border border-blue-200">REFUGEE ID</span>
+                <span class="text-xs bg-blue-50 text-blue-800 font-semibold px-2.5 py-1 rounded-full border border-blue-200">KENYA REFUGEE ID</span>
               </div>
             </div>
 
@@ -34143,7 +34206,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                     <span>Randomize Card</span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase tracking-wider shadow-xs">INSTANT FILL</span>
                   </div>
-                  <div class="text-[11px] font-normal text-indigo-100 opacity-90 mt-0.5">Generate fictional Republic of Kenya Refugee ID sample details &amp; TD1 MRZ</div>
+                  <div class="text-[11px] font-normal text-indigo-100 opacity-90 mt-0.5">Generate fictional Kenya Refugee ID Card sample details &amp; TD1 MRZ</div>
                 </div>
               </button>
             </div>
@@ -34284,7 +34347,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="window.print()" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
                   <i class="fa-solid fa-print"></i>
-                  <span>Print Specimen</span>
+                  <span>Print Kenya Refugee ID Card</span>
                 </button>
                 <button type="button" onclick="resetKidDetailsToSample()" class="py-2.5 px-3 border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-100 font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
                   <i class="fa-solid fa-arrows-rotate text-xs"></i>
@@ -34305,14 +34368,14 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <div class="flex items-center justify-between px-1">
                   <span class="text-[11px] font-black uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                    FRONT SIDE · REPUBLIC OF KENYA REFUGEE ID CARD
+                    FRONT SIDE · KENYA REFUGEE ID CARD
                   </span>
                   <span class="text-[10px] font-semibold text-slate-500 font-mono-code">CR-80 · 85.6 × 53.98 mm</span>
                 </div>
 
                 <article id="kenya-id-front" class="relative w-full rounded-[14px] shadow-2xl border border-slate-300/90 text-[#181c22] overflow-hidden select-none" style="aspect-ratio: 690 / 446; container-type: inline-size; font-family: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif; background-color: #ecf4fa;">
                   <!-- Exact Reference Background Plate (REPUBLIC OF KENYA · Blue Coat of Arms · REFUGEE ID CARD, Blue Guilloche Waves, Labels, Green GK Shield & Thumbprint) -->
-                  <img src="/assets/aistudio/kenya_refugee_front_plate.png" alt="Republic of Kenya Refugee ID Card Front Background" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
+                  <img src="/assets/aistudio/kenya_refugee_front_plate.png" alt="Kenya Refugee ID Card Front Background" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
 
                   <!-- Bearer Portrait Photo (Aligned 1:1 with Reference Portrait Coordinates 48..236 x 205..443 on 690x446) -->
                   <div class="absolute overflow-hidden z-10" style="left: 6.9565%; top: 45.9641%; width: 27.2464%; height: 53.3632%;">
@@ -34355,7 +34418,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                   <div id="kidPreviewSign" class="absolute text-[#262b33] whitespace-nowrap pointer-events-none z-10" style="left: 44.5%; top: 91.2%; font-family: 'Caveat', 'Dancing Script', 'Brush Script MT', cursive; font-size: 3.6cqw; line-height: 1; opacity: 0;">J. G. Majok</div>
 
                   <!-- Exact 1:1 Reference Specimen Overlay (Active when default specimen is unmodified and no custom photo uploaded) -->
-                  <img id="kidFrontSpecimenOverlay" src="/assets/aistudio/kenya_refugee_front_reference.png" alt="Republic of Kenya Refugee ID Front Specimen" class="hidden absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-20" style="display: none;" onerror="this.style.display='none'">
+                  <img id="kidFrontSpecimenOverlay" src="/assets/aistudio/kenya_refugee_front_reference.png" alt="Kenya Refugee ID Card Front Preview" class="hidden absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-20" style="display: none;" onerror="this.style.display='none'">
                 </article>
               </div>
 
@@ -34364,14 +34427,14 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <div class="flex items-center justify-between px-1">
                   <span class="text-[11px] font-black uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                    BACK SIDE · RESIDENTIAL ADDRESS, REG. NO. &amp; ICAO TD1 MRZ
+                    BACK SIDE · KENYA REFUGEE ID CARD · ADDRESS &amp; TD1 MRZ
                   </span>
                   <span class="text-[10px] font-semibold text-slate-500 font-mono-code">KENYA REFUGEE ACT · 3-LINE MRZ</span>
                 </div>
 
                 <article id="kenya-id-back" class="relative w-full rounded-[14px] shadow-2xl border border-slate-300/90 text-[#181c22] overflow-hidden select-none" style="aspect-ratio: 690 / 446; container-type: inline-size; font-family: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif; background-color: #eef5fb;">
                   <!-- Exact Reference Background Plate (Labels, Commissioner for Refugees & Signature, Blue Kenya Refugee Act Notice, White MRZ Strip) -->
-                  <img src="/assets/aistudio/kenya_refugee_back_plate.png" alt="Republic of Kenya Refugee ID Card Back Background" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
+                  <img src="/assets/aistudio/kenya_refugee_back_plate.png" alt="Kenya Refugee ID Card Back Background" class="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0">
 
                   <!-- 1. RESIDENTIAL ADDRESS (KAKUMA 1 KAK1) -->
                   <div id="kidPreviewResAddress" class="absolute font-bold uppercase text-[#181c22] whitespace-nowrap z-10" style="left: 9.57%; top: 15.92%; font-size: 2.95cqw; line-height: 1; letter-spacing: 0.01em; transform: scaleX(0.86); transform-origin: left top;">KAKUMA 1 KAK1</div>
@@ -34393,7 +34456,7 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                   <div id="kidPreviewMrz3" class="absolute font-mono-code font-bold text-[#1b2026] whitespace-nowrap z-10" style="left: 6.23%; top: 88.79%; font-size: 3.05cqw; letter-spacing: 0.095em; line-height: 1;">JAMES&lt;GARANG&lt;&lt;&lt;&lt;&lt;DIING&lt;&lt;&lt;&lt;MAJOK&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
 
                   <!-- Exact 1:1 Reference Specimen Overlay (Active when default specimen is unmodified and no custom photo uploaded) -->
-                  <img id="kidBackSpecimenOverlay" src="/assets/aistudio/kenya_refugee_back_reference.png" alt="Republic of Kenya Refugee ID Back Specimen" class="hidden absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-20" style="display: none;" onerror="this.style.display='none'">
+                  <img id="kidBackSpecimenOverlay" src="/assets/aistudio/kenya_refugee_back_reference.png" alt="Kenya Refugee ID Card Back Preview" class="hidden absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-20" style="display: none;" onerror="this.style.display='none'">
                 </article>
               </div>
 
@@ -50602,9 +50665,12 @@ EPSOM</div>
         }
 
         if (typeof showToast === 'function') {
+          const adminDocDisplay = (countryKey === 'kenya' && docType === 'idcard')
+            ? 'Kenya Refugee ID Card'
+            : ((countryKey === 'kenya' && docType === 'nationalid') ? 'Kenya National Identity Card' : (DOC_LABELS[docType] || docType));
           showToast(
             'Admin Test Mode Authorized',
-            `Server verified Admin Test ${action === 'download' ? 'Download' : 'Save PNG'} for ${countryKey.toUpperCase()} (${DOC_LABELS[docType] || docType})`
+            `Server verified Admin Test ${action === 'download' ? 'Download' : 'Save PNG'} for ${countryKey.toUpperCase()} (${adminDocDisplay})`
           );
         }
         return true;
@@ -52774,6 +52840,10 @@ EPSOM</div>
           documentTitle = 'PEFA Certificate Front Side';
         } else if (lower === 'somalia-passport-id-card') {
           documentTitle = 'Passport Identity Card Preview';
+        } else if (lower === 'kenya-id-front' || lower === 'kenya-id-back') {
+          documentTitle = side === 'back' ? 'Kenya Refugee ID Card Back Side' : 'Kenya Refugee ID Card Preview';
+        } else if (lower === 'kenya-nid-front' || lower === 'kenya-nid-back') {
+          documentTitle = side === 'back' ? 'Kenya National Identity Card Back Side' : 'Kenya National Identity Card Preview';
         } else if (productKey === 'passport') {
           documentTitle = 'Passport Preview';
         } else if (productKey === 'nationalIdentity') {
@@ -54045,8 +54115,17 @@ EPSOM</div>
         if (!isPricingPlan) {
           // Document download flow initiated before login/registration:
           // 1. Restore the document editor and all entered fields
+          const resolvedCtxCountry =
+            (localDocCtx && localDocCtx.countryKey) ||
+            (serverPlan && serverPlan.countryKey) ||
+            (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
+            'kenya';
+          const resolvedCtxRawDoc =
+            (localDocCtx && localDocCtx.rawDocType) ||
+            (serverPlan && serverPlan.rawDocType) ||
+            'passport';
           const docSpec =
-            (typeof getDocSpecByProductKey === 'function' && getDocSpecByProductKey(rawKey)) ||
+            (typeof getDocSpecByProductKey === 'function' && getDocSpecByProductKey(rawKey, resolvedCtxRawDoc, resolvedCtxCountry)) ||
             (localDocCtx && {
               rawType: localDocCtx.rawDocType || 'passport',
               productKey: rawKey || 'passport',

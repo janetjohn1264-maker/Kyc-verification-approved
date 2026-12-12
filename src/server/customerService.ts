@@ -6,6 +6,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import {
   AUTHORITATIVE_PRODUCT_PRICING,
   normalizeDocTypeToProductKey,
+  resolveAuthoritativeDisplayLabel,
   type SifaloOrderRecord,
   type UnlockProductKey,
 } from './sifaloPayments.js';
@@ -235,19 +236,22 @@ function buildAuthoritativePendingPlanView(
     typeof val === 'string' && val.trim()
       ? val.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 48) || fallback
       : fallback;
+  const resolvedCountryKey = isPlan ? 'global' : cleanSlug(extra?.countryKey, 'kenya');
+  const resolvedProviderKey = isPlan ? 'paypal' : cleanSlug(extra?.providerKey, 'paypal');
+  const resolvedRawDocType = isPlan ? productKey.toLowerCase() : cleanSlug(extra?.rawDocType, 'passport');
   return {
     productKey,
     productCode: getPendingProductCode(productKey),
     intentType: isPlan ? 'plan' : 'document_download',
-    label: spec.label,
+    label: resolveAuthoritativeDisplayLabel(productKey, resolvedCountryKey, resolvedRawDocType) || spec.label,
     amountCents: spec.amountCents,
     amountUsd: spec.amountUsdString,
     formattedPrice: spec.formattedPrice,
     displayPrice: isPlan ? (isMonthly ? '$9.80/month' : '$20.00') : spec.formattedPrice,
     currency: 'USD',
-    countryKey: isPlan ? 'global' : cleanSlug(extra?.countryKey, 'kenya'),
-    providerKey: isPlan ? 'paypal' : cleanSlug(extra?.providerKey, 'paypal'),
-    rawDocType: isPlan ? productKey.toLowerCase() : cleanSlug(extra?.rawDocType, 'passport'),
+    countryKey: resolvedCountryKey,
+    providerKey: resolvedProviderKey,
+    rawDocType: resolvedRawDocType,
     expiresAtMs,
   };
 }
