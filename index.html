@@ -6423,49 +6423,82 @@ var $ = window.$ || (id => document.getElementById(id));
       return $(`${countryKey}-${docType}-view`);
     }
 
-    function extractViewThumbnail(viewEl, docType) {
-      if (!viewEl) return '';
-      if (viewEl.id === 'newzealand-driverlicense-view') {
-        return '/assets/aistudio/1795281981482_8895b757.jpg';
+    const COUNTRY_DOC_THUMBNAIL_MAP = {
+      'kenya:passport': '/assets/aistudio/kenya_passport_reference.jpg',
+      'kenya:nationalid': '/assets/aistudio/1791439829976_2503f681.jpg',
+      'kenya:idcard': '/assets/aistudio/kenya_refugee_front_reference.png',
+      'somalia:passport': '/assets/aistudio/image_309a7992.png',
+      'somalia:idcard': '/assets/aistudio/n-img-somalia-1-1_3ca478b5.png',
+      'somalia:driverlicense': '/assets/aistudio/FB_IMG_1792645056894_600495b6.jpg',
+      'somalia:somalicertificate': '/assets/aistudio/1795945603196_ac43b7f3.jpg',
+      'somalia:niracertificate': '/assets/aistudio/1791376725231_b552d94d.jpg',
+      'somalia:proofofaccount': '/assets/aistudio/1795434897066_940cf0b7.jpg',
+      'ethiopia:passport': '/assets/aistudio/ethiopia_passport_reference.png',
+      'ethiopia:idcard': '/assets/aistudio/1796123882075_6d1d36e1.jpg',
+      'nigeria:passport': '/assets/aistudio/nigeria_passport_reference.png',
+      'nigeria:idcard': '/assets/aistudio/images__7__6a48fe94.png',
+      'nigeria:somalicertificate': '/assets/aistudio/1796218534033_9e68d3ff.jpg',
+      'uk:passport': '/assets/aistudio/uk_passport_reference.png',
+      'uganda:idcard': '/assets/aistudio/1793524393926_09c97002.png',
+      'pakistan:passport': '/assets/aistudio/1795585159468_ed2caa56.jpg',
+      'pakistan:idcard': '/assets/aistudio/1793900551692_16340a21.jpg',
+      'senegal:passport': '',
+      'senegal:idcard': '/assets/aistudio/senegal_cedeao_front_plate.png',
+      'southafrica:passport': '/assets/aistudio/image_02a4a299.png',
+      'usa:passport': '/assets/aistudio/1793533318110_148b40c2.jpg',
+      'seychelles:idcard': '/assets/aistudio/seychelles_front_reference.png',
+      'drcongo:passport': '/assets/aistudio/drc_passport_reference.jpg',
+      'bangladesh:passport': '/assets/aistudio/1793535919782_9b492622.jpg',
+      'bangladesh:refugeecard': '/assets/aistudio/1793959546949_f2d1fa70.jpg',
+      'germany:passport': '/assets/aistudio/image_f62ff4c3.png',
+      'canada:passport': '/assets/aistudio/image_939e0f4a.png',
+      'ghana:passport': '/assets/aistudio/1793559368456_a809bb91.jpg',
+      'ghana:idcard': '/assets/aistudio/1796112146977_5b5fd79b.jpg',
+      'rwanda:idcard': '/assets/aistudio/1793640603186_32ee264a.jpg',
+      'nepal:passport': '/assets/aistudio/1793811400554_8171bfc4.jpg',
+      'malawi:passport': '/assets/aistudio/1793900591184_406bf84f.jpg',
+      'uae:idcard': '/assets/aistudio/1794113284537_79bbb969.jpg',
+      'turkey:passport': '/assets/aistudio/1794116236302_0d8430c7.jpg',
+      'turkey:idcard': '/assets/aistudio/1794115133689_896de3c1.jpg',
+      'australia:passport': '/assets/aistudio/1795269872437_4b3cce90.jpg',
+      'newzealand:passport': '',
+      'newzealand:driverlicense': '/assets/aistudio/1795281981482_8895b757.jpg',
+      'trinidadandtobago:passport': '/assets/aistudio/1795546424412_c601ea78.jpg',
+      'indonesia:passport': '/assets/aistudio/1795584388917_04e09ad4.jpg',
+      'india:passport': '/assets/aistudio/1795619909581_872f999f.jpg',
+      'srilanka:passport': '/assets/aistudio/1795682153975_1340d446.jpg',
+      'china:passport': '/assets/aistudio/1795755758859_26d4616f.jpg',
+      'tanzania:passport': '/assets/aistudio/1796131661312_0cd6345b.jpg',
+      'cameroon:passport': '/assets/aistudio/1796216720980_7f21ff45.jpg',
+      'guinea:passport': '/assets/aistudio/1796218277015_3ea8474e.jpg',
+      'ukraine:passport': '/assets/aistudio/1796281035391_92cb7a2b.jpg'
+    };
+
+    function extractViewThumbnail(viewEl, docType, countryKey) {
+      const normalizedCountry = countryKey
+        ? String(countryKey).toLowerCase().trim()
+        : (viewEl && viewEl.id ? viewEl.id.split('-')[0] : '');
+      const normalizedDoc = String(docType || '').toLowerCase().trim();
+      const mapKey = `${normalizedCountry}:${normalizedDoc}`;
+      if (Object.prototype.hasOwnProperty.call(COUNTRY_DOC_THUMBNAIL_MAP, mapKey)) {
+        return COUNTRY_DOC_THUMBNAIL_MAP[mapKey];
       }
-      if (viewEl.id === 'tonga-idcard-view') {
-        return '/assets/aistudio/1795281954260_95a93fa4.jpg';
-      }
-      if (viewEl.id === 'tanzania-passport-view') {
-        return '/assets/aistudio/tanzania_passport_reference.png';
-      }
-      if (viewEl.id === 'cameroon-passport-view') {
-        return '/assets/aistudio/cameroon_passport_reference.png';
-      }
-      if (viewEl.id === 'guinea-passport-view') {
-        return '/assets/aistudio/guinea_passport_clean_bg.png';
-      }
-      if (viewEl.id === 'ukraine-passport-view') {
-        return '/assets/aistudio/images_9bd6b29a.png';
-      }
-      if (viewEl.id === 'kenya-nationalid-view') {
-        return '/assets/aistudio/kenya_maisha_front_plate.png';
-      }
-      if (viewEl.id === 'ghana-idcard-view') {
-        return '/assets/aistudio/1796112117949_93f093b7.jpg';
-      }
-      if (viewEl.id === 'ethiopia-doc-view') {
-        return '/assets/aistudio/1796123882075_6d1d36e1.jpg';
-      }
-      if (viewEl.id === 'somalia-idcard-view') {
-        return '/assets/aistudio/images_9bd6b29a.png';
+      if (!viewEl) {
+        if (normalizedDoc === 'proofofaccount') {
+          return currentVirtualAccount === 'grey'
+            ? '/assets/aistudio/1793954903894_cb01dc06.jpg'
+            : '/assets/aistudio/1793954988317_80f3f77d.jpg';
+        }
+        return '';
       }
       if (viewEl.id === 'somalia-niracertificate-view') {
-        return '/assets/aistudio/1791376725231_b552d94d_b552d94d.jpg';
+        return '/assets/aistudio/1791376725231_b552d94d.jpg';
       }
       if (viewEl.id === 'somalia-somalicertificate-view' || viewEl.id === 'somalia-doc-view') {
         return '/assets/aistudio/1795945603196_ac43b7f3.jpg';
       }
       if (viewEl.id === 'nigeria-somalicertificate-view') {
-        return '';
-      }
-      if (viewEl.id === 'certificatecard-doc-view') {
-        return '/assets/aistudio/1795945603196_ac43b7f3.jpg';
+        return '/assets/aistudio/1796218534033_9e68d3ff.jpg';
       }
       if (viewEl.id === 'somalia-proofofaccount-view') {
         return '/assets/aistudio/1795434897066_940cf0b7.jpg';
@@ -6473,12 +6506,13 @@ var $ = window.$ || (id => document.getElementById(id));
       const imgs = Array.from(viewEl.querySelectorAll('img[src]'));
       const candidates = imgs.map(img => img.getAttribute('src') || '').filter(src => {
         if (!src || src.startsWith('data:')) return false;
-        return !/logo|chip|coat|emblem|sig|flag|watermark|patch|barcode|leaves|ghost|wave|seal|qr/i.test(src);
+        if (/images_9bd6b29a/i.test(src)) return false;
+        return !/logo|chip|coat|emblem|sig|flag|watermark|patch|barcode|leaves|ghost|wave|seal|qr|portrait|head|face/i.test(src);
       });
       const preferred = candidates.find(src => /reference|plate|spread|clean_bg|passport|cnic|id_front|17939549|17939595/i.test(src));
       if (preferred) return preferred;
       if (candidates.length > 0) return candidates[0];
-      if (docType === 'proofofaccount') {
+      if (normalizedDoc === 'proofofaccount') {
         return currentVirtualAccount === 'grey'
           ? '/assets/aistudio/1793954903894_cb01dc06.jpg'
           : '/assets/aistudio/1793954988317_80f3f77d.jpg';
@@ -6500,7 +6534,7 @@ var $ = window.$ || (id => document.getElementById(id));
         idcard: countryKey === 'kenya' ? 'Kenya Refugee ID Card' : (countryKey === 'ghana' ? 'Ghana Voter Card' : 'National Identity Card'),
         nationalid: 'Kenya National Identity Card',
         somalicertificate: countryKey === 'nigeria' ? 'Senior School Certificate' : 'Certificates',
-        niracertificate: 'Certificates',
+        niracertificate: 'NIRA Certificate',
         driverlicense: "Government-Issued Identity Document (Driver's License)",
         refugeecard: 'Proof of Address',
         proofofaccount: countryKey === 'somalia' ? 'Bank Statement (Proof of Account)' : 'Proof of Address & Account Confirmation',
@@ -6668,11 +6702,11 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'somalia-somalicertificate-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)'
+          description: 'High School Certificate (Front $2.00 / Back FREE), PEFA Certificate ($2.00) & AI Governance ($2.00)'
         },
         'somalia-niracertificate-view': {
-          name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)'
+          name: 'NIRA Certificate',
+          description: 'National Identification & Registration Authority · Birth & Civil Identity Record ($0.50)'
         },
         'somalia-proofofaccount-view': {
           name: 'Salaam Somali Bank – E Statement (Bank Statement)',
@@ -6680,7 +6714,7 @@ var $ = window.$ || (id => document.getElementById(id));
         },
         'certificatecard-doc-view': {
           name: 'Certificates',
-          description: 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)'
+          description: 'High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)'
         }
       };
 
@@ -6695,7 +6729,7 @@ var $ = window.$ || (id => document.getElementById(id));
           description = `Federal Republic of Nigeria · Senior School Certificate (Sample / Demo) Accepted by ${providerMeta.name}`;
         } else if (docType === 'somalicertificate' || docType === 'niracertificate' || docType === 'certificatecard') {
           name = 'Certificates';
-          description = 'All Certificates in One Place: High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)';
+          description = 'High School Certificate (Front $2.00 / Back FREE), PEFA Certificate ($2.00) & AI Governance ($2.00)';
         } else if (countryKey === 'somalia' && docType === 'idcard') {
           name = 'Somali National Identity Card';
           description = 'Federal Republic of Somalia · Official Smart Polycarbonate National Identity Card (Waraqadda Aqoonsiga)';
@@ -6728,7 +6762,7 @@ var $ = window.$ || (id => document.getElementById(id));
           }
         }
 
-        const thumbnail = extractViewThumbnail(viewEl, docType);
+        const thumbnail = extractViewThumbnail(viewEl, docType, countryKey);
         return {
           countryKey,
           countryName,
@@ -6756,17 +6790,30 @@ var $ = window.$ || (id => document.getElementById(id));
       const items = getCountryDocumentItems(countryKey, activeProvider);
       if (!items.length) return [];
 
+      const countries = getExistingWebsiteCountries();
+      const countryInfo = countries.find(c => c.key === countryKey);
+      const countryName = countryInfo ? countryInfo.name : countryKey;
+      const countryFlag = countryInfo ? countryInfo.flag : '';
       const hasNationalId = items.some(it => it.docType === 'nationalid');
+
       const categoryDefs = [
         { id: 'passport', label: 'Passport', icon: 'fa-solid fa-passport' },
         { id: 'nationalid', label: 'National ID', icon: 'fa-solid fa-id-card' },
         { id: 'driverlicense', label: 'Driver License', icon: 'fa-solid fa-car' },
         { id: 'certificates', label: 'Certificates', icon: 'fa-solid fa-award' },
+        { id: 'niracertificate', label: 'NIRA Certificate', icon: 'fa-solid fa-file-shield' },
         { id: 'proofofaddress', label: 'Proof of Address', icon: 'fa-solid fa-house-chimney' },
-        { id: 'other', label: 'Other Documents', icon: 'fa-solid fa-landmark' }
+        { id: 'other', label: countryKey === 'kenya' ? 'Refugee ID Card' : 'Other Documents', icon: 'fa-solid fa-landmark' }
       ];
       const buckets = {};
       categoryDefs.forEach(def => { buckets[def.id] = []; });
+
+      const poaThumbByProvider = {
+        wise: '/assets/aistudio/1793954988317_80f3f77d.jpg',
+        grey: '/assets/aistudio/1793954903894_cb01dc06.jpg',
+        revolut: ''
+      };
+      const revolutMiniPreviewHtml = '<div class="w-full h-full rounded-lg bg-gradient-to-br from-[#f8fafc] to-[#eef5ff] border border-blue-100 flex flex-col justify-between p-1.5 text-left"><div class="flex items-center justify-between"><span class="text-[9px] font-black tracking-tight text-[#0d2658]">Revolut</span><span class="px-1 py-0.5 rounded bg-[#0075EB] text-white text-[7px] font-bold leading-none">PDF</span></div><div class="space-y-1"><div class="h-1 w-3/4 rounded bg-slate-300/80"></div><div class="h-1 w-1/2 rounded bg-slate-200"></div></div><div class="text-[8px] font-bold text-[#0075EB] leading-none">Account Statement</div></div>';
 
       items.forEach(item => {
         const dt = item.docType;
@@ -6776,6 +6823,9 @@ var $ = window.$ || (id => document.getElementById(id));
             docType: dt,
             title: item.name || 'Passport',
             subtitle: item.description || 'Official biometric passport',
+            thumbnail: item.thumbnail || '',
+            countryFlag,
+            countryName,
             icon: 'fa-solid fa-passport'
           });
         } else if (dt === 'nationalid') {
@@ -6784,6 +6834,9 @@ var $ = window.$ || (id => document.getElementById(id));
             docType: dt,
             title: item.name || 'National Identity Card',
             subtitle: item.description || 'Official national identity card',
+            thumbnail: item.thumbnail || '',
+            countryFlag,
+            countryName,
             icon: 'fa-solid fa-id-card'
           });
         } else if (dt === 'idcard') {
@@ -6793,6 +6846,9 @@ var $ = window.$ || (id => document.getElementById(id));
               docType: dt,
               title: item.name || 'Kenya Refugee ID Card',
               subtitle: item.description || 'Official Refugee Identity Card',
+              thumbnail: item.thumbnail || '',
+              countryFlag,
+              countryName,
               icon: 'fa-solid fa-id-card-clip'
             });
           } else {
@@ -6801,6 +6857,9 @@ var $ = window.$ || (id => document.getElementById(id));
               docType: dt,
               title: item.name || 'National Identity Card',
               subtitle: item.description || 'Official identity card',
+              thumbnail: item.thumbnail || '',
+              countryFlag,
+              countryName,
               icon: 'fa-solid fa-id-card'
             });
           }
@@ -6810,6 +6869,9 @@ var $ = window.$ || (id => document.getElementById(id));
             docType: dt,
             title: countryKey === 'newzealand' ? 'New Zealand Driver Licence' : "Driver's License",
             subtitle: item.description || 'Government-issued driver license',
+            thumbnail: item.thumbnail || '',
+            countryFlag,
+            countryName,
             icon: 'fa-solid fa-car'
           });
         } else if (dt === 'somalicertificate' || dt === 'niracertificate' || dt === 'certificatecard') {
@@ -6819,6 +6881,9 @@ var $ = window.$ || (id => document.getElementById(id));
               docType: 'somalicertificate',
               title: 'Senior School Certificate',
               subtitle: 'Official Senior School Certificate · $2.00',
+              thumbnail: '/assets/aistudio/1796218534033_9e68d3ff.jpg',
+              countryFlag,
+              countryName,
               icon: 'fa-solid fa-certificate'
             });
           } else {
@@ -6829,15 +6894,10 @@ var $ = window.$ || (id => document.getElementById(id));
                 somCertTpl: 'highschool',
                 title: 'High School Certificate',
                 subtitle: 'SLNECB Secondary Certificate · $2.00 (Back FREE)',
+                thumbnail: '/assets/aistudio/1795945603196_ac43b7f3.jpg',
+                countryFlag,
+                countryName,
                 icon: 'fa-solid fa-graduation-cap'
-              },
-              {
-                key: 'certificates:nira',
-                docType: 'somalicertificate',
-                somCertTpl: 'nira',
-                title: 'NIRA Certificate',
-                subtitle: 'Birth & Civil Identity Record · $0.50',
-                icon: 'fa-solid fa-file-shield'
               },
               {
                 key: 'certificates:pefa',
@@ -6845,6 +6905,9 @@ var $ = window.$ || (id => document.getElementById(id));
                 somCertTpl: 'pefa',
                 title: 'PEFA Certificate',
                 subtitle: 'Professional Training Certificate · $2.00',
+                thumbnail: '/assets/aistudio/FB_IMG_1794648137510_c954c568.jpg',
+                countryFlag,
+                countryName,
                 icon: 'fa-solid fa-award'
               },
               {
@@ -6853,9 +6916,25 @@ var $ = window.$ || (id => document.getElementById(id));
                 somCertTpl: 'aigov',
                 title: 'AI Governance & Risk Management',
                 subtitle: 'IIAS Completion Certificate · $2.00',
+                thumbnail: '/assets/aistudio/1796478702947_6d93679f.jpg',
+                countryFlag,
+                countryName,
                 icon: 'fa-solid fa-shield-halved'
               }
             );
+            if (countryKey === 'somalia') {
+              buckets.niracertificate.push({
+                key: 'niracertificate:nira',
+                docType: 'somalicertificate',
+                somCertTpl: 'nira',
+                title: 'NIRA Certificate',
+                subtitle: 'Birth & Civil Identity Record · $0.50',
+                thumbnail: '/assets/aistudio/1791376725231_b552d94d.jpg',
+                countryFlag,
+                countryName,
+                icon: 'fa-solid fa-file-shield'
+              });
+            }
           }
         } else if (dt === 'refugeecard') {
           buckets.proofofaddress.push({
@@ -6863,6 +6942,9 @@ var $ = window.$ || (id => document.getElementById(id));
             docType: dt,
             title: 'Proof of Address',
             subtitle: item.description || 'Residential proof of address',
+            thumbnail: item.thumbnail || '',
+            countryFlag,
+            countryName,
             icon: 'fa-solid fa-house-chimney'
           });
         } else if (dt === 'proofofaccount') {
@@ -6878,6 +6960,10 @@ var $ = window.$ || (id => document.getElementById(id));
                 poaProvider: pKey,
                 title: pMeta ? pMeta.title : `${pKey.toUpperCase()} Proof of Account`,
                 subtitle: pMeta ? pMeta.subtitle : 'Proof of Address & Account Confirmation PDF',
+                thumbnail: Object.prototype.hasOwnProperty.call(poaThumbByProvider, pKey) ? poaThumbByProvider[pKey] : (item.thumbnail || ''),
+                customThumbHtml: pKey === 'revolut' ? revolutMiniPreviewHtml : '',
+                countryFlag,
+                countryName,
                 icon: 'fa-solid fa-file-invoice-dollar'
               });
             });
@@ -6887,6 +6973,9 @@ var $ = window.$ || (id => document.getElementById(id));
               docType: dt,
               title: countryKey === 'somalia' ? 'Salaam Somali Bank – E Statement' : (item.name || 'Proof of Address / Account'),
               subtitle: item.description || 'Official Proof of Address & Account Confirmation',
+              thumbnail: item.thumbnail || '',
+              countryFlag,
+              countryName,
               icon: 'fa-solid fa-building-columns'
             });
           }
@@ -6896,19 +6985,38 @@ var $ = window.$ || (id => document.getElementById(id));
             docType: dt,
             title: item.name || dt,
             subtitle: item.description || '',
+            thumbnail: item.thumbnail || '',
+            countryFlag,
+            countryName,
             icon: item.icon || 'fa-solid fa-file-lines'
           });
         }
       });
 
       return categoryDefs
-        .map(def => ({ ...def, templates: buckets[def.id] || [] }))
+        .map(def => {
+          const tpls = buckets[def.id] || [];
+          const primary = tpls[0] || null;
+          return {
+            ...def,
+            thumbnail: primary ? (primary.thumbnail || '') : '',
+            customThumbHtml: primary ? (primary.customThumbHtml || '') : '',
+            thumbAlt: `${countryName} ${def.label}`,
+            countryFlag,
+            countryName,
+            templates: tpls
+          };
+        })
         .filter(cat => cat.templates.length > 0);
     }
     window.getCategorizedDocumentsForCountry = getCategorizedDocumentsForCountry;
 
-    function getCategoryIdForDocType(countryKey, docType, providerKey) {
+    function getCategoryIdForDocType(countryKey, docType, providerKey, somCertTpl) {
       const cats = getCategorizedDocumentsForCountry(countryKey, providerKey);
+      if (countryKey === 'somalia' && (docType === 'niracertificate' || (docType === 'somalicertificate' && somCertTpl === 'nira'))) {
+        const niraCat = cats.find(c => c.id === 'niracertificate');
+        if (niraCat) return niraCat.id;
+      }
       const found = cats.find(c => c.templates.some(t => t.docType === docType));
       return found ? found.id : (cats[0] ? cats[0].id : '');
     }
@@ -7339,11 +7447,14 @@ var $ = window.$ || (id => document.getElementById(id));
 
       if (helperEl) {
         if (selectedItem) {
-          const shortTitle = selectedItem.docType === 'driverlicense'
+          let shortTitle = selectedItem.docType === 'driverlicense'
             ? "Driver's License"
             : selectedItem.docType === 'proofofaccount'
             ? (workflowSelectedCountry === 'somalia' ? 'Salaam Somali Bank – E Statement' : 'Proof of Account')
             : selectedItem.category;
+          if (workflowSelectedCountry === 'somalia' && selectedItem.docType === 'somalicertificate' && workflowSelectedCertTemplate === 'nira') {
+            shortTitle = 'NIRA Certificate';
+          }
           helperEl.textContent = `Selected: ${shortTitle}`;
           helperEl.className = 'text-xs font-bold text-[#0d2658]';
         } else {
@@ -7368,6 +7479,26 @@ var $ = window.$ || (id => document.getElementById(id));
       if (continueLabel) {
         continueLabel.textContent = 'Continue';
       }
+    }
+
+    function escapeThumbHtmlAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderDocThumbnailFrame(item, sizeMode) {
+      const altText = escapeThumbHtmlAttr(item.thumbAlt || item.title || item.label || 'Document preview');
+      const iconCls = item.icon || 'fa-solid fa-file-lines';
+      const boxSize = sizeMode === 'compact'
+        ? 'w-20 h-14 rounded-lg'
+        : 'w-full aspect-[16/10] rounded-xl';
+      if (item.thumbnail) {
+        return `<div class="${boxSize} bg-slate-50/90 border border-slate-200/75 overflow-hidden flex items-center justify-center p-1 shrink-0"><img src="${escapeThumbHtmlAttr(item.thumbnail)}" alt="${altText}" loading="lazy" decoding="async" class="w-full h-full object-contain rounded-[6px] select-none pointer-events-none" onerror="this.classList.add('hidden');if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');" /><span class="hidden w-9 h-9 rounded-lg bg-[#e8f2ff] text-[#0d5bd9] items-center justify-center text-base"><i class="${iconCls}"></i></span></div>`;
+      }
+      if (item.customThumbHtml) {
+        return `<div class="${boxSize} bg-slate-50/90 border border-slate-200/75 overflow-hidden flex items-center justify-center p-1 shrink-0">${item.customThumbHtml}</div>`;
+      }
+      const countryCodeLabel = escapeThumbHtmlAttr(item.countryName || '');
+      return `<div class="${boxSize} bg-gradient-to-br from-[#f4f8ff] to-[#e8f1ff] border border-blue-200/70 overflow-hidden flex flex-col items-center justify-center gap-1 p-1.5 text-center shrink-0"><span class="w-8 h-8 rounded-lg bg-white/95 text-[#0d5bd9] shadow-2xs flex items-center justify-center text-sm"><i class="${iconCls}"></i></span><span class="text-[9.5px] font-bold text-[#1e3a6e] leading-tight truncate max-w-full">${countryCodeLabel ? `${countryCodeLabel} · Preview` : 'HTML Preview'}</span></div>`;
     }
 
     function renderUnifiedCountryDocuments(countryKey) {
@@ -7432,7 +7563,12 @@ var $ = window.$ || (id => document.getElementById(id));
         ? categories.find(c => c.id === workflowSelectedCategory)
         : null;
       if (!activeCategoryObj && workflowSelectedDoc) {
-        activeCategoryObj = categories.find(c => c.templates.some(t => t.docType === workflowSelectedDoc)) || null;
+        if (resolvedCountryKey === 'somalia' && workflowSelectedDoc === 'somalicertificate' && workflowSelectedCertTemplate === 'nira') {
+          activeCategoryObj = categories.find(c => c.id === 'niracertificate') || null;
+        }
+        if (!activeCategoryObj) {
+          activeCategoryObj = categories.find(c => c.templates.some(t => t.docType === workflowSelectedDoc)) || null;
+        }
       }
       if (activeCategoryObj) {
         workflowSelectedCategory = activeCategoryObj.id;
@@ -7450,6 +7586,9 @@ var $ = window.$ || (id => document.getElementById(id));
         docsListEl.innerHTML = categories.map(cat => {
           const isSelected = Boolean(activeCategoryObj && activeCategoryObj.id === cat.id);
           const countHint = cat.templates.length > 1 ? `${cat.templates.length} templates` : '';
+          const thumbSource = (isSelected && cat.id === 'proofofaddress' && workflowSelectedPoaProvider)
+            ? (cat.templates.find(t => t.poaProvider === workflowSelectedPoaProvider) || cat)
+            : cat;
           return `
             <button
               type="button"
@@ -7457,14 +7596,13 @@ var $ = window.$ || (id => document.getElementById(id));
               aria-checked="${isSelected ? 'true' : 'false'}"
               data-unified-category="${cat.id}"
               onclick="selectUnifiedCategory('${cat.id}')"
-              class="w-full min-h-[104px] px-3 py-3.5 rounded-2xl text-center flex flex-col items-center justify-center gap-2 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-sm ring-2 ring-[#0d5bd9]/15' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30'}">
-              <span class="w-11 h-11 rounded-xl flex items-center justify-center text-lg shrink-0 transition-colors ${isSelected ? 'bg-[#0d5bd9] text-white shadow-xs' : 'bg-[#e8f2ff] text-[#0d5bd9]'}">
-                <i class="${cat.icon}"></i>
+              class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-sm ring-2 ring-[#0d5bd9]/15' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30'}">
+              ${isSelected ? '<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-sm ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
+              ${renderDocThumbnailFrame(thumbSource, 'card')}
+              <span class="block w-full px-0.5">
+                <span class="block text-xs sm:text-[13px] font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
+                ${countHint ? `<span class="block text-[10px] font-semibold text-[#47608e] leading-tight mt-0.5">${countHint}</span>` : ''}
               </span>
-              <span class="text-xs sm:text-[13px] font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
-              ${isSelected
-                ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#10b981] text-white text-[10.5px] font-bold leading-tight"><i class="fa-solid fa-check text-[9px]"></i><span>Selected</span></span>'
-                : (countHint ? `<span class="text-[10.5px] font-semibold text-[#47608e]">${countHint}</span>` : '')}
             </button>
           `;
         }).join('');
@@ -7478,9 +7616,7 @@ var $ = window.$ || (id => document.getElementById(id));
             if (templatesLabelEl) {
               templatesLabelEl.textContent = `Available ${activeCategoryObj.label} Templates for ${countryName}`;
             }
-            templatesGridEl.className = multiCount === 2
-              ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
-              : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+            templatesGridEl.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
             templatesGridEl.innerHTML = activeCategoryObj.templates.map(tpl => {
               let isTplSelected = workflowSelectedDoc === tpl.docType;
               if (tpl.somCertTpl) {
@@ -7492,15 +7628,13 @@ var $ = window.$ || (id => document.getElementById(id));
                 <button
                   type="button"
                   onclick="selectUnifiedTemplate('${tpl.docType.replace(/'/g, "\\'")}', '${tpl.somCertTpl || ''}', '${tpl.poaProvider || ''}')"
-                  class="w-full px-3.5 py-2.5 rounded-xl text-left flex items-center gap-3 transition-all cursor-pointer ${isTplSelected ? 'border-2 border-[#0d5bd9] bg-white shadow-xs' : 'border border-blue-100 bg-white/80 hover:border-blue-300 hover:bg-white'}">
-                  <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs shrink-0 ${isTplSelected ? 'bg-[#0d5bd9] text-white' : 'bg-[#e8f2ff] text-[#0d5bd9]'}">
-                    <i class="${tpl.icon}"></i>
-                  </span>
-                  <span class="min-w-0 flex-1">
+                  class="relative w-full p-2.5 rounded-xl text-left flex items-center gap-3 transition-all cursor-pointer ${isTplSelected ? 'border-2 border-[#0d5bd9] bg-white shadow-xs ring-2 ring-[#0d5bd9]/10' : 'border border-blue-100 bg-white/85 hover:border-blue-300 hover:bg-white'}">
+                  ${renderDocThumbnailFrame(tpl, 'compact')}
+                  <span class="min-w-0 flex-1 pr-5">
                     <span class="block text-xs font-extrabold text-[#0d2658] leading-snug">${tpl.title}</span>
-                    ${tpl.subtitle ? `<span class="block text-[11px] font-medium text-[#47608e] truncate">${tpl.subtitle}</span>` : ''}
+                    ${tpl.subtitle ? `<span class="block text-[10.5px] font-medium text-[#47608e] truncate mt-0.5">${tpl.subtitle}</span>` : ''}
                   </span>
-                  ${isTplSelected ? '<i class="fa-solid fa-circle-check text-[#10b981] text-sm shrink-0"></i>' : ''}
+                  ${isTplSelected ? '<span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shrink-0 shadow-xs"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
                 </button>
               `;
             }).join('');
@@ -7553,12 +7687,22 @@ var $ = window.$ || (id => document.getElementById(id));
       });
       const chosenTpl = existingMatch || cat.templates[0];
       workflowSelectedDoc = chosenTpl.docType;
-      if (chosenTpl.somCertTpl) workflowSelectedCertTemplate = chosenTpl.somCertTpl;
+      if (chosenTpl.somCertTpl) {
+        workflowSelectedCertTemplate = chosenTpl.somCertTpl;
+      } else if (chosenTpl.docType === 'somalicertificate' && workflowSelectedCountry === 'somalia' && workflowSelectedCertTemplate === 'nira') {
+        workflowSelectedCertTemplate = 'highschool';
+      }
       if (chosenTpl.poaProvider) workflowSelectedPoaProvider = chosenTpl.poaProvider;
 
       renderUnifiedCountryDocuments(workflowSelectedCountry);
       try {
         switchVerificationDoc(chosenTpl.docType, true);
+        if (chosenTpl.docType === 'somalicertificate' && chosenTpl.somCertTpl && typeof switchSomCertTemplate === 'function') {
+          switchSomCertTemplate(chosenTpl.somCertTpl);
+        }
+        if (chosenTpl.docType === 'proofofaccount' && chosenTpl.poaProvider && typeof switchPoaProvider === 'function') {
+          switchPoaProvider(chosenTpl.poaProvider, true);
+        }
       } catch (err) {
         console.error('switchVerificationDoc sync warning:', err);
       }
@@ -7575,7 +7719,7 @@ var $ = window.$ || (id => document.getElementById(id));
       workflowSelectedDoc = normalizedDoc;
       if (somCertTpl) workflowSelectedCertTemplate = somCertTpl;
       if (poaProvider) workflowSelectedPoaProvider = poaProvider;
-      workflowSelectedCategory = getCategoryIdForDocType(workflowSelectedCountry, normalizedDoc, activeProvider);
+      workflowSelectedCategory = getCategoryIdForDocType(workflowSelectedCountry, normalizedDoc, activeProvider, somCertTpl);
 
       renderUnifiedCountryDocuments(workflowSelectedCountry);
       try {
@@ -7604,7 +7748,7 @@ var $ = window.$ || (id => document.getElementById(id));
         return;
       }
       workflowSelectedDoc = normalizedDoc;
-      workflowSelectedCategory = getCategoryIdForDocType(workflowSelectedCountry, normalizedDoc, activeProvider);
+      workflowSelectedCategory = getCategoryIdForDocType(workflowSelectedCountry, normalizedDoc, activeProvider, workflowSelectedCertTemplate);
       renderUnifiedCountryDocuments(workflowSelectedCountry);
       try {
         switchVerificationDoc(normalizedDoc, true);
@@ -7710,7 +7854,18 @@ var $ = window.$ || (id => document.getElementById(id));
         countBadgeEl.textContent = categories.length === 1 ? '1 category' : `${categories.length} categories`;
       }
 
-      const activeCategoryObj = categories.find(c => c.templates.some(t => t.docType === activeDocKey)) || categories[0];
+      const currentCertTpl = (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate) ? activeSomCertTemplate : workflowSelectedCertTemplate;
+      const currentPoaProv = (typeof window.selectedProvider === 'string' && window.selectedProvider)
+        ? window.selectedProvider
+        : (workflowSelectedPoaProvider || 'wise');
+
+      let activeCategoryObj = null;
+      if (resolvedCountryKey === 'somalia' && activeDocKey === 'somalicertificate' && currentCertTpl === 'nira') {
+        activeCategoryObj = categories.find(c => c.id === 'niracertificate') || null;
+      }
+      if (!activeCategoryObj) {
+        activeCategoryObj = categories.find(c => c.templates.some(t => t.docType === activeDocKey)) || categories[0];
+      }
 
       const colsClass = categories.length === 1
         ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3'
@@ -7720,12 +7875,20 @@ var $ = window.$ || (id => document.getElementById(id));
         ? 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3'
         : categories.length === 4
         ? 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3'
-        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3';
+        : categories.length === 5
+        ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3'
+        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3';
       gridEl.className = colsClass;
 
       gridEl.innerHTML = categories.map(cat => {
-        const isSelected = activeCategoryObj && activeCategoryObj.id === cat.id;
+        const isSelected = Boolean(activeCategoryObj && activeCategoryObj.id === cat.id);
         const tplCountNote = cat.templates.length > 1 ? `${cat.templates.length} templates` : '';
+        let thumbSource = cat;
+        if (isSelected && cat.id === 'certificates' && resolvedCountryKey === 'somalia' && currentCertTpl) {
+          thumbSource = cat.templates.find(t => t.somCertTpl === currentCertTpl) || cat;
+        } else if (isSelected && cat.id === 'proofofaddress' && currentPoaProv) {
+          thumbSource = cat.templates.find(t => t.poaProvider === currentPoaProv) || cat;
+        }
         return `
           <button
             type="button"
@@ -7733,14 +7896,13 @@ var $ = window.$ || (id => document.getElementById(id));
             aria-selected="${isSelected ? 'true' : 'false'}"
             data-editor-category="${cat.id}"
             onclick="selectEditorDocumentCategory('${cat.id}')"
-            class="w-full min-h-[92px] px-3 py-3 rounded-2xl text-center flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-sm ring-2 ring-[#0d5bd9]/15' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/35'}">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0 transition-colors ${isSelected ? 'bg-[#0d5bd9] text-white shadow-xs' : 'bg-[#e8f2ff] text-[#0d5bd9]'}">
-              <i class="${cat.icon}"></i>
+            class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-sm ring-2 ring-[#0d5bd9]/15' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/35'}">
+            ${isSelected ? '<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-sm ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
+            ${renderDocThumbnailFrame(thumbSource, 'card')}
+            <span class="block w-full px-0.5">
+              <span class="block text-xs sm:text-[13px] font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
+              ${tplCountNote ? `<span class="block text-[10px] font-semibold text-[#47608e] leading-tight mt-0.5">${tplCountNote}</span>` : ''}
             </span>
-            <span class="text-xs sm:text-[13px] font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
-            ${isSelected
-              ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#10b981] text-white text-[10px] font-bold leading-tight"><i class="fa-solid fa-check text-[9px]"></i><span>Selected</span></span>'
-              : (tplCountNote ? `<span class="text-[10.5px] font-semibold text-[#47608e]">${tplCountNote}</span>` : '')}
           </button>
         `;
       }).join('');
@@ -7758,11 +7920,6 @@ var $ = window.$ || (id => document.getElementById(id));
             : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
           templatesGridEl.className = tplCols;
 
-          const currentCertTpl = (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate) ? activeSomCertTemplate : workflowSelectedCertTemplate;
-          const currentPoaProv = (typeof window.selectedProvider === 'string' && window.selectedProvider)
-            ? window.selectedProvider
-            : (workflowSelectedPoaProvider || 'wise');
-
           templatesGridEl.innerHTML = activeCategoryObj.templates.map(tpl => {
             let isTplActive = activeDocKey === tpl.docType;
             if (tpl.somCertTpl) isTplActive = isTplActive && currentCertTpl === tpl.somCertTpl;
@@ -7772,15 +7929,13 @@ var $ = window.$ || (id => document.getElementById(id));
                 type="button"
                 data-editor-template="${tpl.key}"
                 onclick="selectEditorDocumentTemplate('${tpl.docType.replace(/'/g, "\\'")}', '${tpl.somCertTpl || ''}', '${tpl.poaProvider || ''}')"
-                class="w-full px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2.5 transition-all cursor-pointer ${isTplActive ? 'border-2 border-[#0d5bd9] bg-[#f4f8ff] shadow-xs' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'}">
-                <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs shrink-0 ${isTplActive ? 'bg-[#0d5bd9] text-white' : 'bg-[#e8f2ff] text-[#0d5bd9]'}">
-                  <i class="${tpl.icon}"></i>
-                </span>
-                <span class="min-w-0 flex-1">
+                class="relative w-full p-2.5 rounded-xl text-left flex items-center gap-3 transition-all cursor-pointer ${isTplActive ? 'border-2 border-[#0d5bd9] bg-[#f4f8ff] shadow-xs ring-2 ring-[#0d5bd9]/10' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50'}">
+                ${renderDocThumbnailFrame(tpl, 'compact')}
+                <span class="min-w-0 flex-1 pr-5">
                   <span class="block text-xs font-extrabold text-[#0d2658] leading-snug">${tpl.title}</span>
-                  ${tpl.subtitle ? `<span class="block text-[10.5px] font-medium text-[#47608e] truncate">${tpl.subtitle}</span>` : ''}
+                  ${tpl.subtitle ? `<span class="block text-[10.5px] font-medium text-[#47608e] truncate mt-0.5">${tpl.subtitle}</span>` : ''}
                 </span>
-                ${isTplActive ? '<i class="fa-solid fa-circle-check text-[#10b981] text-sm shrink-0"></i>' : ''}
+                ${isTplActive ? '<span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shrink-0 shadow-xs"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
               </button>
             `;
           }).join('');
@@ -7791,10 +7946,6 @@ var $ = window.$ || (id => document.getElementById(id));
       }
 
       if (infoTextEl && activeCategoryObj) {
-        const currentCertTpl = (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate) ? activeSomCertTemplate : workflowSelectedCertTemplate;
-        const currentPoaProv = (typeof window.selectedProvider === 'string' && window.selectedProvider)
-          ? window.selectedProvider
-          : (workflowSelectedPoaProvider || 'wise');
         const currentTpl = activeCategoryObj.templates.find(t => {
           if (t.docType !== activeDocKey) return false;
           if (t.somCertTpl) return t.somCertTpl === currentCertTpl;
@@ -7830,11 +7981,15 @@ var $ = window.$ || (id => document.getElementById(id));
     function selectEditorDocumentTemplate(docType, somCertTpl, poaProvider) {
       const resolvedCountryKey = normalizeCountryKey(workflowSelectedCountry || currentCountry);
       if (!resolvedCountryKey) return;
-      if (somCertTpl) workflowSelectedCertTemplate = somCertTpl;
+      if (somCertTpl) {
+        workflowSelectedCertTemplate = somCertTpl;
+      } else if (resolvedCountryKey === 'somalia' && docType === 'somalicertificate' && workflowSelectedCertTemplate === 'nira') {
+        workflowSelectedCertTemplate = 'highschool';
+      }
       if (poaProvider) workflowSelectedPoaProvider = poaProvider;
       openCountryDocumentEditor(resolvedCountryKey, docType, {
         scrollToEditor: false,
-        somCertTpl: somCertTpl || undefined,
+        somCertTpl: somCertTpl || (resolvedCountryKey === 'somalia' && docType === 'somalicertificate' ? workflowSelectedCertTemplate : undefined),
         poaProvider: poaProvider || undefined
       });
     }
