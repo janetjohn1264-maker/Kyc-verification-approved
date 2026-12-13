@@ -7652,6 +7652,79 @@ var $ = window.$ || (id => document.getElementById(id));
       }
     }
 
+    function renderCategoryBlueIcon(catId) {
+      const icons = {
+        passport: `
+          <svg viewBox="0 0 48 48" class="w-11 h-11 sm:w-12 sm:h-12 select-none" aria-hidden="true">
+            <rect x="10" y="6" width="28" height="36" rx="5" fill="#0057ff" />
+            <rect x="10" y="6" width="5" height="36" rx="2.5" fill="#0041c4" />
+            <circle cx="25.5" cy="21" r="7.5" fill="none" stroke="#ffffff" stroke-width="2" />
+            <ellipse cx="25.5" cy="21" rx="3.4" ry="7.5" fill="none" stroke="#ffffff" stroke-width="1.6" />
+            <line x1="18" y1="21" x2="33" y2="21" stroke="#ffffff" stroke-width="1.6" />
+            <rect x="20" y="33" width="11" height="2.6" rx="1.3" fill="#ffffff" />
+          </svg>`,
+        nationalid: `
+          <svg viewBox="0 0 48 48" class="w-11 h-11 sm:w-12 sm:h-12 select-none" aria-hidden="true">
+            <rect x="5" y="10" width="38" height="28" rx="6" fill="#dbeafe" stroke="#60a5fa" stroke-width="2" />
+            <circle cx="16.5" cy="21" r="4" fill="#0057ff" />
+            <path d="M10.5 31.5c0-3 2.7-5 6-5s6 2 6 5" fill="#0057ff" />
+            <rect x="26" y="18" width="12" height="3" rx="1.5" fill="#0057ff" />
+            <rect x="26" y="24" width="10" height="2.6" rx="1.3" fill="#3b82f6" />
+            <rect x="26" y="29.5" width="7" height="2.4" rx="1.2" fill="#60a5fa" />
+          </svg>`,
+        driverlicense: `
+          <svg viewBox="0 0 48 48" class="w-11 h-11 sm:w-12 sm:h-12 select-none" aria-hidden="true">
+            <path d="M13 18l3.5-8h15l3.5 8h2a4 4 0 0 1 4 4v11a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-2H14v2a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V22a4 4 0 0 1 4-4h2z" fill="#0057ff" />
+            <path d="M16.5 13h15l2 5h-19l2-5z" fill="#dbeafe" />
+            <circle cx="14" cy="24.5" r="2.6" fill="#ffffff" />
+            <circle cx="34" cy="24.5" r="2.6" fill="#ffffff" />
+            <rect x="20" y="23.5" width="8" height="2" rx="1" fill="#93c5fd" />
+          </svg>`,
+        certificates: `
+          <svg viewBox="0 0 48 48" class="w-11 h-11 sm:w-12 sm:h-12 select-none" aria-hidden="true">
+            <rect x="7" y="8" width="30" height="30" rx="5" fill="#dbeafe" stroke="#0057ff" stroke-width="2.4" />
+            <rect x="13" y="15" width="16" height="2.8" rx="1.4" fill="#0057ff" />
+            <rect x="13" y="21" width="12" height="2.4" rx="1.2" fill="#3b82f6" />
+            <rect x="13" y="26.5" width="9" height="2.4" rx="1.2" fill="#60a5fa" />
+            <circle cx="34" cy="30" r="7" fill="#0057ff" stroke="#ffffff" stroke-width="2" />
+            <path d="M31 35l-1 8 4-2.4L38 43l-1-8" fill="#0041c4" />
+            <path d="M31.2 30l2 2 3.8-4" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>`,
+        niracertificate: `
+          <svg viewBox="0 0 48 48" class="w-11 h-11 sm:w-12 sm:h-12 select-none" aria-hidden="true">
+            <path d="M24 6l14 5.5v11.5c0 9.4-6 17-14 20-8-3-14-10.6-14-20V11.5L24 6z" fill="#0057ff" />
+            <path d="M24 10.5l10 4v8.2c0 7-4.3 12.8-10 15.2-5.7-2.4-10-8.2-10-15.2v-8.2l10-4z" fill="#dbeafe" />
+            <path d="M19 24.5l3.5 3.5 6.8-7" fill="none" stroke="#0057ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>`,
+        refugeecards: `
+          <svg viewBox="0 0 48 48" class="w-11 h-11 sm:w-12 sm:h-12 select-none" aria-hidden="true">
+            <rect x="5" y="11" width="38" height="27" rx="6" fill="#dbeafe" stroke="#0057ff" stroke-width="2.2" />
+            <rect x="19" y="7" width="10" height="6" rx="2" fill="#0057ff" />
+            <circle cx="16.5" cy="22" r="3.8" fill="#0057ff" />
+            <path d="M10.8 31.5c0-2.8 2.6-4.7 5.7-4.7s5.7 1.9 5.7 4.7" fill="#0057ff" />
+            <rect x="26" y="19" width="12" height="2.8" rx="1.4" fill="#0057ff" />
+            <rect x="26" y="25" width="9" height="2.6" rx="1.3" fill="#3b82f6" />
+          </svg>`,
+        proofofaddress: `
+          <svg viewBox="0 0 48 48" class="w-11 h-11 sm:w-12 sm:h-12 select-none" aria-hidden="true">
+            <path d="M24 8L6 23h5v16a2 2 0 0 0 2 2h22a2 2 0 0 0 2-2V23h5L24 8z" fill="#0057ff" />
+            <rect x="20" y="26" width="8" height="15" rx="1.5" fill="#ffffff" />
+            <rect x="20.5" y="16.5" width="7" height="5" rx="1" fill="#dbeafe" />
+          </svg>`,
+        other: `
+          <svg viewBox="0 0 48 48" class="w-11 h-11 sm:w-12 sm:h-12 select-none" aria-hidden="true">
+            <path d="M24 7L7 16v3h34v-3L24 7z" fill="#0057ff" />
+            <rect x="11" y="21" width="4.5" height="14" rx="1" fill="#0057ff" />
+            <rect x="18.5" y="21" width="4.5" height="14" rx="1" fill="#0057ff" />
+            <rect x="25.5" y="21" width="4.5" height="14" rx="1" fill="#0057ff" />
+            <rect x="33" y="21" width="4.5" height="14" rx="1" fill="#0057ff" />
+            <rect x="7" y="36" width="34" height="4.5" rx="1.5" fill="#0041c4" />
+          </svg>`
+      };
+      const svg = icons[catId] || icons.other;
+      return `<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#f0f6ff] flex items-center justify-center shrink-0 mx-auto">${svg}</div>`;
+    }
+
     function escapeThumbHtmlAttr(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
@@ -7714,7 +7787,7 @@ var $ = window.$ || (id => document.getElementById(id));
         docsHeadingEl.textContent = 'Choose Document Type';
       }
       if (docsCountEl) {
-        docsCountEl.textContent = categories.length === 1 ? '1 category available' : `${categories.length} categories available`;
+        docsCountEl.textContent = categories.length === 1 ? '1 category' : `${categories.length} categories`;
       }
       if (emptyCountryEl) emptyCountryEl.textContent = countryName;
       if (emptyProviderEl) emptyProviderEl.textContent = providerMeta.name;
@@ -7750,23 +7823,14 @@ var $ = window.$ || (id => document.getElementById(id));
       if (docsListEl) {
         docsListEl.classList.remove('hidden');
         const colClass = categories.length === 1
-          ? 'grid grid-cols-1 max-w-[270px] mx-auto w-full gap-3.5'
+          ? 'grid grid-cols-1 max-w-[260px] mx-auto w-full gap-3'
           : categories.length === 2
-          ? 'grid grid-cols-2 max-w-xl mx-auto w-full gap-3.5 sm:gap-4'
-          : 'grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4';
+          ? 'grid grid-cols-2 max-w-lg mx-auto w-full gap-3 sm:gap-4'
+          : 'grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5';
         docsListEl.className = colClass;
 
         docsListEl.innerHTML = categories.map(cat => {
           const isSelected = Boolean(activeCategoryObj && activeCategoryObj.id === cat.id);
-          const countHint = cat.templates.length > 1
-            ? `${cat.templates.length} templates`
-            : (cat.id === 'refugeecards' && cat.templates[0] ? cat.templates[0].title : '');
-          let thumbSource = cat;
-          if (isSelected && cat.id === 'certificates' && resolvedCountryKey === 'somalia' && workflowSelectedCertTemplate) {
-            thumbSource = cat.templates.find(t => t.somCertTpl === workflowSelectedCertTemplate) || cat;
-          } else if (isSelected && cat.id === 'proofofaddress' && workflowSelectedPoaProvider) {
-            thumbSource = cat.templates.find(t => t.poaProvider === workflowSelectedPoaProvider) || cat;
-          }
           return `
             <button
               type="button"
@@ -7774,58 +7838,51 @@ var $ = window.$ || (id => document.getElementById(id));
               aria-checked="${isSelected ? 'true' : 'false'}"
               data-unified-category="${cat.id}"
               onclick="selectUnifiedCategory('${cat.id}')"
-              class="relative w-full p-3 sm:p-3.5 rounded-2xl text-center flex flex-col items-center justify-between gap-2.5 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-[0_8px_22px_-8px_rgba(13,91,217,0.28)] ring-2 ring-[#0d5bd9]/12' : 'border border-slate-200/95 bg-white hover:border-[#60a5fa] hover:bg-[#f8fbff] shadow-[0_2px_8px_-3px_rgba(15,23,42,0.06)]'}">
-              ${isSelected ? '<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-sm ring-2 ring-white z-10"><i class="fa-solid fa-check text-[11px]"></i></span>' : ''}
-              ${renderDocThumbnailFrame(thumbSource, 'card')}
-              <span class="block w-full px-0.5">
-                <span class="block text-xs sm:text-sm font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
-                ${countHint ? `<span class="block text-[10.5px] font-semibold text-[#47608e] leading-tight mt-0.5">${countHint}</span>` : ''}
-              </span>
+              class="relative w-full min-h-[128px] sm:min-h-[140px] px-3 py-3.5 sm:px-4 sm:py-4 rounded-2xl text-center flex flex-col items-center justify-center gap-2 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0057ff] bg-[#ebf3ff] shadow-[0_6px_18px_-6px_rgba(0,87,255,0.25)]' : 'border border-slate-200/95 bg-white hover:border-[#60a5fa] hover:bg-[#f7faff] shadow-[0_2px_6px_-2px_rgba(15,23,42,0.05)]'}">
+              ${renderCategoryBlueIcon(cat.id)}
+              <span class="block text-[13px] sm:text-[15px] font-extrabold text-[#0d2658] leading-tight">${cat.label}</span>
+              ${isSelected ? '<span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-[#16a34a] text-white text-[11px] font-extrabold leading-tight shadow-2xs"><i class="fa-solid fa-check text-[9.5px]"></i><span>Selected</span></span>' : ''}
             </button>
           `;
         }).join('');
       }
 
       if (templatesBoxEl && templatesGridEl) {
-        if (activeCategoryObj && (activeCategoryObj.templates.length > 1 || (activeCategoryObj.id === 'refugeecards' && activeCategoryObj.templates.length > 0))) {
-          const multiCount = activeCategoryObj.templates.length;
-          if (multiCount > 1 || activeCategoryObj.id === 'refugeecards') {
-            templatesBoxEl.classList.remove('hidden');
-            if (templatesLabelEl) {
-              templatesLabelEl.textContent = multiCount > 1
-                ? `Available ${activeCategoryObj.label} Templates for ${countryName}`
-                : `Available ${activeCategoryObj.label} for ${countryName}`;
-            }
-            templatesGridEl.className = multiCount === 1
-              ? 'grid grid-cols-1 sm:grid-cols-2 gap-3'
-              : multiCount === 2
-              ? 'grid grid-cols-2 gap-3'
-              : 'grid grid-cols-2 sm:grid-cols-3 gap-3';
-            templatesGridEl.innerHTML = activeCategoryObj.templates.map(tpl => {
-              let isTplSelected = workflowSelectedDoc === tpl.docType;
-              if (tpl.somCertTpl) {
-                isTplSelected = isTplSelected && workflowSelectedCertTemplate === tpl.somCertTpl;
-              } else if (tpl.poaProvider) {
-                isTplSelected = isTplSelected && (workflowSelectedPoaProvider || 'wise') === tpl.poaProvider;
-              }
-              return `
-                <button
-                  type="button"
-                  onclick="selectUnifiedTemplate('${tpl.docType.replace(/'/g, "\\'")}', '${tpl.somCertTpl || ''}', '${tpl.poaProvider || ''}')"
-                  class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isTplSelected ? 'border-2 border-[#0d5bd9] bg-white shadow-sm ring-2 ring-[#0d5bd9]/12' : 'border border-blue-100 bg-white/90 hover:border-blue-300 hover:bg-white'}">
-                  ${isTplSelected ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-xs ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
-                  ${renderDocThumbnailFrame(tpl, 'template')}
-                  <span class="min-w-0 w-full px-0.5">
-                    <span class="block text-xs font-extrabold text-[#0d2658] leading-snug">${tpl.title}</span>
-                    ${tpl.subtitle ? `<span class="block text-[10px] font-medium text-[#47608e] line-clamp-1 mt-0.5">${tpl.subtitle}</span>` : ''}
-                  </span>
-                </button>
-              `;
-            }).join('');
-          } else {
-            templatesBoxEl.classList.add('hidden');
-            templatesGridEl.innerHTML = '';
+        if (activeCategoryObj && activeCategoryObj.templates.length > 0) {
+          const tplCount = activeCategoryObj.templates.length;
+          templatesBoxEl.classList.remove('hidden');
+          if (templatesLabelEl) {
+            templatesLabelEl.textContent = tplCount > 1
+              ? `Available ${activeCategoryObj.label} Templates for ${countryName}`
+              : `Selected ${activeCategoryObj.label} Template for ${countryName}`;
           }
+          templatesGridEl.className = tplCount === 1
+            ? 'grid grid-cols-1 max-w-xs mx-auto w-full gap-3'
+            : tplCount === 2
+            ? 'grid grid-cols-2 max-w-xl mx-auto w-full gap-3'
+            : 'grid grid-cols-2 sm:grid-cols-3 gap-3';
+          templatesGridEl.innerHTML = activeCategoryObj.templates.map(tpl => {
+            let isTplSelected = workflowSelectedDoc === tpl.docType;
+            if (tpl.somCertTpl) {
+              isTplSelected = isTplSelected && workflowSelectedCertTemplate === tpl.somCertTpl;
+            } else if (tpl.poaProvider) {
+              isTplSelected = isTplSelected && (workflowSelectedPoaProvider || 'wise') === tpl.poaProvider;
+            }
+            return `
+              <button
+                type="button"
+                onclick="selectUnifiedTemplate('${tpl.docType.replace(/'/g, "\\'")}', '${tpl.somCertTpl || ''}', '${tpl.poaProvider || ''}')"
+                class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isTplSelected ? 'border-2 border-[#0057ff] bg-white shadow-sm ring-2 ring-[#0057ff]/12' : 'border border-blue-100 bg-white/95 hover:border-blue-300 hover:bg-white'}">
+                ${isTplSelected ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#16a34a] text-white flex items-center justify-center shadow-xs ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
+                ${renderDocThumbnailFrame(tpl, 'template')}
+                <span class="min-w-0 w-full px-0.5 space-y-0.5">
+                  <span class="block text-xs font-extrabold text-[#0d2658] leading-snug">${tpl.title}</span>
+                  ${tpl.subtitle ? `<span class="block text-[10px] font-medium text-[#47608e] line-clamp-1">${tpl.subtitle}</span>` : ''}
+                  <span class="block text-[9.5px] font-extrabold tracking-wider text-slate-400">SAMPLE TEMPLATE</span>
+                </span>
+              </button>
+            `;
+          }).join('');
         } else {
           templatesBoxEl.classList.add('hidden');
           templatesGridEl.innerHTML = '';
@@ -7833,19 +7890,7 @@ var $ = window.$ || (id => document.getElementById(id));
       }
 
       if (helperBannerTextEl) {
-        if (activeCategoryObj) {
-          const activeTpl = activeCategoryObj.templates.find(t => {
-            if (t.docType !== workflowSelectedDoc) return false;
-            if (t.somCertTpl) return t.somCertTpl === workflowSelectedCertTemplate;
-            if (t.poaProvider) return t.poaProvider === (workflowSelectedPoaProvider || 'wise');
-            return true;
-          }) || activeCategoryObj.templates[0];
-          helperBannerTextEl.textContent = activeTpl
-            ? `Ready for ${countryName}: ${activeTpl.title}. Click Continue below to customize.`
-            : `Select a document type above to view available templates for ${countryName}.`;
-        } else {
-          helperBannerTextEl.textContent = `Select a document type above to view available templates for ${countryName}.`;
-        }
+        helperBannerTextEl.textContent = `Select a document type above to view available templates for ${countryName}.`;
       }
 
       syncUnifiedContinueButton();
@@ -8052,25 +8097,14 @@ var $ = window.$ || (id => document.getElementById(id));
       }
 
       const colsClass = categories.length === 1
-        ? 'grid grid-cols-1 max-w-[280px] w-full gap-3.5'
+        ? 'grid grid-cols-1 max-w-[260px] w-full gap-3'
         : categories.length === 2
-        ? 'grid grid-cols-2 max-w-2xl w-full gap-3.5 sm:gap-4'
-        : (categories.length === 3 || categories.length === 5 || categories.length === 6)
-        ? 'grid grid-cols-2 sm:grid-cols-3 max-w-5xl w-full gap-3.5 sm:gap-4'
-        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-w-5xl w-full gap-3.5 sm:gap-4';
+        ? 'grid grid-cols-2 max-w-lg w-full gap-3 sm:gap-4'
+        : 'grid grid-cols-2 sm:grid-cols-3 max-w-4xl w-full gap-3 sm:gap-3.5';
       gridEl.className = colsClass;
 
       gridEl.innerHTML = categories.map(cat => {
         const isSelected = Boolean(activeCategoryObj && activeCategoryObj.id === cat.id);
-        const tplCountNote = cat.templates.length > 1
-          ? `${cat.templates.length} templates`
-          : (cat.id === 'refugeecards' && cat.templates[0] ? cat.templates[0].title : '');
-        let thumbSource = cat;
-        if (isSelected && cat.id === 'certificates' && resolvedCountryKey === 'somalia' && currentCertTpl) {
-          thumbSource = cat.templates.find(t => t.somCertTpl === currentCertTpl) || cat;
-        } else if (isSelected && cat.id === 'proofofaddress' && currentPoaProv) {
-          thumbSource = cat.templates.find(t => t.poaProvider === currentPoaProv) || cat;
-        }
         return `
           <button
             type="button"
@@ -8078,13 +8112,10 @@ var $ = window.$ || (id => document.getElementById(id));
             aria-selected="${isSelected ? 'true' : 'false'}"
             data-editor-category="${cat.id}"
             onclick="selectEditorDocumentCategory('${cat.id}')"
-            class="relative w-full p-3 sm:p-3.5 rounded-2xl text-center flex flex-col items-center justify-between gap-2.5 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0d5bd9] bg-[#f3f8ff] shadow-[0_8px_22px_-8px_rgba(13,91,217,0.28)] ring-2 ring-[#0d5bd9]/12' : 'border border-slate-200/95 bg-white hover:border-[#60a5fa] hover:bg-[#f8fbff] shadow-[0_2px_8px_-3px_rgba(15,23,42,0.06)]'}">
-            ${isSelected ? '<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-sm ring-2 ring-white z-10"><i class="fa-solid fa-check text-[11px]"></i></span>' : ''}
-            ${renderDocThumbnailFrame(thumbSource, 'card')}
-            <span class="block w-full px-0.5">
-              <span class="block text-xs sm:text-sm font-extrabold text-[#0d2658] leading-snug">${cat.label}</span>
-              ${tplCountNote ? `<span class="block text-[10.5px] font-semibold text-[#47608e] leading-tight mt-0.5">${tplCountNote}</span>` : ''}
-            </span>
+            class="relative w-full min-h-[128px] sm:min-h-[140px] px-3 py-3.5 sm:px-4 sm:py-4 rounded-2xl text-center flex flex-col items-center justify-center gap-2 transition-all cursor-pointer ${isSelected ? 'border-2 border-[#0057ff] bg-[#ebf3ff] shadow-[0_6px_18px_-6px_rgba(0,87,255,0.25)]' : 'border border-slate-200/95 bg-white hover:border-[#60a5fa] hover:bg-[#f7faff] shadow-[0_2px_6px_-2px_rgba(15,23,42,0.05)]'}">
+            ${renderCategoryBlueIcon(cat.id)}
+            <span class="block text-[13px] sm:text-[15px] font-extrabold text-[#0d2658] leading-tight">${cat.label}</span>
+            ${isSelected ? '<span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-[#16a34a] text-white text-[11px] font-extrabold leading-tight shadow-2xs"><i class="fa-solid fa-check text-[9.5px]"></i><span>Selected</span></span>' : ''}
           </button>
         `;
       }).join('');
@@ -8115,12 +8146,13 @@ var $ = window.$ || (id => document.getElementById(id));
                 type="button"
                 data-editor-template="${tpl.key}"
                 onclick="selectEditorDocumentTemplate('${tpl.docType.replace(/'/g, "\\'")}', '${tpl.somCertTpl || ''}', '${tpl.poaProvider || ''}')"
-                class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isTplActive ? 'border-2 border-[#0d5bd9] bg-[#f4f8ff] shadow-sm ring-2 ring-[#0d5bd9]/12' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-[#f8fbff]'}">
-                ${isTplActive ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center shadow-xs ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
+                class="relative w-full p-2.5 sm:p-3 rounded-2xl text-center flex flex-col items-center justify-between gap-2 transition-all cursor-pointer ${isTplActive ? 'border-2 border-[#0057ff] bg-[#f4f8ff] shadow-sm ring-2 ring-[#0057ff]/12' : 'border border-slate-200 bg-white hover:border-blue-300 hover:bg-[#f8fbff]'}">
+                ${isTplActive ? '<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#16a34a] text-white flex items-center justify-center shadow-xs ring-2 ring-white z-10"><i class="fa-solid fa-check text-[10px]"></i></span>' : ''}
                 ${renderDocThumbnailFrame(tpl, 'template')}
-                <span class="min-w-0 w-full px-0.5">
+                <span class="min-w-0 w-full px-0.5 space-y-0.5">
                   <span class="block text-xs font-extrabold text-[#0d2658] leading-snug">${tpl.title}</span>
-                  ${tpl.subtitle ? `<span class="block text-[10px] font-medium text-[#47608e] line-clamp-1 mt-0.5">${tpl.subtitle}</span>` : ''}
+                  ${tpl.subtitle ? `<span class="block text-[10px] font-medium text-[#47608e] line-clamp-1">${tpl.subtitle}</span>` : ''}
+                  <span class="block text-[9.5px] font-extrabold tracking-wider text-slate-400">SAMPLE TEMPLATE</span>
                 </span>
               </button>
             `;
@@ -8131,16 +8163,8 @@ var $ = window.$ || (id => document.getElementById(id));
         }
       }
 
-      if (infoTextEl && activeCategoryObj) {
-        const currentTpl = activeCategoryObj.templates.find(t => {
-          if (t.docType !== activeDocKey) return false;
-          if (t.somCertTpl) return t.somCertTpl === currentCertTpl;
-          if (t.poaProvider) return t.poaProvider === currentPoaProv;
-          return true;
-        }) || activeCategoryObj.templates[0];
-        infoTextEl.textContent = currentTpl
-          ? `Viewing ${currentTpl.title} for ${countryName}. Select another document type above anytime to switch.`
-          : `Select a document type above to view available templates for ${countryName}.`;
+      if (infoTextEl) {
+        infoTextEl.textContent = `Select a document type above to view available templates for ${countryName}.`;
       }
     }
     window.renderEditorCountryDocumentSwitcher = renderEditorCountryDocumentSwitcher;
@@ -8382,13 +8406,13 @@ var $ = window.$ || (id => document.getElementById(id));
         if (flagEl) flagEl.textContent = info.flag || '🌍';
         if (nameEl) nameEl.textContent = info.name || resolvedCountryKey;
         if (dropdownBtn) {
-          dropdownBtn.className = 'w-full min-h-[54px] px-4 py-3 rounded-2xl border-2 border-[#3b82f6] bg-white hover:border-[#0d5bd9] focus:border-[#0d5bd9] focus:outline-none flex items-center justify-between gap-3 text-left transition-all cursor-pointer shadow-sm';
+          dropdownBtn.className = 'w-full min-h-[54px] px-4 py-3 rounded-2xl border border-slate-300/90 bg-white hover:border-[#0057ff] focus:border-[#0057ff] focus:outline-none flex items-center justify-between gap-3 text-left transition-all cursor-pointer shadow-2xs';
         }
       } else {
         if (flagEl) flagEl.textContent = '🌍';
         if (nameEl) nameEl.textContent = 'Select your country';
         if (dropdownBtn) {
-          dropdownBtn.className = 'w-full min-h-[54px] px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:border-blue-400 hover:bg-white focus:border-[#0d5bd9] focus:bg-white focus:outline-none flex items-center justify-between gap-3 text-left transition-all cursor-pointer';
+          dropdownBtn.className = 'w-full min-h-[54px] px-4 py-3 rounded-2xl border border-slate-300/90 bg-white hover:border-[#0057ff] focus:border-[#0057ff] focus:outline-none flex items-center justify-between gap-3 text-left transition-all cursor-pointer shadow-2xs';
         }
       }
       if (countEl) {
@@ -30863,15 +30887,15 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
   </div>
 
   <!-- ================= TOP NAVIGATION (GETKYCAPPROVED HEADER) ================= -->
-  <header id="mainHeader" class="no-print sticky top-0 z-[100] bg-gradient-to-r from-[#eff7ff]/95 via-white/95 to-[#eaf4ff]/95 backdrop-blur-md border-b border-blue-100/80 shadow-xs">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+  <header id="mainHeader" class="no-print sticky top-0 z-[100] bg-gradient-to-b from-[#eff6ff]/95 via-white/95 to-[#f5f9ff]/95 backdrop-blur-md border-b border-blue-100/90 shadow-xs">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-2 sm:gap-4">
       <!-- Brand Logo (Left) -->
-      <a id="site-brand-logo-link" href="/" onclick="goToHomePage(event)" class="flex items-center gap-2.5 group cursor-pointer shrink-0" aria-label="GetKYCApproved Home">
-        <img src="/assets/aistudio/getkycapproved_trimmed.png" alt="GetKYCApproved" class="h-11 sm:h-12 w-auto max-w-[210px] sm:max-w-[260px] object-contain group-hover:opacity-95 transition-opacity">
+      <a id="site-brand-logo-link" href="/" onclick="goToHomePage(event)" class="flex items-center gap-2 group cursor-pointer shrink-0" aria-label="GetKYCApproved Home">
+        <img src="/assets/aistudio/getkycapproved_trimmed.png" alt="GetKYCApproved" class="h-8 sm:h-11 w-auto max-w-[140px] sm:max-w-[230px] object-contain group-hover:opacity-95 transition-opacity">
       </a>
 
       <!-- Center Desktop Nav Links -->
-      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 text-sm font-semibold text-[#1e3a6e]">
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#1e3a6e]">
         <button id="nav-link-home" type="button" onclick="goToHomePage(event)" class="text-[#0d5bd9] hover:text-[#0d5bd9] transition-colors whitespace-nowrap shrink-0 cursor-pointer">Home</button>
         <button id="nav-link-accounts" type="button" onclick="setWorkflowViewStep('accounts')" class="hover:text-[#0d5bd9] transition-colors whitespace-nowrap shrink-0 cursor-pointer">Virtual Accounts</button>
         <button id="nav-link-pricing" type="button" onclick="openPricingPage()" class="hover:text-[#0d5bd9] transition-colors whitespace-nowrap shrink-0 cursor-pointer">Pricing</button>
@@ -30880,15 +30904,15 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         <button id="nav-link-contact" type="button" onclick="openContactPage()" class="hover:text-[#0d5bd9] transition-colors whitespace-nowrap shrink-0 cursor-pointer">Contact</button>
       </nav>
 
-      <!-- Right Controls: Customer Auth Navigation + Mobile Hamburger Menu -->
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <!-- Logged-Out Desktop Auth Buttons -->
-        <div id="navCustomerLoggedOutGroup" class="hidden md:flex items-center gap-2">
+      <!-- Right Controls: Clean Modern Login, Register & Hamburger Menu -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Logged-Out Auth Buttons -->
+        <div id="navCustomerLoggedOutGroup" class="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             id="nav-link-customer-login"
             onclick="openCustomerAuthPage('login')"
-            class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white hover:bg-blue-50 text-[#0d2658] border border-blue-200 font-bold text-xs transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+            class="h-9 sm:h-10 px-3 sm:px-4 rounded-xl bg-white hover:bg-blue-50 text-[#0d2658] border border-blue-200/90 font-bold text-xs sm:text-sm transition-colors shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
           >
             Login
           </button>
@@ -30896,19 +30920,19 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             type="button"
             id="nav-link-customer-register"
             onclick="openCustomerAuthPage('register')"
-            class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#0d5bd9] hover:bg-[#0b4bb5] text-white font-bold text-xs transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+            class="h-9 sm:h-10 px-3 sm:px-4 rounded-xl bg-[#0057ff] hover:bg-[#0046d5] text-white font-bold text-xs sm:text-sm transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
           >
             Register
           </button>
         </div>
 
-        <!-- Logged-In Desktop Auth Buttons -->
-        <div id="navCustomerLoggedInGroup" class="hidden items-center gap-2">
+        <!-- Logged-In Auth Buttons -->
+        <div id="navCustomerLoggedInGroup" class="hidden items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             id="nav-link-customer-account"
             onclick="openCustomerAuthPage('account')"
-            class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-xs inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+            class="h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
           >
             <i class="fa-solid fa-circle-user text-emerald-600 text-xs"></i>
             <span>My Account</span>
@@ -30917,20 +30941,20 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
             type="button"
             id="nav-link-customer-logout"
             onclick="window.__kycHandleCustomerLogout && window.__kycHandleCustomerLogout()"
-            class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
+            class="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 border border-slate-200 font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             Logout
           </button>
         </div>
 
-        <button type="button" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Toggle Navigation Menu" class="md:hidden w-11 h-11 text-[#0d2658] bg-white hover:bg-blue-50 rounded-xl border border-blue-100 shadow-sm cursor-pointer transition-colors flex items-center justify-center">
-          <i id="mobileMenuIcon" class="fa-solid fa-bars text-base"></i>
+        <button type="button" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Toggle Navigation Menu" class="w-9 h-9 sm:w-10 sm:h-10 text-[#0d2658] bg-white hover:bg-blue-50 rounded-xl border border-slate-200/90 shadow-2xs cursor-pointer transition-colors flex items-center justify-center shrink-0">
+          <i id="mobileMenuIcon" class="fa-solid fa-bars text-sm sm:text-base"></i>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobileNavDrawer" class="hidden md:hidden border-t border-blue-100 bg-white/98 backdrop-blur-xl px-4 py-4 space-y-2.5 shadow-xl">
+    <!-- Navigation Drawer (Responsive Mobile & Desktop) -->
+    <div id="mobileNavDrawer" class="hidden border-t border-blue-100 bg-white/98 backdrop-blur-xl px-4 py-4 space-y-2.5 shadow-xl max-w-6xl mx-auto rounded-b-2xl">
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="goToHomePage(event); closeMobileMenu();" class="min-h-[44px] flex items-center gap-2.5 p-3 rounded-xl bg-blue-50 text-[#0d2658] font-bold text-xs border border-blue-100 cursor-pointer">
           <i class="fa-solid fa-house text-sm text-[#0d5bd9]"></i>
@@ -31154,24 +31178,20 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
         </div>
 
         <!-- ONE UNIFIED VIRTUAL ACCOUNT PROVIDER CARD (Provider -> Country Selector -> Dynamic Eligible Documents -> Continue) -->
-        <div id="wb-unified-provider-card" class="hidden scroll-mt-24 pt-2">
-          <div class="max-w-3xl mx-auto rounded-3xl bg-white border border-blue-200/85 shadow-[0_24px_60px_-15px_rgba(13,38,88,0.16)] overflow-visible">
+        <div id="wb-unified-provider-card" class="hidden scroll-mt-24 pt-2 space-y-3.5">
+          <div class="max-w-3xl mx-auto rounded-3xl bg-white border border-blue-200/90 shadow-[0_20px_50px_-15px_rgba(13,38,88,0.14)] overflow-visible">
             <!-- Top Section: Provider Identity -->
-            <div class="p-5 sm:p-7 pb-5 border-b border-slate-100 flex items-start justify-between gap-4">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div id="wbUnifiedProviderLogo" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-center justify-center shrink-0 shadow-sm"></div>
+            <div class="p-4 sm:p-6 pb-4 border-b border-slate-100 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="wbUnifiedProviderLogo" class="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-center justify-center shrink-0 shadow-xs"></div>
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
-                    <h3 id="wbUnifiedProviderName" class="text-xl sm:text-2xl font-extrabold text-[#0d2658] tracking-tight truncate">PayPal</h3>
+                    <h3 id="wbUnifiedProviderName" class="text-lg sm:text-xl font-extrabold text-[#0d2658] tracking-tight truncate">PayPal</h3>
                   </div>
-                  <p id="wbUnifiedProviderSub" class="text-xs sm:text-sm font-medium text-[#47608e] truncate">Virtual Account</p>
+                  <p id="wbUnifiedProviderSub" class="text-xs font-medium text-[#47608e] truncate">Virtual Account</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
-                  <i class="fa-solid fa-circle-check text-[#16a34a]"></i>
-                  <span>Popular</span>
-                </span>
                 <button type="button" onclick="closeUnifiedProviderCard()" aria-label="Close provider card" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 text-xs font-bold text-[#47608e] hover:text-[#0d2658] inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0">
                   <i class="fa-solid fa-xmark text-xs"></i>
                   <span class="hidden sm:inline">Close</span>
@@ -31179,25 +31199,27 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
               </div>
             </div>
 
-            <!-- Main Body: Country Selector + Dynamic Eligible Documents + Continue inside ONE Unified Card -->
-            <div class="p-5 sm:p-7 space-y-5 sm:space-y-6">
-              <!-- SELECT YOUR COUNTRY -->
+            <!-- Main Body: Country Selector + Choose Document Type + Info Banner + Continue -->
+            <div class="p-4 sm:p-6 space-y-5">
+              <!-- 2. SELECT COUNTRY -->
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="wbCountryDropdownBtn" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#0d2658]">
-                    <i class="fa-solid fa-globe text-[#1e3a6e] text-xs"></i>
-                    <span>Select Your Country</span>
+                  <label for="wbCountryDropdownBtn" class="inline-flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#0d2658] tracking-tight">
+                    <span class="w-6 h-6 rounded-full bg-[#0057ff] text-white inline-flex items-center justify-center text-xs shrink-0">
+                      <i class="fa-solid fa-globe"></i>
+                    </span>
+                    <span>Select Country</span>
                   </label>
                   <span id="wbCountryCountText" class="text-[11px] font-semibold text-slate-400 tabular-nums"></span>
                 </div>
 
                 <div id="wbCountryDropdownRoot" class="relative">
-                  <button type="button" id="wbCountryDropdownBtn" onclick="toggleSearchableCountryDropdown('wb')" aria-haspopup="listbox" aria-expanded="false" class="w-full min-h-[54px] px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:border-blue-400 hover:bg-white focus:border-[#0d5bd9] focus:bg-white focus:outline-none flex items-center justify-between gap-3 text-left transition-all cursor-pointer">
+                  <button type="button" id="wbCountryDropdownBtn" onclick="toggleSearchableCountryDropdown('wb')" aria-haspopup="listbox" aria-expanded="false" class="w-full min-h-[54px] px-4 py-3 rounded-2xl border border-slate-300/90 bg-white hover:border-[#0057ff] focus:border-[#0057ff] focus:outline-none flex items-center justify-between gap-3 text-left transition-all cursor-pointer shadow-2xs">
                     <span class="flex items-center gap-3 min-w-0">
                       <span id="wbCountrySelectedFlag" class="text-2xl leading-none shrink-0">🌍</span>
-                      <span id="wbCountrySelectedName" class="text-sm sm:text-base font-extrabold text-[#0d2658] truncate">Select your country</span>
+                      <span id="wbCountrySelectedName" class="text-base sm:text-lg font-extrabold text-[#0d2658] truncate">Select your country</span>
                     </span>
-                    <i class="fa-solid fa-chevron-down text-xs text-[#47608e] shrink-0"></i>
+                    <i class="fa-solid fa-chevron-down text-sm text-[#0d2658] shrink-0"></i>
                   </button>
 
                   <div id="wbCountryDropdownMenu" class="hidden relative mt-2 bg-white rounded-2xl border border-blue-200 shadow-xl z-[80] overflow-hidden">
@@ -31216,22 +31238,24 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                 <p class="text-[11px] sm:text-xs text-[#47608e]">Only documents configured and supported for your selected country and provider will appear here.</p>
               </div>
 
-              <!-- CHOOSE DOCUMENT TYPE FOR SELECTED COUNTRY (Rendered dynamically inside SAME card) -->
-              <div id="wbUnifiedDocsSection" class="hidden space-y-4">
+              <!-- 3. CHOOSE DOCUMENT TYPE FOR SELECTED COUNTRY -->
+              <div id="wbUnifiedDocsSection" class="hidden space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0d2658]">
-                    <i class="fa-solid fa-file-lines text-[#0d5bd9] text-sm"></i>
+                  <div class="inline-flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#0d2658] tracking-tight">
+                    <span class="w-6 h-6 rounded-lg bg-[#0057ff] text-white inline-flex items-center justify-center text-xs shrink-0">
+                      <i class="fa-solid fa-file-lines"></i>
+                    </span>
                     <span id="wbUnifiedDocsHeading">Choose Document Type</span>
                   </div>
                   <span id="wbUnifiedDocsCount" class="text-xs font-semibold text-[#47608e] tabular-nums"></span>
                 </div>
 
-                <div id="wbUnifiedDocsList" role="radiogroup" aria-labelledby="wbUnifiedDocsHeading" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
+                <div id="wbUnifiedDocsList" role="radiogroup" aria-labelledby="wbUnifiedDocsHeading" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5"></div>
 
-                <!-- Specific Document Templates Picker when Category Contains Multiple Templates -->
+                <!-- Country-Specific Featured Template Previews -->
                 <div id="wbUnifiedTemplatesBox" class="hidden rounded-2xl bg-[#f5f9ff] border border-blue-200/80 p-3.5 sm:p-4 space-y-3">
                   <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0d2658]">
-                    <i class="fa-solid fa-layer-group text-[#0d5bd9]"></i>
+                    <i class="fa-solid fa-layer-group text-[#0057ff]"></i>
                     <span id="wbUnifiedTemplatesLabel">Available Templates</span>
                   </div>
                   <div id="wbUnifiedTemplatesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -31243,34 +31267,39 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
                   <p class="text-xs text-slate-600">This country currently has no supported document templates configured for <span id="wbNoDocsProviderName">this provider</span>. Select another country above.</p>
                 </div>
 
-                <div id="wbUnifiedDocHelperWrap" class="rounded-xl bg-[#eaf3ff] border border-[#cfe2ff] px-4 py-3 flex items-center gap-3">
-                  <span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center text-[10px] shrink-0" aria-hidden="true">
+                <!-- 4. Light-Blue Information Message Banner -->
+                <div id="wbUnifiedDocHelperWrap" class="rounded-2xl bg-[#eaf3ff] border border-[#c6dfff] px-4 py-3 flex items-center gap-3">
+                  <span class="w-6 h-6 rounded-full bg-[#0057ff] text-white flex items-center justify-center text-xs shrink-0" aria-hidden="true">
                     <i class="fa-solid fa-info"></i>
                   </span>
-                  <p id="wbUnifiedDocInfoText" class="text-xs font-semibold text-[#0d2658] leading-snug">
+                  <p id="wbUnifiedDocInfoText" class="text-xs sm:text-sm font-medium text-[#0d2658] leading-snug">
                     Select a document type above to view available templates.
                   </p>
                 </div>
                 <span id="wbUnifiedDocHelper" class="sr-only">Select the document you have</span>
               </div>
 
-              <!-- Continue Action (Always visible at bottom of card) -->
-              <div class="pt-1 space-y-4">
+              <!-- Continue Action -->
+              <div class="pt-0.5">
                 <button type="button" id="wbUnifiedContinueBtn" disabled aria-disabled="true" onclick="continueFromUnifiedProviderCard()" class="w-full min-h-[52px] px-6 py-3.5 rounded-full bg-slate-100 text-slate-400 border border-slate-200 font-extrabold text-sm sm:text-base inline-flex items-center justify-center gap-2 transition-all cursor-not-allowed">
                   <span id="wbUnifiedContinueLabel">Continue</span>
                   <i class="fa-solid fa-arrow-right text-xs"></i>
                 </button>
-
-                <div class="rounded-2xl bg-[#ecfdf5] border border-[#bbf7d0] px-4 py-3.5 flex items-center gap-3.5">
-                  <span class="w-10 h-10 rounded-full bg-[#16a34a] text-white flex items-center justify-center text-lg shadow-xs shrink-0" aria-hidden="true">
-                    <i class="fa-solid fa-shield-halved"></i>
-                  </span>
-                  <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-extrabold text-[#0d2658] leading-tight">Your Documents, Our Priority</div>
-                    <p class="text-[11px] sm:text-xs font-medium text-[#3b5482] leading-snug mt-0.5">Get authentic and reliable KYC documents for your needs.</p>
-                  </div>
-                </div>
               </div>
+            </div>
+          </div>
+
+          <!-- 5. Bottom Promotional Banner (Green-Themed Priority Card) -->
+          <div class="max-w-3xl mx-auto rounded-2xl sm:rounded-3xl bg-[#e6faef] border border-[#9ce8be] px-4 sm:px-6 py-4 flex items-center gap-3.5 sm:gap-4 shadow-xs">
+            <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 48 48" class="w-12 h-12 sm:w-13 sm:h-13">
+                <path d="M24 4L8 10.5v13c0 10.4 6.8 19 16 21.5 9.2-2.5 16-11.1 16-21.5v-13L24 4z" fill="#16a34a" />
+                <path d="M17.5 24.5l4.4 4.4 9.1-9.4" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-sm sm:text-base font-extrabold text-[#0d2658] leading-tight">Your Documents, Our Priority</div>
+              <p class="text-xs sm:text-sm font-medium text-[#2c4a70] leading-snug mt-0.5">Explore educational document templates and previews for your needs.</p>
             </div>
           </div>
         </div>
@@ -33872,65 +33901,85 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
       </div>
 
       <!-- CLEAR COUNTRY & DOCUMENT TYPE SWITCHER IN EDITOR (KEEP COUNTRY + CHOOSE DOCUMENT TYPE) -->
-      <div id="wb-editor-country-doc-switcher" class="no-print rounded-2xl sm:rounded-3xl bg-white border border-blue-200/85 shadow-sm p-4 sm:p-6 space-y-4">
-        <!-- 1. Select Country -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="wbEditorCountryDropdownBtn" class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#0d2658]">
-              <i class="fa-solid fa-globe text-[#0d5bd9] text-sm"></i>
-              <span>Select Country</span>
-            </label>
-            <span id="wbEditorCountryCountText" class="text-[11px] font-semibold text-[#47608e] tabular-nums"></span>
+      <div id="wb-editor-country-doc-switcher" class="no-print space-y-3">
+        <div class="rounded-2xl sm:rounded-3xl bg-white border border-blue-200/90 shadow-sm p-4 sm:p-6 space-y-5">
+          <!-- 1. Select Country -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="wbEditorCountryDropdownBtn" class="inline-flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#0d2658] tracking-tight">
+                <span class="w-6 h-6 rounded-full bg-[#0057ff] text-white inline-flex items-center justify-center text-xs shrink-0">
+                  <i class="fa-solid fa-globe"></i>
+                </span>
+                <span>Select Country</span>
+              </label>
+              <span id="wbEditorCountryCountText" class="text-[11px] font-semibold text-[#47608e] tabular-nums"></span>
+            </div>
+
+            <div id="wbEditorCountryDropdownRoot" class="relative">
+              <button type="button" id="wbEditorCountryDropdownBtn" onclick="toggleSearchableCountryDropdown('editor')" aria-haspopup="listbox" aria-expanded="false" class="w-full min-h-[50px] px-4 py-2.5 rounded-2xl border border-slate-300/90 bg-white hover:border-[#0057ff] focus:border-[#0057ff] focus:outline-none flex items-center justify-between gap-3 text-left transition-all cursor-pointer shadow-2xs">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span id="wbEditorCountrySelectedFlag" class="text-2xl leading-none shrink-0">🌍</span>
+                  <span id="wbEditorCountrySelectedName" class="text-base sm:text-lg font-extrabold text-[#0d2658] truncate">Select Country</span>
+                </span>
+                <i class="fa-solid fa-chevron-down text-sm text-[#0d2658] shrink-0"></i>
+              </button>
+
+              <div id="wbEditorCountryDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-blue-200 shadow-2xl z-[90] overflow-hidden">
+                <div class="relative border-b border-slate-100 bg-slate-50">
+                  <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input id="wbEditorCountrySearchInput" type="text" placeholder="Search country..." autocomplete="off" oninput="renderSearchableCountryOptions('editor', this.value)" onkeydown="handleCountrySearchKeydown(event, 'editor')" class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0d2658] bg-transparent focus:outline-none focus:bg-white">
+                </div>
+                <div id="wbEditorCountryOptionsList" role="listbox" class="max-h-64 overflow-y-auto p-1.5 space-y-0.5"></div>
+              </div>
+            </div>
           </div>
 
-          <div id="wbEditorCountryDropdownRoot" class="relative">
-            <button type="button" id="wbEditorCountryDropdownBtn" onclick="toggleSearchableCountryDropdown('editor')" aria-haspopup="listbox" aria-expanded="false" class="w-full min-h-[48px] px-4 py-2.5 rounded-2xl border-2 border-[#3b82f6]/60 bg-white hover:border-[#0d5bd9] focus:border-[#0d5bd9] focus:outline-none flex items-center justify-between gap-3 text-left transition-all cursor-pointer shadow-2xs">
-              <span class="flex items-center gap-3 min-w-0">
-                <span id="wbEditorCountrySelectedFlag" class="text-xl leading-none shrink-0">🌍</span>
-                <span id="wbEditorCountrySelectedName" class="text-sm sm:text-base font-extrabold text-[#0d2658] truncate">Select Country</span>
-              </span>
-              <i class="fa-solid fa-chevron-down text-xs text-[#0d5bd9] shrink-0"></i>
-            </button>
-
-            <div id="wbEditorCountryDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-blue-200 shadow-2xl z-[90] overflow-hidden">
-              <div class="relative border-b border-slate-100 bg-slate-50">
-                <i class="fa-solid fa-magnifying-glass text-xs text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="wbEditorCountrySearchInput" type="text" placeholder="Search country..." autocomplete="off" oninput="renderSearchableCountryOptions('editor', this.value)" onkeydown="handleCountrySearchKeydown(event, 'editor')" class="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0d2658] bg-transparent focus:outline-none focus:bg-white">
+          <!-- 2. Immediately Below Country Selector: Choose Document Type -->
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-2 text-base sm:text-lg font-extrabold text-[#0d2658] tracking-tight">
+                <span class="w-6 h-6 rounded-lg bg-[#0057ff] text-white inline-flex items-center justify-center text-xs shrink-0">
+                  <i class="fa-solid fa-file-lines"></i>
+                </span>
+                <span id="wbEditorChooseDocHeading">Choose Document Type</span>
               </div>
-              <div id="wbEditorCountryOptionsList" role="listbox" class="max-h-64 overflow-y-auto p-1.5 space-y-0.5"></div>
+              <span id="wbEditorDocTypeCount" class="text-xs font-semibold text-[#47608e] tabular-nums"></span>
+            </div>
+
+            <div id="wbEditorDocCategoriesGrid" role="tablist" aria-labelledby="wbEditorChooseDocHeading" class="grid grid-cols-2 sm:grid-cols-3 max-w-4xl w-full gap-3 sm:gap-3.5"></div>
+
+            <!-- Multi-Template Picker (e.g. Somalia Certificates: High School, NIRA, PEFA, AI Governance) -->
+            <div id="wbEditorTemplatesWrap" class="hidden rounded-2xl bg-[#f5f9ff] border border-blue-200/80 p-3.5 sm:p-4 space-y-3">
+              <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0d2658]">
+                <i class="fa-solid fa-layer-group text-[#0057ff]"></i>
+                <span id="wbEditorTemplatesHeading">Available Templates</span>
+              </div>
+              <div id="wbEditorTemplatesGrid" class="grid grid-cols-2 sm:grid-cols-3 max-w-4xl w-full gap-3"></div>
+            </div>
+
+            <!-- Light-Blue Information Banner -->
+            <div class="rounded-2xl bg-[#eaf3ff] border border-[#c6dfff] px-4 py-3 flex items-center gap-3">
+              <span class="w-6 h-6 rounded-full bg-[#0057ff] text-white flex items-center justify-center text-xs shrink-0" aria-hidden="true">
+                <i class="fa-solid fa-info"></i>
+              </span>
+              <p id="wbEditorSwitcherInfoText" class="text-xs sm:text-sm font-medium text-[#0d2658] leading-snug">
+                Select a document type above to view available templates.
+              </p>
             </div>
           </div>
         </div>
 
-        <!-- 2. Immediately Below Country Selector: Choose Document Type -->
-        <div class="space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0d2658]">
-              <i class="fa-solid fa-file-lines text-[#0d5bd9] text-sm"></i>
-              <span id="wbEditorChooseDocHeading">Choose Document Type</span>
-            </div>
-            <span id="wbEditorDocTypeCount" class="text-xs font-semibold text-[#47608e] tabular-nums"></span>
-          </div>
-
-          <div id="wbEditorDocCategoriesGrid" role="tablist" aria-labelledby="wbEditorChooseDocHeading" class="grid grid-cols-2 sm:grid-cols-3 max-w-5xl w-full gap-3.5 sm:gap-4"></div>
-
-          <!-- Multi-Template Picker (e.g. Somalia Certificates: High School, NIRA, PEFA, AI Governance) -->
-          <div id="wbEditorTemplatesWrap" class="hidden rounded-2xl bg-[#f5f9ff] border border-blue-200/80 p-3.5 sm:p-4 space-y-3">
-            <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0d2658]">
-              <i class="fa-solid fa-layer-group text-[#0d5bd9]"></i>
-              <span id="wbEditorTemplatesHeading">Available Templates</span>
-            </div>
-            <div id="wbEditorTemplatesGrid" class="grid grid-cols-2 sm:grid-cols-3 max-w-4xl w-full gap-3"></div>
-          </div>
-
-          <!-- Helpful Contextual Info Banner -->
-          <div class="rounded-xl bg-[#eaf3ff] border border-[#cfe2ff] px-4 py-3 flex items-center gap-3">
-            <span class="w-5 h-5 rounded-full bg-[#0d5bd9] text-white flex items-center justify-center text-[10px] shrink-0" aria-hidden="true">
-              <i class="fa-solid fa-info"></i>
-            </span>
-            <p id="wbEditorSwitcherInfoText" class="text-xs font-semibold text-[#0d2658] leading-snug">
-              Select a document type above to switch templates for your selected country.
-            </p>
+        <!-- Bottom Promotional Banner -->
+        <div class="rounded-2xl bg-[#e6faef] border border-[#9ce8be] px-4 sm:px-5 py-3.5 flex items-center gap-3.5 shadow-2xs">
+          <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 48 48" class="w-10 h-10 sm:w-11 sm:h-11">
+              <path d="M24 4L8 10.5v13c0 10.4 6.8 19 16 21.5 9.2-2.5 16-11.1 16-21.5v-13L24 4z" fill="#16a34a" />
+              <path d="M17.5 24.5l4.4 4.4 9.1-9.4" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold text-[#0d2658] leading-tight">Your Documents, Our Priority</div>
+            <p class="text-[11px] sm:text-xs font-medium text-[#2c4a70] leading-snug mt-0.5">Explore educational document templates and previews for your needs.</p>
           </div>
         </div>
       </div>
@@ -53804,7 +53853,7 @@ EPSOM</div>
 
         if (desktopOut) {
           desktopOut.classList.toggle('hidden', loggedIn);
-          desktopOut.classList.toggle('md:flex', !loggedIn);
+          desktopOut.classList.toggle('flex', !loggedIn);
         }
         if (desktopIn) {
           desktopIn.classList.toggle('hidden', !loggedIn);
