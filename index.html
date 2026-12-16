@@ -1446,6 +1446,7 @@
     const KYC_SOMPDF_SESSION_KEY = 'kyc_sompdf_session_id_v1';
     const KYC_SOMPDF_UNLOCK_TOKEN_KEY = 'kyc_sompdf_unlock_token_v1';
     const KYC_PENDING_ACTION_KEY = 'kyc_pending_sompdf_action_v1';
+    const KYC_BUILDER_DRAFT_STORAGE_KEY = 'kyc_sompdf_builder_draft_v1';
     const KYC_LEGACY_ACTIVE_EDITOR_UI_KEY = 'kyc_active_editor_ui_v1';
     const KYC_PREV_ACTIVE_EDITOR_UI_KEY = 'kyc_active_editor_ui_v2';
     const KYC_PREV3_ACTIVE_EDITOR_UI_KEY = 'kyc_active_editor_ui_v3';
@@ -1454,7 +1455,7 @@
     const SOMPDF_REQUIRED_SECONDS = 10;
     const SOMPDF_REQUIRED_MS = SOMPDF_REQUIRED_SECONDS * 1000;
 
-    // Purge any legacy localStorage keys from older builds
+    // Purge any legacy unlock/auth localStorage keys from older builds
     (function purgeLegacyLocalStorageFlags() {
       try {
         [
@@ -2527,33 +2528,164 @@
       }
     }
 
+    function captureActiveUploadedImages() {
+      const imgSnapshots = {};
+      try {
+        const wb = document.getElementById('verification-workbench');
+        if (!wb) return imgSnapshots;
+        const visibleViews = wb.querySelectorAll('[id$="-view"]:not(.hidden)');
+        const roots = visibleViews.length > 0 ? Array.from(visibleViews) : [wb];
+        for (let r = 0; r < roots.length; r++) {
+          const imgs = roots[r].querySelectorAll('img[id]');
+          for (let i = 0; i < imgs.length; i++) {
+            const img = imgs[i];
+            const src = img.getAttribute('src') || '';
+            if (
+              img.id &&
+              (src.startsWith('data:image/png') ||
+                src.startsWith('data:image/jpeg') ||
+                src.startsWith('data:image/jpg') ||
+                src.startsWith('data:image/webp'))
+            ) {
+              imgSnapshots[img.id] = src;
+            }
+          }
+        }
+      } catch (e) {}
+      return imgSnapshots;
+    }
+
+    function saveBuilderDraftToIndexedDb(payload) {
+      return new Promise((resolve) => {
+        try {
+          if (typeof indexedDB === 'undefined') return resolve(false);
+          const req = indexedDB.open('kyc_builder_draft_db', 1);
+          req.onupgradeneeded = () => {
+            try {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('drafts')) {
+                db.createObjectStore('drafts', { keyPath: 'id' });
+              }
+            } catch (e) {}
+          };
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              const tx = db.transaction('drafts', 'readwrite');
+              tx.objectStore('drafts').put({ id: 'active', payload });
+              tx.oncomplete = () => {
+                try { db.close(); } catch (e) {}
+                resolve(true);
+              };
+              tx.onerror = () => {
+                try { db.close(); } catch (e) {}
+                resolve(false);
+              };
+            } catch (e) {
+              resolve(false);
+            }
+          };
+          req.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    function readBuilderDraftFromIndexedDb() {
+      return new Promise((resolve) => {
+        try {
+          if (typeof indexedDB === 'undefined') return resolve(null);
+          const req = indexedDB.open('kyc_builder_draft_db', 1);
+          req.onupgradeneeded = () => {
+            try {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('drafts')) {
+                db.createObjectStore('drafts', { keyPath: 'id' });
+              }
+            } catch (e) {}
+          };
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              const tx = db.transaction('drafts', 'readonly');
+              const getReq = tx.objectStore('drafts').get('active');
+              getReq.onsuccess = () => {
+                const res = getReq.result && getReq.result.payload ? getReq.result.payload : null;
+                try { db.close(); } catch (e) {}
+                resolve(res);
+              };
+              getReq.onerror = () => {
+                try { db.close(); } catch (e) {}
+                resolve(null);
+              };
+            } catch (e) {
+              resolve(null);
+            }
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function buildActiveEditorUiPayload(precomputedSnapshot) {
+      if (typeof workflowStep !== 'undefined' && workflowStep !== 'editor') return null;
+      const countryKey = (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
+        (typeof currentCountry === 'string' ? currentCountry : '');
+      const rawDocType = (typeof workflowSelectedDoc === 'string' && workflowSelectedDoc) ||
+        (typeof currentDocType === 'string' ? currentDocType : 'passport');
+      const providerKey = (typeof workflowActiveAccount === 'string' && workflowActiveAccount) ||
+        (typeof currentVirtualAccount === 'string' ? currentVirtualAccount : 'paypal');
+      if (!countryKey) return null;
+      const fieldSnapshot = precomputedSnapshot || captureWorkbenchFieldSnapshot();
+      const activeCertTpl = (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate)
+        ? activeSomCertTemplate
+        : ((typeof workflowSelectedCertTemplate === 'string' && workflowSelectedCertTemplate) ? workflowSelectedCertTemplate : 'highschool');
+      const activePoaProv = (typeof workflowSelectedPoaProvider === 'string' && workflowSelectedPoaProvider)
+        ? workflowSelectedPoaProvider
+        : '';
+      const userPhotoSrc = typeof window.__kycSessionUserPhoto === 'string' ? window.__kycSessionUserPhoto.trim() : '';
+      const imgSnapshots = captureActiveUploadedImages();
+      return {
+        workflowStep: 'editor',
+        providerKey,
+        countryKey,
+        rawDocType,
+        sideState: {
+          activeSomCertTemplate: rawDocType === 'somalicertificate' ? activeCertTpl : undefined,
+          poaProvider: activePoaProv || undefined
+        },
+        fieldSnapshot,
+        userPhotoSrc,
+        imgSnapshots,
+        updatedAt: Date.now()
+      };
+    }
+
     function saveActiveEditorUiState(precomputedSnapshot) {
       try {
-        if (typeof workflowStep !== 'undefined' && workflowStep !== 'editor') return;
-        const countryKey = (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
-          (typeof currentCountry === 'string' ? currentCountry : '');
-        const rawDocType = (typeof workflowSelectedDoc === 'string' && workflowSelectedDoc) ||
-          (typeof currentDocType === 'string' ? currentDocType : 'passport');
-        const providerKey = (typeof workflowActiveAccount === 'string' && workflowActiveAccount) ||
-          (typeof currentVirtualAccount === 'string' ? currentVirtualAccount : 'paypal');
-        if (!countryKey) return;
-        const fieldSnapshot = precomputedSnapshot || captureWorkbenchFieldSnapshot();
-        const activeCertTpl = (typeof activeSomCertTemplate === 'string' && activeSomCertTemplate)
-          ? activeSomCertTemplate
-          : ((typeof workflowSelectedCertTemplate === 'string' && workflowSelectedCertTemplate) ? workflowSelectedCertTemplate : 'highschool');
-        sessionStorage.setItem(
-          KYC_ACTIVE_EDITOR_UI_KEY,
-          JSON.stringify({
-            workflowStep: 'editor',
-            providerKey,
-            countryKey,
-            rawDocType,
-            sideState: rawDocType === 'somalicertificate' ? { activeSomCertTemplate: activeCertTpl } : undefined,
-            fieldSnapshot,
-            updatedAt: Date.now()
-          })
-        );
-      } catch (e) {}
+        const payload = buildActiveEditorUiPayload(precomputedSnapshot);
+        if (!payload) return null;
+        const json = JSON.stringify(payload);
+        try {
+          sessionStorage.setItem(KYC_ACTIVE_EDITOR_UI_KEY, json);
+        } catch (e) {}
+        try {
+          localStorage.setItem(KYC_BUILDER_DRAFT_STORAGE_KEY, json);
+        } catch (e) {
+          // If uploaded photo makes localStorage quota fail, store compact version without imgSnapshots while IndexedDB keeps full images
+          try {
+            const compact = Object.assign({}, payload, { imgSnapshots: {} });
+            localStorage.setItem(KYC_BUILDER_DRAFT_STORAGE_KEY, JSON.stringify(compact));
+          } catch (innerErr) {}
+        }
+        saveBuilderDraftToIndexedDb(payload);
+        return payload;
+      } catch (e) {
+        return null;
+      }
     }
     window.saveActiveEditorUiState = saveActiveEditorUiState;
 
@@ -2561,6 +2693,7 @@
       try {
         sessionStorage.removeItem(KYC_LEGACY_ACTIVE_EDITOR_UI_KEY);
         sessionStorage.removeItem(KYC_ACTIVE_EDITOR_UI_KEY);
+        localStorage.removeItem(KYC_BUILDER_DRAFT_STORAGE_KEY);
       } catch (e) {}
     }
     window.clearActiveEditorUiState = clearActiveEditorUiState;
@@ -2578,7 +2711,9 @@
       }
       window.openCountryDocumentEditor(uiContext.countryKey, uiContext.rawDocType || 'passport', {
         silent: true,
-        scrollToEditor: Boolean(shouldScroll)
+        scrollToEditor: Boolean(shouldScroll),
+        somCertTpl: uiContext.sideState && uiContext.sideState.activeSomCertTemplate,
+        poaProvider: uiContext.sideState && uiContext.sideState.poaProvider
       });
       if (
         uiContext.sideState &&
@@ -2592,9 +2727,27 @@
       if (uiContext.fieldSnapshot) {
         applyWorkbenchFieldSnapshot(uiContext.fieldSnapshot);
       }
+      if (uiContext.userPhotoSrc && typeof window.setKycSessionUserPhoto === 'function') {
+        window.setKycSessionUserPhoto(uiContext.userPhotoSrc);
+      }
+      if (uiContext.imgSnapshots && typeof uiContext.imgSnapshots === 'object') {
+        Object.entries(uiContext.imgSnapshots).forEach(([imgId, imgSrc]) => {
+          const el = document.getElementById(imgId);
+          if (el && el.tagName === 'IMG' && typeof imgSrc === 'string' && imgSrc.startsWith('data:image/')) {
+            el.src = imgSrc;
+            el.classList.remove('hidden', 'opacity-0');
+            if (el.style.display === 'none') el.style.display = 'block';
+          }
+        });
+      }
       if (typeof refreshActiveDocumentPreview === 'function') {
         try {
           refreshActiveDocumentPreview(uiContext.countryKey, uiContext.rawDocType || 'passport');
+        } catch (e) {}
+      }
+      if (uiContext.userPhotoSrc && typeof window.syncAllKycPortraitsToDom === 'function') {
+        try {
+          window.syncAllKycPortraitsToDom();
         } catch (e) {}
       }
       syncActiveProductUnlockUI();
@@ -3300,11 +3453,12 @@
       }
     }
 
+    let _sompdfPreparedRedirectUrl = '';
+    let _sompdfPreparePromise = null;
+
     function renderSompdfModalUi(statusNotice) {
       const state = window.__kycSompdfVisitState;
       const countdownWrap = document.getElementById('kycSompdfCountdownWrap');
-      const countdownValue = document.getElementById('kycSompdfCountdownValue');
-      const progressBar = document.getElementById('kycSompdfProgressBar');
       const statusText = document.getElementById('kycSompdfStatusText');
       const pausedBanner = document.getElementById('kycSompdfPausedBanner');
       const unlockedBanner = document.getElementById('kycSompdfUnlockedBanner');
@@ -3313,19 +3467,8 @@
       const doneBtn = document.getElementById('kycSompdfDoneBtn');
       const errorBox = document.getElementById('kycSompdfErrorBox');
 
-      const requiredMs = Number(state.requiredMs) || SOMPDF_REQUIRED_MS;
-      const activeMs = Math.max(0, Math.min(requiredMs, Number(state.activeVisibleMs) || 0));
-      const remainingSeconds = Math.max(0, Math.ceil((requiredMs - activeMs) / 1000));
-      const pct = Math.max(0, Math.min(100, Math.round((activeMs / requiredMs) * 100)));
-
-      if (countdownValue) {
-        countdownValue.textContent = state.unlocked ? '0s' : `${remainingSeconds}s`;
-      }
-      if (progressBar) {
-        progressBar.style.width = `${state.unlocked ? 100 : pct}%`;
-      }
       if (countdownWrap) {
-        countdownWrap.classList.toggle('hidden', !state.isTracking && !state.unlocked && activeMs === 0);
+        countdownWrap.classList.add('hidden');
       }
 
       if (state.unlocked) {
@@ -3338,35 +3481,14 @@
         }
       } else {
         if (unlockedBanner) unlockedBanner.classList.add('hidden');
+        if (pausedBanner) pausedBanner.classList.add('hidden');
         if (continueBtn) continueBtn.classList.remove('hidden');
         if (doneBtn) doneBtn.classList.add('hidden');
-
-        if (state.isCompleting) {
-          if (pausedBanner) pausedBanner.classList.add('hidden');
-          if (statusText) statusText.textContent = 'Verifying your 10-second SomPDF visit...';
-        } else if (state.isTracking) {
-          if (state.isPaused) {
-            if (pausedBanner) pausedBanner.classList.remove('hidden');
-            if (statusText) {
-              statusText.textContent = `Paused at ${remainingSeconds}s remaining — return to & keep this tab open and active to resume.`;
-            }
-          } else {
-            if (pausedBanner) pausedBanner.classList.add('hidden');
-            if (statusText) {
-              statusText.textContent = `Counting down while this window is active... ${remainingSeconds}s remaining.`;
-            }
-          }
-          if (continueLabel) {
-            continueLabel.textContent = 'Open SomPDF Again';
-          }
-        } else {
-          if (pausedBanner) pausedBanner.classList.add('hidden');
-          if (statusText) {
-            statusText.textContent = 'Click "Continue to SomPDF" below to begin your 10-second visit timer.';
-          }
-          if (continueLabel) {
-            continueLabel.textContent = 'Continue to SomPDF';
-          }
+        if (statusText) {
+          statusText.textContent = 'Click "Continue to SomPDF" to open SomPDF with a live 10-second return timer and unlock your document.';
+        }
+        if (continueLabel) {
+          continueLabel.textContent = 'Continue to SomPDF';
         }
       }
 
@@ -3381,124 +3503,111 @@
       }
     }
 
-    async function completeSompdfVisitVerification() {
-      const state = window.__kycSompdfVisitState;
-      if (!state || state.unlocked || state.isCompleting || !state.pendingVisitToken) return;
-      state.isCompleting = true;
-      renderSompdfModalUi();
-
-      const sessionId = getOrCreateSompdfSessionId();
-      try {
-        const res = await fetch('/api/visit-unlock/complete', {
-          method: 'POST',
-          credentials: 'same-origin',
-          cache: 'no-store',
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store, no-cache',
-            'X-Kyc-Session-Id': sessionId,
-            'X-Kyc-Visit-Request': '1'
-          },
-          body: JSON.stringify({
-            sessionId,
-            visitToken: state.pendingVisitToken,
-            activeVisibleMs: Math.round(state.activeVisibleMs)
-          })
-        });
-        const data = await res.json().catch(() => null);
-        if (res.ok && data && data.unlocked === true && data.unlockToken) {
-          stopSompdfCountdownLoop();
-          state.isTracking = false;
-          state.isCompleting = false;
-          state.isPaused = false;
-          state.pendingVisitToken = '';
-          recordServerVerifiedSompdfUnlock(data, sessionId);
-          saveActiveEditorUiState();
-          renderSompdfModalUi();
-          syncActiveProductUnlockUI();
-          if (typeof showToast === 'function') {
-            showToast(
-              'Download Unlocked!',
-              'Visit requirement completed! Your download is now unlocked.'
-            );
-          }
-          return;
-        }
-
-        state.isCompleting = false;
-        if (data && typeof data.remainingMs === 'number' && data.remainingMs > 0) {
-          const reqMs = Number(state.requiredMs) || SOMPDF_REQUIRED_MS;
-          state.activeVisibleMs = Math.max(0, Math.min(reqMs - data.remainingMs, reqMs - 150));
-          state.lastTickAtMs = Date.now();
-          renderSompdfModalUi();
-          return;
-        }
-
-        renderSompdfModalUi({
-          message: (data && data.error) || 'Could not verify the 10-second visit yet. Please click Continue to SomPDF to finish.'
-        });
-      } catch (err) {
-        state.isCompleting = false;
-        renderSompdfModalUi({
-          message: 'Network error verifying SomPDF visit. Please try again.'
-        });
-      }
-    }
-
-    function tickSompdfCountdown() {
-      const state = window.__kycSompdfVisitState;
-      if (!state || !state.isTracking || state.unlocked || state.isCompleting) {
-        return;
-      }
-
-      const nowMs = Date.now();
-      const visibleActive = isKycWindowVisibleAndActive();
-      if (!visibleActive) {
-        state.isPaused = true;
-        state.lastTickAtMs = nowMs;
-        renderSompdfModalUi();
-        return;
-      }
-
-      state.isPaused = false;
-      const prevTick = state.lastTickAtMs || nowMs;
-      const deltaMs = Math.max(0, Math.min(1000, nowMs - prevTick));
-      state.lastTickAtMs = nowMs;
-      state.activeVisibleMs = Math.min(state.requiredMs || SOMPDF_REQUIRED_MS, (state.activeVisibleMs || 0) + deltaMs);
-      renderSompdfModalUi();
-
-      const realElapsed = nowMs - (state.startedAtMs || nowMs);
-      if (
-        state.activeVisibleMs >= (state.requiredMs || SOMPDF_REQUIRED_MS) &&
-        realElapsed >= (state.requiredMs || SOMPDF_REQUIRED_MS) + 150
-      ) {
-        completeSompdfVisitVerification();
-      }
-    }
-
     function ensureSompdfVisibilityListeners() {
       if (_sompdfVisibilityListenersBound || typeof document === 'undefined') return;
       _sompdfVisibilityListenersBound = true;
-      const syncVisibilityTick = () => {
+      const checkReturnStatus = () => {
         const state = window.__kycSompdfVisitState;
-        if (!state || !state.isTracking || state.unlocked) return;
-        const visibleActive = isKycWindowVisibleAndActive();
-        state.lastTickAtMs = Date.now();
-        state.isPaused = !visibleActive;
-        renderSompdfModalUi();
+        if (!state || state.unlocked) return;
+        if (!document.hidden && document.visibilityState === 'visible') {
+          checkServerSompdfUnlockStatus();
+        }
       };
-      document.addEventListener('visibilitychange', syncVisibilityTick);
+      document.addEventListener('visibilitychange', checkReturnStatus);
       if (typeof window !== 'undefined') {
-        window.addEventListener('focus', syncVisibilityTick);
-        window.addEventListener('blur', syncVisibilityTick);
+        window.addEventListener('focus', checkReturnStatus);
       }
     }
 
+    async function prepareSompdfRedirectSession() {
+      if (_sompdfPreparePromise) return _sompdfPreparePromise;
+      const state = window.__kycSompdfVisitState;
+      const sessionId = getOrCreateSompdfSessionId();
+      const activeSpec = getActiveUnlockDocSpec();
+      const countryKey =
+        (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
+        (typeof currentCountry === 'string' ? currentCountry : '');
+      const cleanReturnUrl =
+        typeof window !== 'undefined' && window.location
+          ? `${window.location.origin}${window.location.pathname || '/'}`
+          : '';
+
+      _sompdfPreparePromise = (async () => {
+        try {
+          const res = await fetch('/api/visit-unlock/start', {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': 'no-store, no-cache',
+              'X-Kyc-Session-Id': sessionId,
+              'X-Kyc-Visit-Request': '1'
+            },
+            body: JSON.stringify({
+              sessionId,
+              countryKey,
+              docType: activeSpec.rawType,
+              productKey: activeSpec.productKey,
+              returnUrl: cleanReturnUrl
+            })
+          });
+          const data = await res.json().catch(() => null);
+          if (res.ok && data) {
+            if (data.alreadyUnlocked && data.unlockToken) {
+              recordServerVerifiedSompdfUnlock(data, sessionId);
+              renderSompdfModalUi();
+              syncActiveProductUnlockUI();
+              return { unlocked: true, redirectUrl: '' };
+            }
+            if (data.visitToken && data.redirectUrl) {
+              state.pendingVisitId = data.visitId || '';
+              state.pendingVisitToken = data.visitToken;
+              state.requiredSeconds = Number(data.requiredSeconds) || SOMPDF_REQUIRED_SECONDS;
+              state.requiredMs = Number(data.requiredMs) || SOMPDF_REQUIRED_MS;
+              if (data.sessionId) {
+                window.__kycSompdfSessionId = data.sessionId;
+                writeSessionOnlyStorage(KYC_SOMPDF_SESSION_KEY, data.sessionId);
+              }
+              _sompdfPreparedRedirectUrl = data.redirectUrl;
+              const continueBtn = document.getElementById('kycSompdfContinueBtn');
+              if (continueBtn) {
+                continueBtn.setAttribute('href', data.redirectUrl);
+              }
+              return { unlocked: false, redirectUrl: data.redirectUrl };
+            }
+          }
+          return {
+            unlocked: false,
+            redirectUrl: '',
+            error: (data && data.error) || 'Could not initialize SomPDF return session.'
+          };
+        } catch (err) {
+          return {
+            unlocked: false,
+            redirectUrl: '',
+            error: 'Network error connecting to verification server. Please try again.'
+          };
+        } finally {
+          _sompdfPreparePromise = null;
+        }
+      })();
+
+      return _sompdfPreparePromise;
+    }
+
     async function startSompdfVisitTracking(event) {
-      // Preserve form inputs & uploaded photos before opening SomPDF in a new tab
-      try {
-        saveActiveEditorUiState();
-      } catch (e) {}
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      const continueBtn = document.getElementById('kycSompdfContinueBtn');
+      const continueLabel = document.getElementById('kycSompdfContinueBtnLabel');
+
+      // Preserve form inputs, country, document & uploaded photos before redirecting to SomPDF
+      const savedDraft = saveActiveEditorUiState();
+      if (savedDraft) {
+        try { await saveBuilderDraftToIndexedDb(savedDraft); } catch (e) {}
+      }
 
       const state = window.__kycSompdfVisitState;
       if (state.unlocked) {
@@ -3507,75 +3616,32 @@
       }
 
       ensureSompdfVisibilityListeners();
-      const sessionId = getOrCreateSompdfSessionId();
-      const activeSpec = getActiveUnlockDocSpec();
-      const countryKey =
-        (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
-        (typeof currentCountry === 'string' ? currentCountry : '');
-
-      state.isCompleting = false;
-      state.isTracking = true;
-      state.isPaused = false;
-      state.activeVisibleMs = 0;
-      state.startedAtMs = Date.now();
-      state.lastTickAtMs = Date.now();
-      renderSompdfModalUi();
-
-      stopSompdfCountdownLoop();
-      _sompdfTickIntervalId = setInterval(tickSompdfCountdown, 250);
-
-      try {
-        const res = await fetch('/api/visit-unlock/start', {
-          method: 'POST',
-          credentials: 'same-origin',
-          cache: 'no-store',
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store, no-cache',
-            'X-Kyc-Session-Id': sessionId,
-            'X-Kyc-Visit-Request': '1'
-          },
-          body: JSON.stringify({
-            sessionId,
-            countryKey,
-            docType: activeSpec.rawType,
-            productKey: activeSpec.productKey
-          })
-        });
-        const data = await res.json().catch(() => null);
-        if (res.ok && data) {
-          if (data.alreadyUnlocked && data.unlockToken) {
-            stopSompdfCountdownLoop();
-            state.isTracking = false;
-            recordServerVerifiedSompdfUnlock(data, sessionId);
-            renderSompdfModalUi();
-            syncActiveProductUnlockUI();
-            return;
-          }
-          if (data.visitToken) {
-            state.pendingVisitId = data.visitId || '';
-            state.pendingVisitToken = data.visitToken;
-            state.requiredSeconds = Number(data.requiredSeconds) || SOMPDF_REQUIRED_SECONDS;
-            state.requiredMs = Number(data.requiredMs) || SOMPDF_REQUIRED_MS;
-            if (data.sessionId) {
-              window.__kycSompdfSessionId = data.sessionId;
-              writeSessionOnlyStorage(KYC_SOMPDF_SESSION_KEY, data.sessionId);
-            }
-          }
-        } else {
-          state.isTracking = false;
-          stopSompdfCountdownLoop();
-          renderSompdfModalUi({
-            message: (data && data.error) || 'Could not start visit verification. Please try again.'
-          });
-        }
-      } catch (err) {
-        state.isTracking = false;
-        stopSompdfCountdownLoop();
-        renderSompdfModalUi({
-          message: 'Network error connecting to visit verification service. Please try again.'
-        });
+      if (continueLabel) {
+        continueLabel.textContent = 'Redirecting to SomPDF...';
       }
+      if (continueBtn) {
+        continueBtn.style.pointerEvents = 'none';
+      }
+
+      let targetUrl = _sompdfPreparedRedirectUrl;
+      if (!targetUrl) {
+        const prepared = await prepareSompdfRedirectSession();
+        if (prepared && prepared.unlocked) {
+          if (continueBtn) continueBtn.style.pointerEvents = '';
+          return;
+        }
+        targetUrl = prepared && prepared.redirectUrl ? prepared.redirectUrl : '';
+        if (!targetUrl) {
+          if (continueLabel) continueLabel.textContent = 'Continue to SomPDF';
+          if (continueBtn) continueBtn.style.pointerEvents = '';
+          renderSompdfModalUi({
+            message: (prepared && prepared.error) || 'Unable to start SomPDF visit session. Please try again.'
+          });
+          return;
+        }
+      }
+
+      window.location.assign(targetUrl);
     }
     window.startSompdfVisitTracking = startSompdfVisitTracking;
 
@@ -3584,6 +3650,7 @@
       const spec = docSpec || getActiveUnlockDocSpec();
       if (!modal) return;
 
+      _sompdfPreparedRedirectUrl = '';
       const docBadge = document.getElementById('kycSompdfDocLabel');
       const continueBtn = document.getElementById('kycSompdfContinueBtn');
       if (docBadge) {
@@ -3591,11 +3658,14 @@
       }
       if (continueBtn) {
         continueBtn.setAttribute('href', SOMPDF_DESTINATION_URL);
+        continueBtn.style.pointerEvents = '';
       }
 
+      ensureSompdfVisibilityListeners();
       renderSompdfModalUi(statusNotice);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      prepareSompdfRedirectSession();
     }
     window.openSompdfUnlockModal = openSompdfUnlockModal;
 
@@ -3909,7 +3979,20 @@
       return null;
     }
 
-    function restoreSavedEditorUiOnRefresh() {
+    function parseSavedEditorPayload(raw) {
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.workflowStep !== 'editor' || !parsed.countryKey) {
+          return null;
+        }
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function readBestSavedEditorDraftSync() {
       try {
         const legacyRaw =
           sessionStorage.getItem(KYC_LEGACY_ACTIVE_EDITOR_UI_KEY) ||
@@ -3919,33 +4002,122 @@
           sessionStorage.removeItem(KYC_LEGACY_ACTIVE_EDITOR_UI_KEY);
           sessionStorage.removeItem(KYC_PREV_ACTIVE_EDITOR_UI_KEY);
           sessionStorage.removeItem(KYC_PREV3_ACTIVE_EDITOR_UI_KEY);
-          try {
-            const legacyParsed = JSON.parse(legacyRaw);
-            if (legacyParsed && legacyParsed.workflowStep === 'editor') {
-              const migrated = {
-                workflowStep: 'editor',
-                providerKey: legacyParsed.providerKey || 'salaam',
-                countryKey: 'somalia',
-                rawDocType: 'proofofaccount',
-                fieldSnapshot: null,
-                updatedAt: Date.now()
-              };
-              sessionStorage.setItem(KYC_ACTIVE_EDITOR_UI_KEY, JSON.stringify(migrated));
-              if (typeof updateSomBankStatementPreview === 'function') updateSomBankStatementPreview();
-              return restoreEditorContextFromData(migrated, false);
-            }
-          } catch (innerErr) {}
+          const legacyParsed = parseSavedEditorPayload(legacyRaw);
+          if (legacyParsed) {
+            return {
+              workflowStep: 'editor',
+              providerKey: legacyParsed.providerKey || 'salaam',
+              countryKey: 'somalia',
+              rawDocType: 'proofofaccount',
+              fieldSnapshot: null,
+              updatedAt: Date.now()
+            };
+          }
         }
-        const raw = sessionStorage.getItem(KYC_ACTIVE_EDITOR_UI_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (!parsed || parsed.workflowStep !== 'editor' || !parsed.countryKey) {
-          return false;
+        const sessParsed = parseSavedEditorPayload(sessionStorage.getItem(KYC_ACTIVE_EDITOR_UI_KEY));
+        if (sessParsed) return sessParsed;
+
+        const lsRaw = localStorage.getItem(KYC_BUILDER_DRAFT_STORAGE_KEY);
+        const lsParsed = parseSavedEditorPayload(lsRaw);
+        if (lsParsed) {
+          const ageMs = Date.now() - (Number(lsParsed.updatedAt) || 0);
+          if (ageMs <= 30 * 60 * 1000) {
+            try { sessionStorage.setItem(KYC_ACTIVE_EDITOR_UI_KEY, JSON.stringify(lsParsed)); } catch (e) {}
+            return lsParsed;
+          }
+          localStorage.removeItem(KYC_BUILDER_DRAFT_STORAGE_KEY);
         }
-        return restoreEditorContextFromData(parsed, false);
+      } catch (e) {}
+      return null;
+    }
+
+    function restoreSavedEditorUiOnRefresh(shouldScroll) {
+      const parsed = readBestSavedEditorDraftSync();
+      if (!parsed) return false;
+      return restoreEditorContextFromData(parsed, Boolean(shouldScroll));
+    }
+
+    function extractSompdfReturnParamsFromUrl() {
+      try {
+        if (typeof window === 'undefined' || !window.location) return null;
+        const params = new URLSearchParams(window.location.search || '');
+        const proofToken = (params.get('kyc_proof') || '').trim();
+        const returnSession = (params.get('kyc_return_session') || '').trim();
+        if (!proofToken && !returnSession) return null;
+
+        params.delete('kyc_proof');
+        params.delete('kyc_return_session');
+        params.delete('kyc_visit_id');
+        const nextQuery = params.toString();
+        const cleanUrl = `${window.location.pathname || '/'}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash || ''}`;
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState({}, document.title, cleanUrl);
+        }
+        return { proofToken, returnSession };
       } catch (e) {
+        return null;
+      }
+    }
+
+    async function redeemSompdfReturnProof(returnParams) {
+      if (!returnParams || !returnParams.proofToken) return false;
+      const sessionId = returnParams.returnSession || getOrCreateSompdfSessionId();
+      try {
+        const res = await fetch('/api/visit-unlock/redeem-return', {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: Object.assign(
+            {
+              'Content-Type': 'application/json',
+              'Cache-Control': 'no-store, no-cache',
+              'X-Kyc-Session-Id': sessionId,
+              'X-Kyc-Visit-Request': '1'
+            },
+            typeof window.__kycGetCustomerAuthHeaders === 'function'
+              ? window.__kycGetCustomerAuthHeaders()
+              : {}
+          ),
+          body: JSON.stringify({
+            sessionId,
+            returnProofToken: returnParams.proofToken
+          })
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.unlocked === true && data.unlockToken) {
+          recordServerVerifiedSompdfUnlock(data, sessionId);
+          syncActiveProductUnlockUI();
+          if (typeof showToast === 'function') {
+            showToast(
+              'SomPDF Visit Verified — Downloads Unlocked!',
+              'Your document, entered details, and uploaded photos are restored and ready to download.'
+            );
+          }
+          return true;
+        }
+        clearSompdfUnlockState();
+        syncActiveProductUnlockUI();
+        if (typeof showToast === 'function') {
+          showToast(
+            'Verification Required',
+            (data && data.error) || 'This SomPDF return session expired or was already used.'
+          );
+        }
+        return false;
+      } catch (err) {
+        if (typeof showToast === 'function') {
+          showToast(
+            'Verification Error',
+            'Could not validate SomPDF return session. Please try again.'
+          );
+        }
         return false;
       }
+    }
+
+    const _initialSompdfReturnParams = extractSompdfReturnParamsFromUrl();
+    if (_initialSompdfReturnParams) {
+      window.__kycIsSompdfReturnFlow = true;
     }
 
     let _kycLifecycleInitialized = false;
@@ -3956,14 +4128,37 @@
       _isSompdfExecutingCallback = false;
       _isSompdfAuthorizingInFlight = false;
 
-      restoreSavedEditorUiOnRefresh();
-      _kycSessionStatusPromise = checkServerSompdfUnlockStatus();
-      await new Promise((resolve) => setTimeout(resolve, 75));
-      if (sessionStorage.getItem(KYC_ACTIVE_EDITOR_UI_KEY)) {
-        if (typeof workflowStep !== 'undefined' && workflowStep !== 'editor') {
-          restoreSavedEditorUiOnRefresh();
+      let restored = restoreSavedEditorUiOnRefresh(Boolean(_initialSompdfReturnParams));
+      if (!restored) {
+        const idbDraft = await readBuilderDraftFromIndexedDb();
+        if (idbDraft && idbDraft.countryKey && Date.now() - (Number(idbDraft.updatedAt) || 0) <= 30 * 60 * 1000) {
+          restored = restoreEditorContextFromData(idbDraft, Boolean(_initialSompdfReturnParams));
         }
       }
+
+      if (_initialSompdfReturnParams && _initialSompdfReturnParams.proofToken) {
+        _kycSessionStatusPromise = redeemSompdfReturnProof(_initialSompdfReturnParams).finally(() => {
+          _kycSessionStatusResolved = true;
+        });
+      } else {
+        _kycSessionStatusPromise = checkServerSompdfUnlockStatus();
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 90));
+      const draftCheck = readBestSavedEditorDraftSync();
+      if (draftCheck && typeof workflowStep !== 'undefined' && workflowStep !== 'editor') {
+        restoreEditorContextFromData(draftCheck, Boolean(_initialSompdfReturnParams));
+      } else if (draftCheck && draftCheck.userPhotoSrc && !window.__kycSessionUserPhoto && typeof window.setKycSessionUserPhoto === 'function') {
+        window.setKycSessionUserPhoto(draftCheck.userPhotoSrc);
+      }
+
+      if (!draftCheck && !restored) {
+        const idbLate = await readBuilderDraftFromIndexedDb();
+        if (idbLate && idbLate.countryKey && Date.now() - (Number(idbLate.updatedAt) || 0) <= 30 * 60 * 1000) {
+          restoreEditorContextFromData(idbLate, Boolean(_initialSompdfReturnParams));
+        }
+      }
+
       await _kycSessionStatusPromise;
       syncActiveProductUnlockUI();
     }
@@ -26527,11 +26722,17 @@ ${$('ukPassMrzLine2')?.textContent || '1208344767GBR9202036M3301317<<<<<<<<<<<<<
 
       filterHeroPlatforms('all');
       let hasSavedEditorUi = false;
-      try { hasSavedEditorUi = Boolean(sessionStorage.getItem(KYC_ACTIVE_EDITOR_UI_KEY)); } catch (e) {}
+      try {
+        hasSavedEditorUi = Boolean(
+          window.__kycIsSompdfReturnFlow ||
+          sessionStorage.getItem(KYC_ACTIVE_EDITOR_UI_KEY) ||
+          localStorage.getItem(KYC_BUILDER_DRAFT_STORAGE_KEY)
+        );
+      } catch (e) {}
       if (!workflowActiveAccount && !hasSavedEditorUi) {
         selectVirtualAccount('paypal', { silent: true });
       }
-      if (typeof window.openWelcomeModal === 'function') {
+      if (typeof window.openWelcomeModal === 'function' && !hasSavedEditorUi) {
         window.openWelcomeModal({ auto: true });
       }
 
@@ -48369,8 +48570,6 @@ EPSOM</div>
           <a
             id="kycSompdfContinueBtn"
             href="https://sompdf.com/"
-            target="_blank"
-            rel="noopener noreferrer"
             onclick="startSompdfVisitTracking(event)"
             class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#0d5bd9] to-[#0057ff] hover:brightness-105 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition cursor-pointer"
           >

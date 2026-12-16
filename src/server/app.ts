@@ -3,6 +3,8 @@ import dotenv from 'dotenv';
 
 import {
   createSompdfVisitUnlockService,
+  resolveTrustedKycOrigins,
+  resolveTrustedSompdfOrigins,
   SOMPDF_DESTINATION_URL,
   SOMPDF_REQUIRED_VISIT_SECONDS,
   type SompdfVisitUnlockServiceDeps,
@@ -55,15 +57,33 @@ export function createApiApp(deps: ApiAppDeps = {}) {
     next();
   });
 
-  // CORS and OPTIONS preflight handling for preview iframe, custom domains, and Vercel deployments
+  // CORS and OPTIONS preflight handling scoped to allowlisted KYC and SomPDF origins
   app.use((req: Request, res: Response, next: NextFunction) => {
     const origin = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+    const isSompdfWidgetEndpoint =
+      req.url.startsWith('/api/visit-unlock/sompdf-arrive') ||
+      req.url.startsWith('/api/visit-unlock/sompdf-finish') ||
+      req.url.startsWith('/visit-unlock/sompdf-arrive') ||
+      req.url.startsWith('/visit-unlock/sompdf-finish');
+
     if (origin) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Credentials', 'true');
-    } else {
-      res.setHeader('Access-Control-Allow-Origin', '*');
+      let normalizedOrigin = '';
+      try {
+        normalizedOrigin = new URL(origin).origin.toLowerCase();
+      } catch {
+        normalizedOrigin = '';
+      }
+      if (isSompdfWidgetEndpoint) {
+        if (normalizedOrigin && resolveTrustedSompdfOrigins(req).has(normalizedOrigin)) {
+          res.setHeader('Access-Control-Allow-Origin', normalizedOrigin);
+          res.setHeader('Vary', 'Origin');
+          res.setHeader('Access-Control-Allow-Credentials', 'false');
+        }
+      } else if (normalizedOrigin && resolveTrustedKycOrigins(req).has(normalizedOrigin)) {
+        res.setHeader('Access-Control-Allow-Origin', normalizedOrigin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Credentials', 'true');
+      }
     }
     res.setHeader(
       'Access-Control-Allow-Methods',
@@ -71,10 +91,10 @@ export function createApiApp(deps: ApiAppDeps = {}) {
     );
     res.setHeader(
       'Access-Control-Allow-Headers',
-      'Content-Type, Accept, Authorization, Cache-Control, Pragma, X-Kyc-Customer-Request, X-Kyc-Customer-Token, X-Kyc-Customer-Vault, X-Kyc-Plan-Intent, X-Kyc-Admin-Request, X-Kyc-Session-Id, X-Kyc-Visit-Request, X-Kyc-Visit-Unlock-Token'
+      'Content-Type, Accept, Authorization, Cache-Control, Pragma, X-Kyc-Customer-Request, X-Kyc-Customer-Token, X-Kyc-Customer-Vault, X-Kyc-Plan-Intent, X-Kyc-Admin-Request, X-Kyc-Session-Id, X-Kyc-Visit-Request, X-Kyc-Visit-Unlock-Token, X-Kyc-Sompdf-Widget'
     );
 
-    if (req.method === 'OPTIONS') {
+    if (req.method === 'OPTIONS' && !isSompdfWidgetEndpoint) {
       return res.status(204).end();
     }
     next();
@@ -151,6 +171,9 @@ export function createApiApp(deps: ApiAppDeps = {}) {
         catalog: '/api/catalog',
         visitUnlockStatus: '/api/visit-unlock/status',
         visitUnlockStart: '/api/visit-unlock/start',
+        visitUnlockSompdfArrive: '/api/visit-unlock/sompdf-arrive',
+        visitUnlockSompdfFinish: '/api/visit-unlock/sompdf-finish',
+        visitUnlockRedeemReturn: '/api/visit-unlock/redeem-return',
         visitUnlockComplete: '/api/visit-unlock/complete',
         previewProtectionConfig: '/api/preview-protection/config',
         previewProtectionVerify: '/api/preview-protection/verify-access',
