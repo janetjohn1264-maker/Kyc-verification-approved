@@ -29,6 +29,7 @@ export function createApiApp(deps: ApiAppDeps = {}) {
   const kycCustomerService = new KycCustomerService(deps.customerPersistencePath, deps.now);
   const sompdfVisitService = createSompdfVisitUnlockService({
     ...deps,
+    resolveAuthenticatedCustomer: (req) => kycCustomerService.resolveAuthenticatedCustomer(req),
     evaluateCustomerPaidAccess: (req) => kycCustomerService.evaluateCustomerPaidAccess(req),
   });
   const kycAdminService = new KycAdminService(

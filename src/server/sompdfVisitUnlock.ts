@@ -220,6 +220,7 @@ export type VisitLifecycleStatus = 'CREATED' | 'VISIT_STARTED' | 'UNLOCKED' | 'E
 export interface PendingSompdfVisitRecord {
   visitId: string;
   sessionId: string;
+  customerId: string | null;
   startedAtMs: number;
   expiresAtMs: number;
   returnUrl: string | null;
@@ -238,6 +239,7 @@ export interface SessionVisitUnlockRecord {
   unlockId: string;
   visitId: string;
   sessionId: string;
+  customerId: string | null;
   startedAtMs: number;
   completedAtMs: number;
   expiresAtMs: number;
@@ -249,6 +251,7 @@ interface SignedPendingVisitTokenPayload {
   kind: 'visit';
   vid: string;
   sid: string;
+  cid?: string | null;
   iat: number;
   exp: number;
   ret?: string | null;
@@ -272,6 +275,7 @@ interface SignedReturnProofTokenPayload {
   rid: string;
   vid: string;
   sid: string;
+  cid?: string | null;
   iat: number;
   exp: number;
   ret: string;
@@ -286,6 +290,7 @@ interface SignedVisitUnlockTokenPayload {
   uid: string;
   vid: string;
   sid: string;
+  cid?: string | null;
   iat: number;
   exp: number;
 }
@@ -293,6 +298,10 @@ interface SignedVisitUnlockTokenPayload {
 export interface SompdfVisitUnlockServiceDeps {
   now?: () => number;
   visitPersistencePath?: string;
+  resolveAuthenticatedCustomer?: (req: Request) => {
+    authenticated: boolean;
+    customer: { customerId: string; email: string } | null;
+  };
   evaluateCustomerPaidAccess?: (req: Request) => {
     authorized: boolean;
     expiresAtMs: number;
@@ -576,6 +585,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
 
   const pendingVisits = new Map<string, PendingSompdfVisitRecord>();
   const unlockedSessions = new Map<string, SessionVisitUnlockRecord>();
+  const unlockedByCustomerId = new Map<string, SessionVisitUnlockRecord>();
   const redeemedVisitIds = new Set<string>();
 
   const loadFromDisk = () => {
@@ -602,6 +612,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
           ) {
             pendingVisits.set(rec.visitId, {
               ...rec,
+              customerId: rec.customerId ?? null,
               returnUrl: rec.returnUrl ?? null,
               sompdfArrivedAtMs: rec.sompdfArrivedAtMs ?? null,
               finishedAtMs: rec.finishedAtMs ?? null,
@@ -619,7 +630,14 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
             typeof rec.expiresAtMs === 'number' &&
             rec.expiresAtMs > nowMs
           ) {
-            unlockedSessions.set(rec.sessionId, rec);
+            const normRec: SessionVisitUnlockRecord = {
+              ...rec,
+              customerId: rec.customerId ?? null,
+            };
+            unlockedSessions.set(rec.sessionId, normRec);
+            if (normRec.customerId) {
+              unlockedByCustomerId.set(normRec.customerId, normRec);
+            }
           }
         }
       }
@@ -664,6 +682,12 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
     for (const [sid, rec] of unlockedSessions.entries()) {
       if (rec.expiresAtMs <= nowMs) {
         unlockedSessions.delete(sid);
+        changed = true;
+      }
+    }
+    for (const [cid, rec] of unlockedByCustomerId.entries()) {
+      if (rec.expiresAtMs <= nowMs) {
+        unlockedByCustomerId.delete(cid);
         changed = true;
       }
     }
@@ -726,6 +750,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       uid: record.unlockId,
       vid: record.visitId,
       sid: record.sessionId,
+      cid: record.customerId,
       iat: record.completedAtMs,
       exp: record.expiresAtMs,
     };
@@ -749,6 +774,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       kind: 'visit',
       vid: record.visitId,
       sid: record.sessionId,
+      cid: record.customerId,
       iat: record.startedAtMs,
       exp: record.expiresAtMs,
       ret: record.returnUrl,
@@ -830,6 +856,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
     unlockId: string | null;
     visitId: string | null;
     sessionId: string | null;
+    customerId: string | null;
     unlockToken: string | null;
     expiresAtMs: number;
     completedAtMs: number | null;
@@ -838,27 +865,55 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
     const nowMs = now();
     const reqSessionId = extractSessionId(req);
     const rawToken = extractUnlockTokenFromRequest(req, explicitUnlockToken);
+    const resolvedCustomer = deps.resolveAuthenticatedCustomer?.(req);
+    const reqCustomerId =
+      resolvedCustomer?.authenticated && resolvedCustomer.customer
+        ? resolvedCustomer.customer.customerId
+        : null;
+
+    if (deps.resolveAuthenticatedCustomer && !reqCustomerId) {
+      return {
+        unlocked: false,
+        unlockId: null,
+        visitId: null,
+        sessionId: reqSessionId || null,
+        customerId: null,
+        unlockToken: null,
+        expiresAtMs: 0,
+        completedAtMs: null,
+      };
+    }
 
     if (rawToken) {
       const verified = verifyUnlockTokenString(rawToken);
       if (verified && verified.exp > nowMs) {
-        if (!reqSessionId || verified.sid === reqSessionId) {
+        const customerMatches =
+          !deps.resolveAuthenticatedCustomer ||
+          !verified.cid ||
+          verified.cid === reqCustomerId;
+        if (customerMatches && (!reqSessionId || verified.sid === reqSessionId || (reqCustomerId && verified.cid === reqCustomerId))) {
           if (!unlockedSessions.has(verified.sid)) {
-            unlockedSessions.set(verified.sid, {
+            const hydrated: SessionVisitUnlockRecord = {
               unlockId: verified.uid,
               visitId: verified.vid,
               sessionId: verified.sid,
+              customerId: verified.cid || reqCustomerId || null,
               startedAtMs: verified.iat - SOMPDF_REQUIRED_VISIT_MS,
               completedAtMs: verified.iat,
               expiresAtMs: verified.exp,
               destinationUrl: SOMPDF_DESTINATION_URL,
-            });
+            };
+            unlockedSessions.set(verified.sid, hydrated);
+            if (hydrated.customerId) {
+              unlockedByCustomerId.set(hydrated.customerId, hydrated);
+            }
           }
           return {
             unlocked: true,
             unlockId: verified.uid,
             visitId: verified.vid,
             sessionId: verified.sid,
+            customerId: verified.cid || reqCustomerId || null,
             unlockToken: rawToken,
             expiresAtMs: verified.exp,
             completedAtMs: verified.iat,
@@ -867,14 +922,35 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       }
     }
 
+    if (reqCustomerId) {
+      const custRecord = unlockedByCustomerId.get(reqCustomerId);
+      if (custRecord && custRecord.expiresAtMs > nowMs) {
+        return {
+          unlocked: true,
+          unlockId: custRecord.unlockId,
+          visitId: custRecord.visitId,
+          sessionId: custRecord.sessionId,
+          customerId: custRecord.customerId,
+          unlockToken: signUnlockToken(custRecord),
+          expiresAtMs: custRecord.expiresAtMs,
+          completedAtMs: custRecord.completedAtMs,
+        };
+      }
+    }
+
     if (reqSessionId) {
       const sessRecord = unlockedSessions.get(reqSessionId);
-      if (sessRecord && sessRecord.expiresAtMs > nowMs) {
+      const customerMatches =
+        !deps.resolveAuthenticatedCustomer ||
+        !sessRecord?.customerId ||
+        sessRecord.customerId === reqCustomerId;
+      if (sessRecord && sessRecord.expiresAtMs > nowMs && customerMatches) {
         return {
           unlocked: true,
           unlockId: sessRecord.unlockId,
           visitId: sessRecord.visitId,
           sessionId: sessRecord.sessionId,
+          customerId: sessRecord.customerId || reqCustomerId || null,
           unlockToken: signUnlockToken(sessRecord),
           expiresAtMs: sessRecord.expiresAtMs,
           completedAtMs: sessRecord.completedAtMs,
@@ -887,6 +963,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       unlockId: null,
       visitId: null,
       sessionId: reqSessionId || null,
+      customerId: reqCustomerId,
       unlockToken: null,
       expiresAtMs: 0,
       completedAtMs: null,
@@ -988,6 +1065,17 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       }
       cleanupExpired();
 
+      const authCustomer = deps.resolveAuthenticatedCustomer?.(req);
+      if (deps.resolveAuthenticatedCustomer && (!authCustomer?.authenticated || !authCustomer.customer)) {
+        return res.status(401).json({
+          ok: false,
+          authRequired: true,
+          unlocked: false,
+          error: 'Please log in or create an account before starting a SomPDF visit.',
+        });
+      }
+      const customerId = authCustomer?.customer?.customerId || null;
+
       const body =
         req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
       const returnValidation = validateKycReturnUrl(body.returnUrl, req);
@@ -1011,6 +1099,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
           destinationUrl: SOMPDF_DESTINATION_URL,
           validatedReturnUrl,
           sessionId: existingUnlock.sessionId || sessionId,
+          customerId,
           unlockToken: existingUnlock.unlockToken,
           expiresAtMs: existingUnlock.expiresAtMs,
         });
@@ -1026,6 +1115,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       const record: PendingSompdfVisitRecord = {
         visitId,
         sessionId,
+        customerId,
         startedAtMs: nowMs,
         expiresAtMs: nowMs + PENDING_VISIT_TTL_MS,
         returnUrl: validatedReturnUrl,
@@ -1057,6 +1147,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         visitId,
         visitToken,
         sessionId,
+        customerId,
         requiredSeconds: SOMPDF_REQUIRED_VISIT_SECONDS,
         requiredMs: SOMPDF_REQUIRED_VISIT_MS,
         destinationUrl: SOMPDF_DESTINATION_URL,
@@ -1180,6 +1271,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         stored = {
           visitId: verifiedVisit.vid,
           sessionId: verifiedVisit.sid,
+          customerId: verifiedVisit.cid || null,
           startedAtMs: verifiedVisit.iat,
           expiresAtMs: verifiedVisit.exp,
           returnUrl: returnValidation.returnUrl,
@@ -1368,6 +1460,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         pendingVisits.set(verifiedVisit.vid, {
           visitId: verifiedVisit.vid,
           sessionId: verifiedVisit.sid,
+          customerId: verifiedVisit.cid || null,
           startedAtMs: verifiedVisit.iat,
           expiresAtMs: verifiedVisit.exp,
           returnUrl: validatedReturnUrl,
@@ -1388,6 +1481,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         rid: proofId,
         vid: verifiedVisit.vid,
         sid: verifiedVisit.sid,
+        cid: (stored && stored.customerId) || verifiedVisit.cid || null,
         iat: nowMs,
         exp: nowMs + RETURN_PROOF_TTL_MS,
         ret: validatedReturnUrl,
@@ -1452,6 +1546,27 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         });
       }
 
+      const authCustomer = deps.resolveAuthenticatedCustomer?.(req);
+      const proofCustomerId = verifiedProof.cid || null;
+      if (deps.resolveAuthenticatedCustomer && proofCustomerId) {
+        if (!authCustomer?.authenticated || !authCustomer.customer) {
+          return res.status(401).json({
+            ok: false,
+            authRequired: true,
+            unlocked: false,
+            error: 'Please log in to complete your SomPDF return verification.',
+          });
+        }
+        if (authCustomer.customer.customerId !== proofCustomerId) {
+          return res.status(403).json({
+            ok: false,
+            unlocked: false,
+            error: 'This SomPDF return token belongs to a different user account.',
+          });
+        }
+      }
+      const customerId = (authCustomer?.customer?.customerId || proofCustomerId || null);
+
       if (redeemedVisitIds.has(verifiedProof.vid)) {
         return res.status(400).json({
           ok: false,
@@ -1486,6 +1601,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         unlockId,
         visitId: verifiedProof.vid,
         sessionId: verifiedProof.sid,
+        customerId,
         startedAtMs: stored ? stored.startedAtMs : verifiedProof.iat - SOMPDF_REQUIRED_VISIT_MS,
         completedAtMs: nowMs,
         expiresAtMs: nowMs + VISIT_UNLOCK_SESSION_TTL_MS,
@@ -1494,6 +1610,9 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
 
       redeemedVisitIds.add(verifiedProof.vid);
       unlockedSessions.set(verifiedProof.sid, unlockRecord);
+      if (customerId) {
+        unlockedByCustomerId.set(customerId, unlockRecord);
+      }
       if (stored) {
         stored.status = 'UNLOCKED';
         stored.completedAtMs = nowMs;
@@ -1502,6 +1621,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         pendingVisits.set(verifiedProof.vid, {
           visitId: verifiedProof.vid,
           sessionId: verifiedProof.sid,
+          customerId,
           startedAtMs: unlockRecord.startedAtMs,
           expiresAtMs: verifiedProof.exp,
           returnUrl: verifiedProof.ret,
@@ -1528,6 +1648,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         unlockId,
         visitId: verifiedProof.vid,
         sessionId: verifiedProof.sid,
+        customerId,
         unlockToken,
         countryKey: (stored && stored.countryKey) || verifiedProof.ctry || null,
         docType: (stored && stored.docType) || verifiedProof.doc || null,
@@ -1548,6 +1669,16 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         });
       }
       cleanupExpired();
+
+      const authCustomerCompletePre = deps.resolveAuthenticatedCustomer?.(req);
+      if (deps.resolveAuthenticatedCustomer && (!authCustomerCompletePre?.authenticated || !authCustomerCompletePre.customer)) {
+        return res.status(401).json({
+          ok: false,
+          authRequired: true,
+          unlocked: false,
+          error: 'Please log in or create an account before verifying a SomPDF visit.',
+        });
+      }
 
       const body =
         req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
@@ -1626,10 +1757,13 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       }
 
       const unlockId = `UNLOCK-${crypto.randomUUID()}`;
+      const authCustomerComplete = deps.resolveAuthenticatedCustomer?.(req);
+      const completeCustomerId = authCustomerComplete?.customer?.customerId || verifiedVisit.cid || null;
       const unlockRecord: SessionVisitUnlockRecord = {
         unlockId,
         visitId: verifiedVisit.vid,
         sessionId: verifiedVisit.sid,
+        customerId: completeCustomerId,
         startedAtMs,
         completedAtMs: nowMs,
         expiresAtMs: nowMs + VISIT_UNLOCK_SESSION_TTL_MS,
@@ -1638,6 +1772,9 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
 
       redeemedVisitIds.add(verifiedVisit.vid);
       unlockedSessions.set(verifiedVisit.sid, unlockRecord);
+      if (completeCustomerId) {
+        unlockedByCustomerId.set(completeCustomerId, unlockRecord);
+      }
       if (storedPending) {
         storedPending.status = 'UNLOCKED';
         storedPending.completedAtMs = nowMs;
@@ -1646,6 +1783,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
         pendingVisits.set(verifiedVisit.vid, {
           visitId: verifiedVisit.vid,
           sessionId: verifiedVisit.sid,
+          customerId: completeCustomerId,
           startedAtMs,
           expiresAtMs: verifiedVisit.exp,
           returnUrl: verifiedVisit.ret || null,

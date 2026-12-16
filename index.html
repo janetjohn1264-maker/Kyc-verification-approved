@@ -3455,6 +3455,36 @@
 
     let _sompdfPreparedRedirectUrl = '';
     let _sompdfPreparePromise = null;
+    let _sompdfStatusPollTimer = null;
+
+    function stopSompdfStatusPolling() {
+      if (_sompdfStatusPollTimer) {
+        clearInterval(_sompdfStatusPollTimer);
+        _sompdfStatusPollTimer = null;
+      }
+    }
+
+    function startSompdfStatusPolling() {
+      stopSompdfStatusPolling();
+      _sompdfStatusPollTimer = setInterval(async () => {
+        const modal = document.getElementById('kycSompdfUnlockModal');
+        const state = window.__kycSompdfVisitState;
+        if (!modal || modal.classList.contains('hidden')) {
+          stopSompdfStatusPolling();
+          return;
+        }
+        if (state && state.unlocked) {
+          stopSompdfStatusPolling();
+          renderSompdfModalUi();
+          return;
+        }
+        const unlocked = await checkServerSompdfUnlockStatus();
+        if (unlocked) {
+          stopSompdfStatusPolling();
+          renderSompdfModalUi();
+        }
+      }, 2500);
+    }
 
     function renderSompdfModalUi(statusNotice) {
       const state = window.__kycSompdfVisitState;
@@ -3472,6 +3502,7 @@
       }
 
       if (state.unlocked) {
+        stopSompdfStatusPolling();
         if (pausedBanner) pausedBanner.classList.add('hidden');
         if (unlockedBanner) unlockedBanner.classList.remove('hidden');
         if (continueBtn) continueBtn.classList.add('hidden');
@@ -3484,11 +3515,30 @@
         if (pausedBanner) pausedBanner.classList.add('hidden');
         if (continueBtn) continueBtn.classList.remove('hidden');
         if (doneBtn) doneBtn.classList.add('hidden');
-        if (statusText) {
-          statusText.textContent = 'Click "Continue to SomPDF" to open SomPDF with a live 10-second return timer and unlock your document.';
-        }
-        if (continueLabel) {
-          continueLabel.textContent = 'Continue to SomPDF';
+        if (statusNotice && statusNotice.waitingForTab) {
+          if (statusText) {
+            statusText.textContent =
+              'SomPDF is open in a new tab. Wait for the 10-second countdown on SomPDF, then click "Return to KYC Verification".';
+          }
+          if (continueLabel) {
+            continueLabel.textContent = 'Open SomPDF Again';
+          }
+        } else if (statusNotice && statusNotice.popupBlocked) {
+          if (statusText) {
+            statusText.textContent =
+              'Your account is signed in! Click "Continue to SomPDF" below to open SomPDF in a new tab and start your 10-second timer.';
+          }
+          if (continueLabel) {
+            continueLabel.textContent = 'Continue to SomPDF';
+          }
+        } else {
+          if (statusText) {
+            statusText.textContent =
+              'Click "Continue to SomPDF" to open SomPDF in a new tab with a 10-second return timer, while keeping KYC Verification open here.';
+          }
+          if (continueLabel) {
+            continueLabel.textContent = 'Continue to SomPDF';
+          }
         }
       }
 
@@ -3506,11 +3556,14 @@
     function ensureSompdfVisibilityListeners() {
       if (_sompdfVisibilityListenersBound || typeof document === 'undefined') return;
       _sompdfVisibilityListenersBound = true;
-      const checkReturnStatus = () => {
+      const checkReturnStatus = async () => {
         const state = window.__kycSompdfVisitState;
         if (!state || state.unlocked) return;
         if (!document.hidden && document.visibilityState === 'visible') {
-          checkServerSompdfUnlockStatus();
+          const unlockedNow = await checkServerSompdfUnlockStatus();
+          if (unlockedNow) {
+            renderSompdfModalUi();
+          }
         }
       };
       document.addEventListener('visibilitychange', checkReturnStatus);
@@ -3534,16 +3587,23 @@
 
       _sompdfPreparePromise = (async () => {
         try {
+          const authHeaders =
+            typeof window.__kycGetCustomerAuthHeaders === 'function'
+              ? window.__kycGetCustomerAuthHeaders()
+              : {};
           const res = await fetch('/api/visit-unlock/start', {
             method: 'POST',
-            credentials: 'same-origin',
+            credentials: 'include',
             cache: 'no-store',
-            headers: {
-              'Content-Type': 'application/json',
-              'Cache-Control': 'no-store, no-cache',
-              'X-Kyc-Session-Id': sessionId,
-              'X-Kyc-Visit-Request': '1'
-            },
+            headers: Object.assign(
+              {
+                'Content-Type': 'application/json',
+                'Cache-Control': 'no-store, no-cache',
+                'X-Kyc-Session-Id': sessionId,
+                'X-Kyc-Visit-Request': '1'
+              },
+              authHeaders
+            ),
             body: JSON.stringify({
               sessionId,
               countryKey,
@@ -3553,6 +3613,14 @@
             })
           });
           const data = await res.json().catch(() => null);
+          if (res.status === 401 || (data && data.authRequired)) {
+            return {
+              unlocked: false,
+              authRequired: true,
+              redirectUrl: '',
+              error: (data && data.error) || 'Please log in or create an account first.'
+            };
+          }
           if (res.ok && data) {
             if (data.alreadyUnlocked && data.unlockToken) {
               recordServerVerifiedSompdfUnlock(data, sessionId);
@@ -3597,53 +3665,134 @@
     }
 
     async function startSompdfVisitTracking(event) {
-      if (event && typeof event.preventDefault === 'function') {
-        event.preventDefault();
-      }
       const continueBtn = document.getElementById('kycSompdfContinueBtn');
       const continueLabel = document.getElementById('kycSompdfContinueBtnLabel');
 
-      // Preserve form inputs, country, document & uploaded photos before redirecting to SomPDF
+      // Ensure user is authenticated first
+      const isAuth =
+        typeof window.__kycEnsureCustomerAuthChecked === 'function'
+          ? await window.__kycEnsureCustomerAuthChecked()
+          : Boolean(typeof window.__kycIsCustomerAuthenticated === 'function' && window.__kycIsCustomerAuthenticated());
+      if (!isAuth) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        closeSompdfUnlockModal(false);
+        if (typeof window.__kycPromptLoginForDocumentDownload === 'function') {
+          window.__kycPromptLoginForDocumentDownload({ docSpec: getActiveUnlockDocSpec() });
+        }
+        return;
+      }
+
+      // Preserve form inputs, country, document & uploaded photos before opening SomPDF
       const savedDraft = saveActiveEditorUiState();
       if (savedDraft) {
-        try { await saveBuilderDraftToIndexedDb(savedDraft); } catch (e) {}
+        try { saveBuilderDraftToIndexedDb(savedDraft); } catch (e) {}
       }
 
       const state = window.__kycSompdfVisitState;
       if (state.unlocked) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
         renderSompdfModalUi();
         return;
       }
 
       ensureSompdfVisibilityListeners();
+
+      // If _sompdfPreparedRedirectUrl is already set on the <a target="_blank"> element,
+      // allow the native link navigation to open SomPDF in a new tab (never popup-blocked!).
+      if (_sompdfPreparedRedirectUrl && continueBtn && continueBtn.getAttribute('href') === _sompdfPreparedRedirectUrl) {
+        startSompdfStatusPolling();
+        setTimeout(() => {
+          renderSompdfModalUi({ waitingForTab: true });
+        }, 120);
+        return;
+      }
+
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
       if (continueLabel) {
-        continueLabel.textContent = 'Redirecting to SomPDF...';
+        continueLabel.textContent = 'Preparing SomPDF...';
       }
       if (continueBtn) {
         continueBtn.style.pointerEvents = 'none';
       }
 
-      let targetUrl = _sompdfPreparedRedirectUrl;
+      const prepared = await prepareSompdfRedirectSession();
+      if (continueBtn) {
+        continueBtn.style.pointerEvents = '';
+      }
+      if (prepared && prepared.authRequired) {
+        closeSompdfUnlockModal(false);
+        if (typeof window.__kycPromptLoginForDocumentDownload === 'function') {
+          window.__kycPromptLoginForDocumentDownload({ docSpec: getActiveUnlockDocSpec() });
+        }
+        return;
+      }
+      if (prepared && prepared.unlocked) {
+        return;
+      }
+      const targetUrl = prepared && prepared.redirectUrl ? prepared.redirectUrl : '';
       if (!targetUrl) {
-        const prepared = await prepareSompdfRedirectSession();
-        if (prepared && prepared.unlocked) {
-          if (continueBtn) continueBtn.style.pointerEvents = '';
-          return;
-        }
-        targetUrl = prepared && prepared.redirectUrl ? prepared.redirectUrl : '';
-        if (!targetUrl) {
-          if (continueLabel) continueLabel.textContent = 'Continue to SomPDF';
-          if (continueBtn) continueBtn.style.pointerEvents = '';
-          renderSompdfModalUi({
-            message: (prepared && prepared.error) || 'Unable to start SomPDF visit session. Please try again.'
-          });
-          return;
-        }
+        renderSompdfModalUi({
+          message: (prepared && prepared.error) || 'Unable to start SomPDF visit session. Please try again.'
+        });
+        return;
       }
 
-      window.location.assign(targetUrl);
+      const openedTab = window.open(targetUrl, '_blank', 'noopener');
+      startSompdfStatusPolling();
+      if (openedTab) {
+        renderSompdfModalUi({ waitingForTab: true });
+      } else {
+        renderSompdfModalUi({ popupBlocked: true });
+      }
     }
     window.startSompdfVisitTracking = startSompdfVisitTracking;
+
+    async function autoStartSompdfVisitAfterAuth(docSpec) {
+      const modal = document.getElementById('kycSompdfUnlockModal');
+      const spec = docSpec || getActiveUnlockDocSpec();
+      _sompdfPreparedRedirectUrl = '';
+
+      const savedDraft = saveActiveEditorUiState();
+      if (savedDraft) {
+        try { await saveBuilderDraftToIndexedDb(savedDraft); } catch (e) {}
+      }
+
+      if (modal) {
+        const docBadge = document.getElementById('kycSompdfDocLabel');
+        if (docBadge) {
+          docBadge.textContent = `${spec.label} — Free Download Unlock`;
+        }
+        ensureSompdfVisibilityListeners();
+        renderSompdfModalUi({ waitingForTab: false });
+        const statusText = document.getElementById('kycSompdfStatusText');
+        if (statusText) {
+          statusText.textContent = 'Opening SomPDF in a new tab to start your 10-second verification...';
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      const prepared = await prepareSompdfRedirectSession();
+      if (prepared && prepared.unlocked) {
+        startSompdfStatusPolling();
+        renderSompdfModalUi();
+        return;
+      }
+      if (prepared && prepared.redirectUrl) {
+        const openedTab = window.open(prepared.redirectUrl, '_blank', 'noopener');
+        startSompdfStatusPolling();
+        if (openedTab) {
+          renderSompdfModalUi({ waitingForTab: true });
+        } else {
+          renderSompdfModalUi({ popupBlocked: true });
+        }
+      } else if (prepared && prepared.error) {
+        renderSompdfModalUi({ message: prepared.error });
+      }
+    }
+    window.autoStartSompdfVisitAfterAuth = autoStartSompdfVisitAfterAuth;
 
     function openSompdfUnlockModal(docSpec, statusNotice) {
       const modal = document.getElementById('kycSompdfUnlockModal');
@@ -3670,6 +3819,7 @@
     window.openSompdfUnlockModal = openSompdfUnlockModal;
 
     function closeSompdfUnlockModal(clearPending = true) {
+      stopSompdfStatusPolling();
       const modal = document.getElementById('kycSompdfUnlockModal');
       if (modal) {
         modal.classList.add('hidden');
@@ -3914,7 +4064,7 @@
         const qs = candidateToken ? `?unlockToken=${encodeURIComponent(candidateToken)}` : '';
         const res = await fetch(`/api/visit-unlock/status${qs}`, {
           method: 'GET',
-          credentials: 'same-origin',
+          credentials: 'include',
           cache: 'no-store',
           headers
         });
@@ -4062,10 +4212,10 @@
     async function redeemSompdfReturnProof(returnParams) {
       if (!returnParams || !returnParams.proofToken) return false;
       const sessionId = returnParams.returnSession || getOrCreateSompdfSessionId();
-      try {
+      const sendRedeem = async () => {
         const res = await fetch('/api/visit-unlock/redeem-return', {
           method: 'POST',
-          credentials: 'same-origin',
+          credentials: 'include',
           cache: 'no-store',
           headers: Object.assign(
             {
@@ -4084,20 +4234,38 @@
           })
         });
         const data = await res.json().catch(() => null);
+        return { res, data };
+      };
+
+      try {
+        let { res, data } = await sendRedeem();
+        if (res.status === 401 && typeof window.__kycEnsureCustomerAuthChecked === 'function') {
+          const isAuthed = await window.__kycEnsureCustomerAuthChecked();
+          if (isAuthed) {
+            const retried = await sendRedeem();
+            res = retried.res;
+            data = retried.data;
+          }
+        }
         if (res.ok && data && data.unlocked === true && data.unlockToken) {
           recordServerVerifiedSompdfUnlock(data, sessionId);
           syncActiveProductUnlockUI();
           if (typeof showToast === 'function') {
             showToast(
               'SomPDF Visit Verified — Downloads Unlocked!',
-              'Your document, entered details, and uploaded photos are restored and ready to download.'
+              'Your document, entered details, and uploaded photos are ready. Click Save PNG or Download.'
             );
           }
           return true;
         }
         clearSompdfUnlockState();
         syncActiveProductUnlockUI();
-        if (typeof showToast === 'function') {
+        if (res.status === 401 && typeof window.__kycPromptLoginForDocumentDownload === 'function') {
+          window.__kycPromptLoginForDocumentDownload({
+            docSpec: getActiveUnlockDocSpec(),
+            pendingReturnParams: returnParams
+          });
+        } else if (typeof showToast === 'function') {
           showToast(
             'Verification Required',
             (data && data.error) || 'This SomPDF return session expired or was already used.'
@@ -4114,6 +4282,7 @@
         return false;
       }
     }
+    window.__kycRedeemSompdfReturnProof = redeemSompdfReturnProof;
 
     const _initialSompdfReturnParams = extractSompdfReturnParamsFromUrl();
     if (_initialSompdfReturnParams) {
@@ -4129,10 +4298,30 @@
       _isSompdfAuthorizingInFlight = false;
 
       let restored = restoreSavedEditorUiOnRefresh(Boolean(_initialSompdfReturnParams));
-      if (!restored) {
-        const idbDraft = await readBuilderDraftFromIndexedDb();
-        if (idbDraft && idbDraft.countryKey && Date.now() - (Number(idbDraft.updatedAt) || 0) <= 30 * 60 * 1000) {
+      const idbDraft = await readBuilderDraftFromIndexedDb();
+      if (idbDraft && idbDraft.countryKey && Date.now() - (Number(idbDraft.updatedAt) || 0) <= 30 * 60 * 1000) {
+        if (!restored) {
           restored = restoreEditorContextFromData(idbDraft, Boolean(_initialSompdfReturnParams));
+        } else {
+          // Ensure full uploaded portrait/snapshots from IndexedDB are hydrated even if localStorage used compact draft
+          if (idbDraft.userPhotoSrc && typeof window.setKycSessionUserPhoto === 'function') {
+            window.setKycSessionUserPhoto(idbDraft.userPhotoSrc);
+          }
+          if (idbDraft.imgSnapshots && typeof idbDraft.imgSnapshots === 'object') {
+            Object.entries(idbDraft.imgSnapshots).forEach(([imgId, imgSrc]) => {
+              const el = document.getElementById(imgId);
+              if (el && el.tagName === 'IMG' && typeof imgSrc === 'string' && imgSrc.startsWith('data:image/')) {
+                el.src = imgSrc;
+                el.classList.remove('hidden', 'opacity-0');
+                if (el.style.display === 'none') el.style.display = 'block';
+              }
+            });
+          }
+          if (typeof refreshActiveDocumentPreview === 'function') {
+            try {
+              refreshActiveDocumentPreview(idbDraft.countryKey, idbDraft.rawDocType || 'passport');
+            } catch (e) {}
+          }
         }
       }
 
@@ -4150,13 +4339,6 @@
         restoreEditorContextFromData(draftCheck, Boolean(_initialSompdfReturnParams));
       } else if (draftCheck && draftCheck.userPhotoSrc && !window.__kycSessionUserPhoto && typeof window.setKycSessionUserPhoto === 'function') {
         window.setKycSessionUserPhoto(draftCheck.userPhotoSrc);
-      }
-
-      if (!draftCheck && !restored) {
-        const idbLate = await readBuilderDraftFromIndexedDb();
-        if (idbLate && idbLate.countryKey && Date.now() - (Number(idbLate.updatedAt) || 0) <= 30 * 60 * 1000) {
-          restoreEditorContextFromData(idbLate, Boolean(_initialSompdfReturnParams));
-        }
       }
 
       await _kycSessionStatusPromise;
@@ -4199,14 +4381,12 @@
       const clickedBtn = getClickedTriggerButton();
       const docSpec = getActiveUnlockDocSpec(clickedBtn);
       const isPrintAction = Boolean(downloadCallback._isKycPrintCallback);
-      if (!isPrintAction && clickedBtn && typeof isBackSideDownloadButton === 'function' && isBackSideDownloadButton(clickedBtn)) {
-        try {
-          return await downloadCallback();
-        } catch (err) {
-          console.error(err);
-          return;
-        }
-      }
+      const isFreeBack = Boolean(
+        !isPrintAction &&
+        clickedBtn &&
+        typeof isBackSideDownloadButton === 'function' &&
+        isBackSideDownloadButton(clickedBtn)
+      );
       const actionDescriptor = isPrintAction
         ? {
             type: 'print',
@@ -4225,9 +4405,10 @@
       }
 
       _isSompdfAuthorizingInFlight = true;
-      setSavePngButtonState(clickedBtn, 'checking', 'Checking unlock status...');
+      setSavePngButtonState(clickedBtn, 'checking', 'Checking account...');
 
       let hasValidAdminTestAuth = false;
+      let isCustomerAuthed = false;
       let hasValidUnlock = false;
       try {
         if (typeof window.__kycRequestServerAdminTestAuthorization === 'function') {
@@ -4243,28 +4424,36 @@
         }
 
         if (!hasValidAdminTestAuth) {
-          if (
-            typeof window.__kycIsCustomerPaidAccessVerifiedActive === 'function' &&
-            window.__kycIsCustomerPaidAccessVerifiedActive(docSpec.productKey)
-          ) {
-            hasValidUnlock = true;
-          } else {
-            if (!_kycSessionStatusResolved && _kycSessionStatusPromise) {
-              try {
-                await Promise.race([
-                  _kycSessionStatusPromise,
-                  new Promise((r) => setTimeout(r, 1500))
-                ]);
-              } catch (e) {}
-            }
+          if (typeof window.__kycEnsureCustomerAuthChecked === 'function') {
+            isCustomerAuthed = await window.__kycEnsureCustomerAuthChecked();
+          } else if (typeof window.__kycIsCustomerAuthenticated === 'function') {
+            isCustomerAuthed = Boolean(window.__kycIsCustomerAuthenticated());
+          }
+
+          if (isCustomerAuthed && !isFreeBack) {
             if (
-              window.__kycSompdfVisitState &&
-              window.__kycSompdfVisitState.unlocked === true &&
-              (!window.__kycSompdfVisitState.expiresAtMs || window.__kycSompdfVisitState.expiresAtMs > Date.now())
+              typeof window.__kycIsCustomerPaidAccessVerifiedActive === 'function' &&
+              window.__kycIsCustomerPaidAccessVerifiedActive(docSpec.productKey)
             ) {
               hasValidUnlock = true;
             } else {
-              hasValidUnlock = await checkServerSompdfUnlockStatus();
+              if (!_kycSessionStatusResolved && _kycSessionStatusPromise) {
+                try {
+                  await Promise.race([
+                    _kycSessionStatusPromise,
+                    new Promise((r) => setTimeout(r, 1500))
+                  ]);
+                } catch (e) {}
+              }
+              if (
+                window.__kycSompdfVisitState &&
+                window.__kycSompdfVisitState.unlocked === true &&
+                (!window.__kycSompdfVisitState.expiresAtMs || window.__kycSompdfVisitState.expiresAtMs > Date.now())
+              ) {
+                hasValidUnlock = true;
+              } else {
+                hasValidUnlock = await checkServerSompdfUnlockStatus();
+              }
             }
           }
         }
@@ -4279,6 +4468,42 @@
         return executeSompdfUnlockedCallback(downloadCallback, clickedBtn, null);
       }
 
+      // 1. Require login / registration FIRST before starting SomPDF visit or downloading
+      if (!isCustomerAuthed) {
+        const savedDraft = saveActiveEditorUiState();
+        if (savedDraft) {
+          try { await saveBuilderDraftToIndexedDb(savedDraft); } catch (e) {}
+        }
+        _pendingSompdfCallback = downloadCallback;
+        window.__kycPendingDownloadContinuation = {
+          callback: downloadCallback,
+          clickedBtn,
+          docSpec,
+          actionDescriptor,
+          isFreeBack
+        };
+        if (typeof window.__kycPromptLoginForDocumentDownload === 'function') {
+          await window.__kycPromptLoginForDocumentDownload({
+            docSpec,
+            clickedBtn,
+            actionDescriptor,
+            isFreeBack
+          });
+        }
+        return;
+      }
+
+      // 2. Authenticated user downloading free back card -> execute immediately
+      if (isFreeBack) {
+        try {
+          return await downloadCallback();
+        } catch (err) {
+          console.error(err);
+          return;
+        }
+      }
+
+      // 3. Authenticated user with valid completed SomPDF session -> execute without restarting countdown
       if (hasValidUnlock) {
         return executeSompdfUnlockedCallback(
           downloadCallback,
@@ -4287,8 +4512,11 @@
         );
       }
 
-      // Preserve uploaded photos & entered fields, then show SomPDF 10s visit unlock modal (no auto-download)
-      saveActiveEditorUiState();
+      // 4. Authenticated user not yet unlocked -> preserve editor + open SomPDF unlock modal
+      const savedDraft = saveActiveEditorUiState();
+      if (savedDraft) {
+        try { await saveBuilderDraftToIndexedDb(savedDraft); } catch (e) {}
+      }
       _pendingSompdfCallback = downloadCallback;
       openSompdfUnlockModal(docSpec);
     }
@@ -48570,6 +48798,8 @@ EPSOM</div>
           <a
             id="kycSompdfContinueBtn"
             href="https://sompdf.com/"
+            target="_blank"
+            rel="noopener"
             onclick="startSompdfVisitTracking(event)"
             class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#0d5bd9] to-[#0057ff] hover:brightness-105 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 transition cursor-pointer"
           >
@@ -48584,11 +48814,11 @@ EPSOM</div>
             class="hidden w-full min-h-[48px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#16a34a] to-[#059669] hover:brightness-105 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition cursor-pointer"
           >
             <i class="fa-solid fa-check-double"></i>
-            <span>Return &amp; Download Document</span>
+            <span>Return to Document (Ready to Download)</span>
           </button>
 
           <p class="text-[11px] font-semibold text-slate-500 text-center">
-            Your uploaded photos and edited document details stay safely preserved.
+            SomPDF opens in a new tab while your document and uploaded photos stay ready here.
           </p>
         </div>
 
@@ -48597,17 +48827,17 @@ EPSOM</div>
     </div>
   </div>
 
-  <!-- ================= LOGIN TO DOWNLOAD PROMPT MODAL ================= -->
-  <div id="kycLoginToDownloadModal" role="dialog" aria-modal="true" aria-labelledby="kycLoginToDownloadTitle" class="no-print fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[260] hidden items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-white border border-blue-100 shadow-2xl overflow-hidden text-[#0d2658]">
+  <!-- ================= LOGIN / CREATE ACCOUNT TO DOWNLOAD MODAL ================= -->
+  <div id="kycLoginToDownloadModal" role="dialog" aria-modal="true" aria-labelledby="kycLoginToDownloadTitle" class="no-print fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-[260] hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-blue-100 shadow-2xl overflow-hidden text-[#0d2658] my-auto">
       <div class="px-6 pt-5 pb-4 bg-gradient-to-r from-[#eff6ff] via-white to-[#ecfdf5] border-b border-slate-100 flex items-start justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0d5bd9] to-[#16a34a] text-white flex items-center justify-center shadow-sm shrink-0">
             <i class="fa-solid fa-user-lock text-lg"></i>
           </div>
           <div>
-            <h2 id="kycLoginToDownloadTitle" class="text-lg font-extrabold tracking-tight text-[#0d2658]">Login to Download</h2>
-            <p id="kycLoginToDownloadDocBadge" class="text-xs font-bold text-emerald-700 mt-0.5">📥 Download Passport</p>
+            <h2 id="kycLoginToDownloadTitle" class="text-lg font-extrabold tracking-tight text-[#0d2658]">Sign In or Create Account</h2>
+            <p id="kycLoginToDownloadDocBadge" class="text-xs font-bold text-emerald-700 mt-0.5">Save PNG — Passport</p>
           </div>
         </div>
         <button type="button" onclick="window.closeKycLoginToDownloadModal && window.closeKycLoginToDownloadModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Close login prompt">
@@ -48615,36 +48845,121 @@ EPSOM</div>
         </button>
       </div>
 
-      <div class="p-6 space-y-5">
-        <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2">
-          <p id="kycLoginToDownloadMessage" class="text-sm font-bold text-[#0d2658]">
-            Create an account or log in to continue with your download.
-          </p>
-          <p id="kycLoginToDownloadSubnote" class="text-xs font-medium text-slate-600 leading-relaxed">
-            Your configured document fields are saved. Once you sign in or create an account, you will automatically continue to your download.
-          </p>
+      <div class="p-6 space-y-4">
+        <p id="kycLoginToDownloadSubnote" class="text-xs font-medium text-slate-600 leading-relaxed">
+          Log in or create a free account first. Your document edits and uploaded photos are saved, and your requested action will continue automatically.
+        </p>
+
+        <!-- Auth Mode Switcher -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 border border-slate-200">
+          <button
+            type="button"
+            id="kycAuthModalTabLogin"
+            onclick="window.__kycSwitchDownloadAuthTab && window.__kycSwitchDownloadAuthTab('login')"
+            class="min-h-[40px] rounded-xl bg-white text-[#0d2658] shadow-xs font-extrabold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            id="kycAuthModalTabRegister"
+            onclick="window.__kycSwitchDownloadAuthTab && window.__kycSwitchDownloadAuthTab('register')"
+            class="min-h-[40px] rounded-xl text-slate-600 hover:text-[#0d2658] font-bold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Create Account
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Modal Login Form -->
+        <form id="kycModalLoginForm" class="space-y-3.5" onsubmit="return window.__kycSubmitModalLogin(event)">
+          <div id="kycModalLoginErrorBox" role="alert" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700"></div>
+          <div class="space-y-1">
+            <label for="kycModalLoginEmail" class="block text-[11px] font-extrabold text-[#0d2658] uppercase tracking-wider">Email Address</label>
+            <input
+              type="email"
+              id="kycModalLoginEmail"
+              name="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#0d5bd9] focus:outline-none text-sm font-semibold text-slate-900 bg-white"
+            />
+          </div>
+          <div class="space-y-1">
+            <label for="kycModalLoginPassword" class="block text-[11px] font-extrabold text-[#0d2658] uppercase tracking-wider">Password</label>
+            <input
+              type="password"
+              id="kycModalLoginPassword"
+              name="password"
+              required
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#0d5bd9] focus:outline-none text-sm font-semibold text-slate-900 bg-white"
+            />
+          </div>
           <button
-            type="button"
-            id="kycLoginToDownloadLoginBtn"
-            onclick="window.__kycProceedFromDownloadAuthModal && window.__kycProceedFromDownloadAuthModal('login')"
-            class="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0d2658] hover:bg-[#15357a] text-white font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
+            type="submit"
+            id="kycModalLoginSubmitBtn"
+            class="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0d5bd9] to-[#0057ff] hover:brightness-105 text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
           >
             <i class="fa-solid fa-right-to-bracket"></i>
-            <span>Login</span>
+            <span id="kycModalLoginSubmitLabel">Login &amp; Continue</span>
           </button>
+        </form>
+
+        <!-- Modal Registration Form -->
+        <form id="kycModalRegisterForm" class="hidden space-y-3.5" onsubmit="return window.__kycSubmitModalRegister(event)">
+          <div id="kycModalRegisterErrorBox" role="alert" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-700"></div>
+          <div class="space-y-1">
+            <label for="kycModalRegisterEmail" class="block text-[11px] font-extrabold text-[#0d2658] uppercase tracking-wider">Email Address</label>
+            <input
+              type="email"
+              id="kycModalRegisterEmail"
+              name="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#0d5bd9] focus:outline-none text-sm font-semibold text-slate-900 bg-white"
+            />
+          </div>
+          <div class="space-y-1">
+            <label for="kycModalRegisterPassword" class="block text-[11px] font-extrabold text-[#0d2658] uppercase tracking-wider">Password</label>
+            <input
+              type="password"
+              id="kycModalRegisterPassword"
+              name="password"
+              required
+              minlength="8"
+              autocomplete="new-password"
+              placeholder="Min 8 chars, upper, lower &amp; number"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#0d5bd9] focus:outline-none text-sm font-semibold text-slate-900 bg-white"
+            />
+            <p class="text-[11px] font-medium text-slate-500">
+              Minimum 8 characters including uppercase, lowercase, and a number.
+            </p>
+          </div>
+          <div class="space-y-1">
+            <label for="kycModalRegisterConfirmPassword" class="block text-[11px] font-extrabold text-[#0d2658] uppercase tracking-wider">Confirm Password</label>
+            <input
+              type="password"
+              id="kycModalRegisterConfirmPassword"
+              name="confirmPassword"
+              required
+              minlength="8"
+              autocomplete="new-password"
+              placeholder="Re-enter your password"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 focus:border-[#0d5bd9] focus:outline-none text-sm font-semibold text-slate-900 bg-white"
+            />
+          </div>
           <button
-            type="button"
-            id="kycLoginToDownloadRegisterBtn"
-            onclick="window.__kycProceedFromDownloadAuthModal && window.__kycProceedFromDownloadAuthModal('register')"
-            class="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#16a34a] to-[#059669] hover:brightness-105 text-white font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition cursor-pointer"
+            type="submit"
+            id="kycModalRegisterSubmitBtn"
+            class="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#16a34a] to-[#059669] hover:brightness-105 text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 cursor-pointer"
           >
             <i class="fa-solid fa-user-plus"></i>
-            <span>Create Account</span>
+            <span id="kycModalRegisterSubmitLabel">Create Account &amp; Continue</span>
           </button>
-        </div>
+        </form>
       </div>
     </div>
   </div>
@@ -53544,6 +53859,33 @@ EPSOM</div>
       }
       window.closeKycLoginToDownloadModal = closeKycLoginToDownloadModal;
 
+      let _pendingReturnParamsAfterAuth = null;
+
+      window.__kycSwitchDownloadAuthTab = function(mode) {
+        const isRegister = mode === 'register';
+        const loginTab = document.getElementById('kycAuthModalTabLogin');
+        const regTab = document.getElementById('kycAuthModalTabRegister');
+        const loginForm = document.getElementById('kycModalLoginForm');
+        const regForm = document.getElementById('kycModalRegisterForm');
+        const loginErr = document.getElementById('kycModalLoginErrorBox');
+        const regErr = document.getElementById('kycModalRegisterErrorBox');
+        if (loginErr) { loginErr.textContent = ''; loginErr.classList.add('hidden'); }
+        if (regErr) { regErr.textContent = ''; regErr.classList.add('hidden'); }
+
+        if (loginTab) {
+          loginTab.className = !isRegister
+            ? 'min-h-[40px] rounded-xl bg-white text-[#0d2658] shadow-xs font-extrabold text-xs sm:text-sm transition cursor-pointer'
+            : 'min-h-[40px] rounded-xl text-slate-600 hover:text-[#0d2658] font-bold text-xs sm:text-sm transition cursor-pointer';
+        }
+        if (regTab) {
+          regTab.className = isRegister
+            ? 'min-h-[40px] rounded-xl bg-white text-[#0d2658] shadow-xs font-extrabold text-xs sm:text-sm transition cursor-pointer'
+            : 'min-h-[40px] rounded-xl text-slate-600 hover:text-[#0d2658] font-bold text-xs sm:text-sm transition cursor-pointer';
+        }
+        if (loginForm) loginForm.classList.toggle('hidden', isRegister);
+        if (regForm) regForm.classList.toggle('hidden', !isRegister);
+      };
+
       async function promptLoginForDocumentDownload(ctx) {
         const docSpec = (ctx && ctx.docSpec) || (typeof getActiveUnlockDocSpec === 'function' ? getActiveUnlockDocSpec(ctx && ctx.clickedBtn) : null) || {
           rawType: 'passport',
@@ -53551,6 +53893,9 @@ EPSOM</div>
           label: 'Passport',
           price: '10s SomPDF'
         };
+        if (ctx && ctx.pendingReturnParams) {
+          _pendingReturnParamsAfterAuth = ctx.pendingReturnParams;
+        }
         const countryKey =
           (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
           (typeof currentCountry === 'string' ? currentCountry : 'kenya');
@@ -53580,6 +53925,7 @@ EPSOM</div>
           fieldSnapshot,
           sideState,
           actionDescriptor,
+          isFreeBack: Boolean(ctx && ctx.isFreeBack),
           savedAt: Date.now()
         };
 
@@ -53637,18 +53983,23 @@ EPSOM</div>
           };
         }
 
-        // Open the "Login to Download" modal card
+        // Open the tabbed Login / Create Account modal card cleanly over the editor
         const modal = document.getElementById('kycLoginToDownloadModal');
         const badgeEl = document.getElementById('kycLoginToDownloadDocBadge');
         if (badgeEl) {
-          const isPrintIntent = Boolean(
-            actionDescriptor &&
-            actionDescriptor.type === 'print'
-          );
-          badgeEl.textContent = isPrintIntent
-            ? `🖨️ Print ${docSpec.label} (${docSpec.price} USD)`
-            : `📥 Download ${docSpec.label} (${docSpec.price} USD)`;
+          const isPrintIntent = Boolean(actionDescriptor && actionDescriptor.type === 'print');
+          const rawBtnText =
+            (ctx && ctx.clickedBtn && typeof ctx.clickedBtn.textContent === 'string'
+              ? ctx.clickedBtn.textContent
+              : '') || '';
+          const actionVerb = isPrintIntent
+            ? 'Print'
+            : /save\s*png/i.test(rawBtnText)
+              ? 'Save PNG'
+              : 'Download';
+          badgeEl.textContent = `${actionVerb} — ${docSpec.label}`;
         }
+        window.__kycSwitchDownloadAuthTab('login');
         if (modal) {
           modal.classList.remove('hidden');
           modal.classList.add('flex');
@@ -53659,111 +54010,269 @@ EPSOM</div>
       window.__kycPromptLoginForDocumentDownload = promptLoginForDocumentDownload;
 
       window.__kycProceedFromDownloadAuthModal = function(mode) {
-        closeKycLoginToDownloadModal();
-        const targetMode = mode === 'register' ? 'register' : 'login';
-        _customerAuthMode = targetMode;
-        syncCustomerNavigationAndAccountUI();
-        if (typeof window.openCustomerAuthPage === 'function') {
-          window.openCustomerAuthPage(targetMode);
-        }
+        window.__kycSwitchDownloadAuthTab(mode === 'register' ? 'register' : 'login');
       };
 
       async function continueToPendingPlanCheckoutIfPresent(authResponseData, triggerBtn) {
+        const pendingReturn = _pendingReturnParamsAfterAuth;
+        _pendingReturnParamsAfterAuth = null;
+        if (pendingReturn && pendingReturn.proofToken && typeof window.__kycRedeemSompdfReturnProof === 'function') {
+          closeKycLoginToDownloadModal();
+          syncCustomerNavigationAndAccountUI();
+          if (typeof workflowStep !== 'undefined' && workflowStep !== 'editor' && typeof restoreSavedEditorUiOnRefresh === 'function') {
+            restoreSavedEditorUiOnRefresh(true);
+          }
+          await window.__kycRedeemSompdfReturnProof(pendingReturn);
+          return true;
+        }
+
         const serverPlan =
           (authResponseData && authResponseData.pendingCheckoutPlan) || _pendingCheckoutPlan;
         const localDocCtx = _pendingDocumentDownloadContext;
+        const memContinuation = window.__kycPendingDownloadContinuation || null;
 
-        if ((!serverPlan || !serverPlan.productKey) && !localDocCtx) {
+        if ((!serverPlan || !serverPlan.productKey) && !localDocCtx && !memContinuation) {
           return false;
         }
 
-        const rawKey = (serverPlan && serverPlan.productKey) || (localDocCtx && localDocCtx.productKey) || '';
-        const isPricingPlan =
-          rawKey === 'oneTimeAccess' ||
-          rawKey === 'monthlyAccess' ||
-          (serverPlan &&
-            (serverPlan.productCode === 'ONE_TIME_ACCESS' || serverPlan.productCode === 'MONTHLY_ACCESS') &&
-            serverPlan.intentType !== 'document_download');
+        const rawKey =
+          (memContinuation && memContinuation.docSpec && memContinuation.docSpec.productKey) ||
+          (serverPlan && serverPlan.productKey) ||
+          (localDocCtx && localDocCtx.productKey) ||
+          '';
 
-        // Clear local pending plan & document download memory before continuing
         _pendingCheckoutPlan = null;
         _pendingPlanIntentToken = '';
         _pendingDocumentDownloadContext = null;
+        window.__kycPendingDownloadContinuation = null;
         closeKycLoginToDownloadModal();
         syncCustomerNavigationAndAccountUI();
 
-        if (!isPricingPlan) {
-          // Document download flow initiated before login/registration:
-          // 1. Restore the document editor and all entered fields
-          const resolvedCtxCountry =
-            (localDocCtx && localDocCtx.countryKey) ||
-            (serverPlan && serverPlan.countryKey) ||
-            (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
-            'kenya';
-          const resolvedCtxRawDoc =
-            (localDocCtx && localDocCtx.rawDocType) ||
-            (serverPlan && serverPlan.rawDocType) ||
-            'passport';
-          const docSpec =
-            (typeof getDocSpecByProductKey === 'function' && getDocSpecByProductKey(rawKey, resolvedCtxRawDoc, resolvedCtxCountry)) ||
-            (localDocCtx && {
-              rawType: localDocCtx.rawDocType || 'passport',
-              productKey: rawKey || 'passport',
-              label: localDocCtx.label || 'Passport',
-              price: localDocCtx.price || '10s SomPDF'
-            }) ||
-            (typeof getActiveUnlockDocSpec === 'function' ? getActiveUnlockDocSpec() : {
-              rawType: 'passport',
-              productKey: 'passport',
-              label: 'Passport',
-              price: '10s SomPDF'
-            });
+        const resolvedCtxCountry =
+          (localDocCtx && localDocCtx.countryKey) ||
+          (serverPlan && serverPlan.countryKey) ||
+          (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
+          'kenya';
+        const resolvedCtxRawDoc =
+          (localDocCtx && localDocCtx.rawDocType) ||
+          (serverPlan && serverPlan.rawDocType) ||
+          'passport';
+        const docSpec =
+          (memContinuation && memContinuation.docSpec) ||
+          (typeof getDocSpecByProductKey === 'function' && getDocSpecByProductKey(rawKey, resolvedCtxRawDoc, resolvedCtxCountry)) ||
+          (localDocCtx && {
+            rawType: localDocCtx.rawDocType || 'passport',
+            productKey: rawKey || 'passport',
+            label: localDocCtx.label || 'Passport',
+            price: localDocCtx.price || '10s SomPDF'
+          }) ||
+          (typeof getActiveUnlockDocSpec === 'function' ? getActiveUnlockDocSpec() : {
+            rawType: 'passport',
+            productKey: 'passport',
+            label: 'Passport',
+            price: '10s SomPDF'
+          });
 
-          const restorePayload = {
+        if (localDocCtx && localDocCtx.countryKey && typeof restoreEditorContextFromData === 'function') {
+          restoreEditorContextFromData({
             workflowStep: 'editor',
-            countryKey:
-              (localDocCtx && localDocCtx.countryKey) ||
-              (serverPlan && serverPlan.countryKey) ||
-              (typeof workflowSelectedCountry === 'string' && workflowSelectedCountry) ||
-              'kenya',
-            providerKey:
-              (localDocCtx && localDocCtx.providerKey) ||
-              (serverPlan && serverPlan.providerKey) ||
-              (typeof workflowActiveAccount === 'string' && workflowActiveAccount) ||
-              'paypal',
-            rawDocType:
-              (localDocCtx && localDocCtx.rawDocType) ||
-              (serverPlan && serverPlan.rawDocType) ||
-              docSpec.rawType ||
-              'passport',
-            fieldSnapshot: (localDocCtx && localDocCtx.fieldSnapshot) || {},
-            sideState: (localDocCtx && localDocCtx.sideState) || null
-          };
-
-          if (typeof restoreEditorContextFromData === 'function') {
-            restoreEditorContextFromData(restorePayload, false);
-          }
-
-          const descriptor = (localDocCtx && localDocCtx.actionDescriptor) || window.__kycLastSavePngActionDescriptor || null;
-          const restoredBtn =
-            (typeof findRestoredSavePngTriggerButton === 'function' && findRestoredSavePngTriggerButton(descriptor)) ||
-            triggerBtn;
-
-          if (typeof window.openSompdfUnlockModal === 'function') {
-            window.openSompdfUnlockModal(docSpec);
-            return true;
-          }
-          return false;
+            countryKey: localDocCtx.countryKey,
+            providerKey: localDocCtx.providerKey || 'paypal',
+            rawDocType: localDocCtx.rawDocType || docSpec.rawType || 'passport',
+            fieldSnapshot: localDocCtx.fieldSnapshot || {},
+            sideState: localDocCtx.sideState || null
+          }, false);
+        } else if (typeof workflowStep !== 'undefined' && workflowStep !== 'editor' && typeof restoreSavedEditorUiOnRefresh === 'function') {
+          restoreSavedEditorUiOnRefresh(false);
         }
 
+        const descriptor =
+          (memContinuation && memContinuation.actionDescriptor) ||
+          (localDocCtx && localDocCtx.actionDescriptor) ||
+          window.__kycLastSavePngActionDescriptor ||
+          null;
+        const restoredBtn =
+          (memContinuation && memContinuation.clickedBtn && document.contains(memContinuation.clickedBtn) ? memContinuation.clickedBtn : null) ||
+          (typeof findRestoredSavePngTriggerButton === 'function' && findRestoredSavePngTriggerButton(descriptor)) ||
+          triggerBtn;
+
+        const isFreeBack = Boolean(
+          (memContinuation && memContinuation.isFreeBack) ||
+          (localDocCtx && localDocCtx.isFreeBack)
+        );
+        if (isFreeBack && memContinuation && typeof memContinuation.callback === 'function') {
+          await memContinuation.callback();
+          return true;
+        }
+
+        // Check whether this authenticated user's session ALREADY has an active completed SomPDF unlock
+        let alreadyUnlocked = isCustomerPaidAccessVerifiedActive();
+        if (!alreadyUnlocked && typeof window.checkServerSompdfUnlockStatus === 'function') {
+          alreadyUnlocked = await window.checkServerSompdfUnlockStatus();
+        }
+        if (alreadyUnlocked) {
+          if (memContinuation && typeof memContinuation.callback === 'function' && typeof executeSompdfUnlockedCallback === 'function') {
+            await executeSompdfUnlockedCallback(memContinuation.callback, restoredBtn, docSpec.productKey);
+          }
+          return true;
+        }
+
+        // Automatically continue the SomPDF visit process and open SomPDF in a new tab
+        if (typeof window.autoStartSompdfVisitAfterAuth === 'function') {
+          await window.autoStartSompdfVisitAfterAuth(docSpec);
+          return true;
+        }
         if (typeof window.openSompdfUnlockModal === 'function') {
-          window.openSompdfUnlockModal(
-            typeof getActiveUnlockDocSpec === 'function' ? getActiveUnlockDocSpec(triggerBtn) : undefined
-          );
+          window.openSompdfUnlockModal(docSpec);
           return true;
         }
         return false;
       }
+
+      window.__kycSubmitModalLogin = async function(event) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        if (_customerAuthBusy) return false;
+
+        const emailInput = document.getElementById('kycModalLoginEmail');
+        const passwordInput = document.getElementById('kycModalLoginPassword');
+        const errorBox = document.getElementById('kycModalLoginErrorBox');
+        const submitBtn = document.getElementById('kycModalLoginSubmitBtn');
+        const submitLabel = document.getElementById('kycModalLoginSubmitLabel');
+
+        if (errorBox) {
+          errorBox.textContent = '';
+          errorBox.classList.add('hidden');
+        }
+
+        const email = emailInput ? String(emailInput.value || '').trim() : '';
+        const password = passwordInput ? String(passwordInput.value || '') : '';
+        if (!email || !password) {
+          if (errorBox) {
+            errorBox.textContent = 'Please enter your email address and password.';
+            errorBox.classList.remove('hidden');
+          }
+          return false;
+        }
+
+        _customerAuthBusy = true;
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = 'Signing in...';
+
+        try {
+          const { res, data } = await customerApiFetch('/api/customer/auth/login', {
+            method: 'POST',
+            body: {
+              email,
+              password,
+              customerVaultToken: _customerVaultToken || undefined,
+              planIntentToken: _pendingPlanIntentToken || '',
+              pendingPlan: _pendingCheckoutPlan ? _pendingCheckoutPlan.productKey : undefined
+            }
+          });
+          if (!res.ok || !data || data.ok !== true || data.authenticated !== true) {
+            if (errorBox) {
+              errorBox.textContent = (data && data.error) || 'Invalid email address or password.';
+              errorBox.classList.remove('hidden');
+            }
+            return false;
+          }
+          if (passwordInput) passwordInput.value = '';
+          _customerAuthMode = 'account';
+          applyServerCustomerAuthState(data);
+          await continueToPendingPlanCheckoutIfPresent(data, submitBtn);
+        } catch (err) {
+          if (errorBox) {
+            errorBox.textContent = 'Network error while signing in. Please try again.';
+            errorBox.classList.remove('hidden');
+          }
+        } finally {
+          _customerAuthBusy = false;
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitLabel) submitLabel.textContent = 'Login & Continue';
+          syncCustomerNavigationAndAccountUI();
+        }
+        return false;
+      };
+
+      window.__kycSubmitModalRegister = async function(event) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        if (_customerAuthBusy) return false;
+
+        const emailInput = document.getElementById('kycModalRegisterEmail');
+        const passwordInput = document.getElementById('kycModalRegisterPassword');
+        const confirmInput = document.getElementById('kycModalRegisterConfirmPassword');
+        const errorBox = document.getElementById('kycModalRegisterErrorBox');
+        const submitBtn = document.getElementById('kycModalRegisterSubmitBtn');
+        const submitLabel = document.getElementById('kycModalRegisterSubmitLabel');
+
+        if (errorBox) {
+          errorBox.textContent = '';
+          errorBox.classList.add('hidden');
+        }
+
+        const email = emailInput ? String(emailInput.value || '').trim() : '';
+        const password = passwordInput ? String(passwordInput.value || '') : '';
+        const confirmPassword = confirmInput ? String(confirmInput.value || '') : '';
+
+        if (!email || !password || !confirmPassword) {
+          if (errorBox) {
+            errorBox.textContent = 'Please complete all registration fields.';
+            errorBox.classList.remove('hidden');
+          }
+          return false;
+        }
+        if (password !== confirmPassword) {
+          if (errorBox) {
+            errorBox.textContent = 'Passwords do not match. Please re-enter your password.';
+            errorBox.classList.remove('hidden');
+          }
+          return false;
+        }
+
+        _customerAuthBusy = true;
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = 'Creating account...';
+
+        try {
+          const { res, data } = await customerApiFetch('/api/customer/auth/register', {
+            method: 'POST',
+            body: {
+              email,
+              password,
+              confirmPassword,
+              customerVaultToken: _customerVaultToken || undefined,
+              planIntentToken: _pendingPlanIntentToken || '',
+              pendingPlan: _pendingCheckoutPlan ? _pendingCheckoutPlan.productKey : undefined
+            }
+          });
+          if (!res.ok || !data || data.ok !== true || data.authenticated !== true) {
+            if (errorBox) {
+              errorBox.textContent = (data && data.error) || 'Could not create account. Please check your details.';
+              errorBox.classList.remove('hidden');
+            }
+            return false;
+          }
+          if (passwordInput) passwordInput.value = '';
+          if (confirmInput) confirmInput.value = '';
+          _customerAuthMode = 'account';
+          applyServerCustomerAuthState(data);
+          await continueToPendingPlanCheckoutIfPresent(data, submitBtn);
+        } catch (err) {
+          if (errorBox) {
+            errorBox.textContent = 'Network error while creating your account. Please try again.';
+            errorBox.classList.remove('hidden');
+          }
+        } finally {
+          _customerAuthBusy = false;
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitLabel) submitLabel.textContent = 'Create Account & Continue';
+          syncCustomerNavigationAndAccountUI();
+        }
+        return false;
+      };
+
+      let _customerAuthInitialCheckPromise = null;
+      let _customerAuthInitialResolved = false;
 
       async function refreshCustomerAuthStatus(showFeedbackToast) {
         try {
@@ -53786,9 +54295,27 @@ EPSOM</div>
           return false;
         } catch (err) {
           return false;
+        } finally {
+          _customerAuthInitialResolved = true;
         }
       }
       window.__kycRefreshCustomerAuthStatus = refreshCustomerAuthStatus;
+
+      window.__kycEnsureCustomerAuthChecked = async function() {
+        if (isCustomerAuthenticated()) return true;
+        if (!_customerAuthInitialCheckPromise) {
+          _customerAuthInitialCheckPromise = refreshCustomerAuthStatus(false);
+        }
+        if (!_customerAuthInitialResolved) {
+          try {
+            await Promise.race([
+              _customerAuthInitialCheckPromise,
+              new Promise((r) => setTimeout(r, 2500))
+            ]);
+          } catch (e) {}
+        }
+        return isCustomerAuthenticated();
+      };
 
       window.__kycSubmitCustomerLogin = async function(event) {
         if (event && typeof event.preventDefault === 'function') event.preventDefault();
@@ -53863,14 +54390,19 @@ EPSOM</div>
           _customerAuthMode = 'account';
           applyServerCustomerAuthState(data);
 
-          // Resume any pending document builder state requested before logging in.
-          if (planToResume && planToResume.productKey) {
+          // Resume any pending document builder state or SomPDF return verification requested before logging in.
+          if (
+            (planToResume && planToResume.productKey) ||
+            _pendingReturnParamsAfterAuth ||
+            _pendingDocumentDownloadContext ||
+            window.__kycPendingDownloadContinuation
+          ) {
             try {
-              await continueToPendingPlanCheckoutIfPresent(
+              const resumed = await continueToPendingPlanCheckoutIfPresent(
                 { pendingCheckoutPlan: planToResume },
                 submitBtn
               );
-              return false;
+              if (resumed) return false;
             } catch (resumeErr) {
               console.error('Post-login checkout continuation error:', resumeErr);
             }
@@ -53970,14 +54502,19 @@ EPSOM</div>
           _customerAuthMode = 'account';
           applyServerCustomerAuthState(data);
 
-          // Resume any pending document builder state requested before registering.
-          if (planToResume && planToResume.productKey) {
+          // Resume any pending document builder state or SomPDF return verification requested before registering.
+          if (
+            (planToResume && planToResume.productKey) ||
+            _pendingReturnParamsAfterAuth ||
+            _pendingDocumentDownloadContext ||
+            window.__kycPendingDownloadContinuation
+          ) {
             try {
-              await continueToPendingPlanCheckoutIfPresent(
+              const resumed = await continueToPendingPlanCheckoutIfPresent(
                 { pendingCheckoutPlan: planToResume },
                 submitBtn
               );
-              return false;
+              if (resumed) return false;
             } catch (resumeErr) {
               console.error('Post-registration checkout continuation error:', resumeErr);
             }
@@ -54023,10 +54560,10 @@ EPSOM</div>
       // Initialize customer auth status from server on page load
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
-          refreshCustomerAuthStatus(false);
+          _customerAuthInitialCheckPromise = refreshCustomerAuthStatus(false);
         });
       } else {
-        refreshCustomerAuthStatus(false);
+        _customerAuthInitialCheckPromise = refreshCustomerAuthStatus(false);
       }
     })();
   </script>
