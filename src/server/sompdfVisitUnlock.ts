@@ -8,7 +8,7 @@ export const SOMPDF_DESTINATION_URL = 'https://sompdf.com/';
 export const SOMPDF_REQUIRED_VISIT_SECONDS = 10;
 export const SOMPDF_REQUIRED_VISIT_MS = SOMPDF_REQUIRED_VISIT_SECONDS * 1000;
 export const VISIT_UNLOCK_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
-export const PENDING_VISIT_TTL_MS = 30 * 60 * 1000; // 30 minutes
+export const PENDING_VISIT_TTL_MS = 5 * 60 * 1000; // 5 minutes (short-lived single-use session)
 export const RETURN_PROOF_TTL_MS = 5 * 60 * 1000; // 5 minutes
 export const VISIT_UNLOCK_COOKIE_NAME = 'kyc_sompdf_visit_unlock';
 export const VISIT_SESSION_COOKIE_NAME = 'kyc_sompdf_session';
@@ -1004,6 +1004,14 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       const visitCheck = verifyVisitUnlockFromRequest(req, explicitToken);
 
       if (visitCheck.unlocked) {
+        const reqCookies = parseCookies(req.headers.cookie);
+        if (
+          visitCheck.unlockToken &&
+          visitCheck.sessionId &&
+          reqCookies[VISIT_UNLOCK_COOKIE_NAME] !== visitCheck.unlockToken
+        ) {
+          setUnlockCookie(res, visitCheck.unlockToken, visitCheck.sessionId, req);
+        }
         return res.status(200).json({
           ok: true,
           unlocked: true,
@@ -1136,9 +1144,7 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       const dest = new URL(SOMPDF_DESTINATION_URL);
       dest.searchParams.set('kyc_session', sessionId);
       dest.searchParams.set('kyc_visit', visitToken);
-      dest.searchParams.set('return_url', validatedReturnUrl);
       dest.searchParams.set('kyc_api', kycApiOrigin);
-      dest.searchParams.set('kyc_required', String(SOMPDF_REQUIRED_VISIT_SECONDS));
 
       return res.status(200).json({
         ok: true,
@@ -1452,211 +1458,70 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
       }
 
       const validatedReturnUrl = (stored && stored.returnUrl) || returnValidation.returnUrl;
-      const proofId = (stored && stored.proofId) || `PROOF-${crypto.randomUUID()}`;
-      if (stored) {
-        stored.proofId = proofId;
-        stored.finishedAtMs = stored.finishedAtMs || nowMs;
-      } else {
-        pendingVisits.set(verifiedVisit.vid, {
-          visitId: verifiedVisit.vid,
-          sessionId: verifiedVisit.sid,
-          customerId: verifiedVisit.cid || null,
-          startedAtMs: verifiedVisit.iat,
-          expiresAtMs: verifiedVisit.exp,
-          returnUrl: validatedReturnUrl,
-          sompdfArrivedAtMs: arrivedAtMs,
-          finishedAtMs: nowMs,
-          redeemedAtMs: null,
-          proofId,
-          countryKey: verifiedVisit.ctry || null,
-          docType: verifiedVisit.doc || null,
-          productKey: verifiedVisit.pk || null,
-          status: 'VISIT_STARTED',
-          completedAtMs: null,
-        });
-      }
-      saveToDisk();
-
-      const returnProofToken = signReturnProofToken({
-        rid: proofId,
-        vid: verifiedVisit.vid,
-        sid: verifiedVisit.sid,
-        cid: (stored && stored.customerId) || verifiedVisit.cid || null,
-        iat: nowMs,
-        exp: nowMs + RETURN_PROOF_TTL_MS,
-        ret: validatedReturnUrl,
-        ctry: verifiedVisit.ctry || null,
-        doc: verifiedVisit.doc || null,
-        pk: verifiedVisit.pk || null,
-      });
-
-      const returnTarget = new URL(validatedReturnUrl);
-      returnTarget.searchParams.set('kyc_return_session', verifiedVisit.sid);
-      returnTarget.searchParams.set('kyc_proof', returnProofToken);
-
-      return res.status(200).json({
-        ok: true,
-        completed: true,
-        visitId: verifiedVisit.vid,
-        sessionId: verifiedVisit.sid,
-        returnProofToken,
-        validatedReturnUrl,
-        returnRedirectUrl: returnTarget.toString(),
-        message: 'Countdown complete! Click Return to KYC Verification to unlock your download.',
-      });
-    });
-
-    router.post('/redeem-return', (req: Request, res: Response) => {
-      if (isUntrustedCrossOriginMutation(req)) {
-        return res.status(403).json({
-          ok: false,
-          unlocked: false,
-          error: 'Cross-origin return redemption rejected.',
-        });
-      }
-      cleanupExpired();
-
-      const body =
-        req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
-      const verifiedProof = verifyReturnProofToken(body.returnProofToken);
-      if (!verifiedProof) {
-        return res.status(400).json({
-          ok: false,
-          unlocked: false,
-          error: 'Invalid or missing SomPDF return verification token.',
-        });
-      }
-
-      const nowMs = now();
-      if (verifiedProof.exp <= nowMs) {
-        return res.status(400).json({
-          ok: false,
-          unlocked: false,
-          expired: true,
-          error: 'Your SomPDF return verification link expired. Please start a fresh 10-second SomPDF visit.',
-        });
-      }
-
-      const reqSessionId = extractSessionId(req, body);
-      if (reqSessionId && reqSessionId !== verifiedProof.sid) {
-        return res.status(403).json({
-          ok: false,
-          unlocked: false,
-          error: 'Return session identifier does not match your active browser session.',
-        });
-      }
-
-      const authCustomer = deps.resolveAuthenticatedCustomer?.(req);
-      const proofCustomerId = verifiedProof.cid || null;
-      if (deps.resolveAuthenticatedCustomer && proofCustomerId) {
-        if (!authCustomer?.authenticated || !authCustomer.customer) {
-          return res.status(401).json({
-            ok: false,
-            authRequired: true,
-            unlocked: false,
-            error: 'Please log in to complete your SomPDF return verification.',
-          });
-        }
-        if (authCustomer.customer.customerId !== proofCustomerId) {
-          return res.status(403).json({
-            ok: false,
-            unlocked: false,
-            error: 'This SomPDF return token belongs to a different user account.',
-          });
-        }
-      }
-      const customerId = (authCustomer?.customer?.customerId || proofCustomerId || null);
-
-      if (redeemedVisitIds.has(verifiedProof.vid)) {
-        return res.status(400).json({
-          ok: false,
-          unlocked: false,
-          reused: true,
-          error: 'This SomPDF return session was already used and cannot be reused.',
-        });
-      }
-
-      const stored = pendingVisits.get(verifiedProof.vid);
-      if (stored) {
-        if (stored.redeemedAtMs !== null) {
-          return res.status(400).json({
-            ok: false,
-            unlocked: false,
-            reused: true,
-            error: 'This SomPDF return session was already redeemed.',
-          });
-        }
-        if (stored.status === 'EXPIRED') {
-          return res.status(400).json({
-            ok: false,
-            unlocked: false,
-            expired: true,
-            error: 'This SomPDF return session expired.',
-          });
-        }
-      }
-
+      const resolvedCustomerId = (stored && stored.customerId) || verifiedVisit.cid || null;
       const unlockId = `UNLOCK-${crypto.randomUUID()}`;
+      const startedAtMs = stored ? stored.startedAtMs : verifiedVisit.iat;
       const unlockRecord: SessionVisitUnlockRecord = {
         unlockId,
-        visitId: verifiedProof.vid,
-        sessionId: verifiedProof.sid,
-        customerId,
-        startedAtMs: stored ? stored.startedAtMs : verifiedProof.iat - SOMPDF_REQUIRED_VISIT_MS,
+        visitId: verifiedVisit.vid,
+        sessionId: verifiedVisit.sid,
+        customerId: resolvedCustomerId,
+        startedAtMs,
         completedAtMs: nowMs,
         expiresAtMs: nowMs + VISIT_UNLOCK_SESSION_TTL_MS,
         destinationUrl: SOMPDF_DESTINATION_URL,
       };
 
-      redeemedVisitIds.add(verifiedProof.vid);
-      unlockedSessions.set(verifiedProof.sid, unlockRecord);
-      if (customerId) {
-        unlockedByCustomerId.set(customerId, unlockRecord);
+      // Automatically unlock the verified session & customer on the server immediately (single-use)
+      redeemedVisitIds.add(verifiedVisit.vid);
+      unlockedSessions.set(verifiedVisit.sid, unlockRecord);
+      if (resolvedCustomerId) {
+        unlockedByCustomerId.set(resolvedCustomerId, unlockRecord);
       }
+
       if (stored) {
         stored.status = 'UNLOCKED';
+        stored.finishedAtMs = nowMs;
         stored.completedAtMs = nowMs;
         stored.redeemedAtMs = nowMs;
       } else {
-        pendingVisits.set(verifiedProof.vid, {
-          visitId: verifiedProof.vid,
-          sessionId: verifiedProof.sid,
-          customerId,
-          startedAtMs: unlockRecord.startedAtMs,
-          expiresAtMs: verifiedProof.exp,
-          returnUrl: verifiedProof.ret,
-          sompdfArrivedAtMs: unlockRecord.startedAtMs,
-          finishedAtMs: verifiedProof.iat,
+        pendingVisits.set(verifiedVisit.vid, {
+          visitId: verifiedVisit.vid,
+          sessionId: verifiedVisit.sid,
+          customerId: resolvedCustomerId,
+          startedAtMs,
+          expiresAtMs: verifiedVisit.exp,
+          returnUrl: validatedReturnUrl,
+          sompdfArrivedAtMs: arrivedAtMs,
+          finishedAtMs: nowMs,
           redeemedAtMs: nowMs,
-          proofId: verifiedProof.rid,
-          countryKey: verifiedProof.ctry || null,
-          docType: verifiedProof.doc || null,
-          productKey: verifiedProof.pk || null,
+          proofId: unlockId,
+          countryKey: verifiedVisit.ctry || null,
+          docType: verifiedVisit.doc || null,
+          productKey: verifiedVisit.pk || null,
           status: 'UNLOCKED',
           completedAtMs: nowMs,
         });
       }
       saveToDisk();
 
-      const unlockToken = signUnlockToken(unlockRecord);
-      setUnlockCookie(res, unlockToken, verifiedProof.sid, req);
-
       return res.status(200).json({
         ok: true,
+        completed: true,
         unlocked: true,
-        message: 'Visit requirement completed! Your download is now unlocked.',
         unlockId,
-        visitId: verifiedProof.vid,
-        sessionId: verifiedProof.sid,
-        customerId,
-        unlockToken,
-        countryKey: (stored && stored.countryKey) || verifiedProof.ctry || null,
-        docType: (stored && stored.docType) || verifiedProof.doc || null,
-        productKey: (stored && stored.productKey) || verifiedProof.pk || null,
-        destinationUrl: SOMPDF_DESTINATION_URL,
-        completedAt: new Date(nowMs).toISOString(),
-        expiresAt: new Date(unlockRecord.expiresAtMs).toISOString(),
+        visitId: verifiedVisit.vid,
+        sessionId: verifiedVisit.sid,
         expiresAtMs: unlockRecord.expiresAtMs,
+        message: 'SomPDF visit verified! Your KYCApproved document actions are now unlocked.',
+      });
+    });
+
+    router.post('/redeem-return', (_req: Request, res: Response) => {
+      return res.status(410).json({
+        ok: false,
+        unlocked: false,
+        error: 'Return-URL proof redemption has been replaced by automatic server verification.',
       });
     });
 
@@ -1728,6 +1593,15 @@ export function createSompdfVisitUnlockService(deps: SompdfVisitUnlockServiceDep
             storedPending.redeemedAtMs !== null
               ? 'This SomPDF visit session has already been used.'
               : 'This SomPDF visit session expired.',
+        });
+      }
+
+      // Never trust a client-only timer on KYCApproved without server-confirmed SomPDF notification
+      if (!storedPending || storedPending.sompdfArrivedAtMs === null || storedPending.finishedAtMs === null) {
+        return res.status(403).json({
+          ok: false,
+          unlocked: false,
+          error: 'SomPDF has not confirmed your 10-second visit yet. Keep SomPDF open until the 10s countdown finishes.',
         });
       }
 
