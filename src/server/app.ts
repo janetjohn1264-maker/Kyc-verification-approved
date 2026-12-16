@@ -1,7 +1,12 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import dotenv from 'dotenv';
 
-import { createSifaloPaymentService, type SifaloPaymentServiceDeps } from './sifaloPayments.js';
+import {
+  createSompdfVisitUnlockService,
+  SOMPDF_DESTINATION_URL,
+  SOMPDF_REQUIRED_VISIT_SECONDS,
+  type SompdfVisitUnlockServiceDeps,
+} from './sompdfVisitUnlock.js';
 import { KycAdminService } from './adminService.js';
 import { KycCustomerService } from './customerService.js';
 
@@ -9,7 +14,7 @@ if (!process.env.VERCEL) {
   dotenv.config();
 }
 
-export interface ApiAppDeps extends SifaloPaymentServiceDeps {
+export interface ApiAppDeps extends SompdfVisitUnlockServiceDeps {
   adminPersistencePath?: string;
   customerPersistencePath?: string;
 }
@@ -20,21 +25,16 @@ export function createApiApp(deps: ApiAppDeps = {}) {
   app.set('etag', false);
 
   const kycCustomerService = new KycCustomerService(deps.customerPersistencePath, deps.now);
-  const sifaloPaymentService = createSifaloPaymentService({
+  const sompdfVisitService = createSompdfVisitUnlockService({
     ...deps,
-    resolveAuthenticatedCustomerId: (req) => kycCustomerService.resolveAuthenticatedCustomerId(req),
-    onVerifiedCustomerAccessOrder: (order, fallbackCustomerId, req, res) =>
-      kycCustomerService.grantVerifiedSifaloOrderToCustomer(order, fallbackCustomerId, req, res),
-    onRevokedCustomerAccessOrder: (orderId, reason) =>
-      kycCustomerService.revokeSifaloOrderEntitlement(orderId, reason),
     evaluateCustomerPaidAccess: (req) => kycCustomerService.evaluateCustomerPaidAccess(req),
   });
   const kycAdminService = new KycAdminService(
-    sifaloPaymentService,
+    sompdfVisitService,
     deps.adminPersistencePath,
     kycCustomerService
   );
-  app.locals.sifaloPaymentService = sifaloPaymentService;
+  app.locals.sompdfVisitService = sompdfVisitService;
   app.locals.kycAdminService = kycAdminService;
   app.locals.kycCustomerService = kycCustomerService;
 
@@ -48,9 +48,7 @@ export function createApiApp(deps: ApiAppDeps = {}) {
         req.url.startsWith('/preview-protection') ||
         req.url.startsWith('/admin') ||
         req.url.startsWith('/customer') ||
-        req.url.startsWith('/webhooks/sifalo') ||
-        req.url.startsWith('/sifalo/webhook') ||
-        req.url.startsWith('/payments/sifalo'))
+        req.url.startsWith('/visit-unlock'))
     ) {
       req.url = `/api${req.url}`;
     }
@@ -73,7 +71,7 @@ export function createApiApp(deps: ApiAppDeps = {}) {
     );
     res.setHeader(
       'Access-Control-Allow-Headers',
-      'Content-Type, Accept, Authorization, Cache-Control, Pragma, X-Kyc-Customer-Request, X-Kyc-Customer-Token, X-Kyc-Customer-Vault, X-Kyc-Plan-Intent, X-Kyc-Admin-Request, X-Kyc-Session-Id'
+      'Content-Type, Accept, Authorization, Cache-Control, Pragma, X-Kyc-Customer-Request, X-Kyc-Customer-Token, X-Kyc-Customer-Vault, X-Kyc-Plan-Intent, X-Kyc-Admin-Request, X-Kyc-Session-Id, X-Kyc-Visit-Request, X-Kyc-Visit-Unlock-Token'
     );
 
     if (req.method === 'OPTIONS') {
@@ -128,7 +126,7 @@ export function createApiApp(deps: ApiAppDeps = {}) {
   app.use(express.json({ limit: '15mb', verify: captureRawBody }));
   app.use(express.urlencoded({ extended: true, limit: '15mb', verify: captureRawBody }));
 
-  // Prevent browser or CDN edge caching of dynamic payment/health status
+  // Prevent browser or CDN edge caching of dynamic unlock/health status
   app.use((_req: Request, res: Response, next: NextFunction) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
@@ -137,45 +135,32 @@ export function createApiApp(deps: ApiAppDeps = {}) {
   });
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    const diagnostics = sifaloPaymentService.getDiagnostics();
-    const configured = diagnostics.SIFALO_API_USER_PRESENT && diagnostics.SIFALO_API_KEY_PRESENT;
     return res.status(200).json({
       ok: true,
       status: 'healthy',
-      configured,
-      diagnostics: {
-        SIFALO_API_USER_PRESENT: diagnostics.SIFALO_API_USER_PRESENT,
-        SIFALO_API_KEY_PRESENT: diagnostics.SIFALO_API_KEY_PRESENT,
-        SIFALO_WEBHOOK_SECRET_PRESENT: diagnostics.SIFALO_WEBHOOK_SECRET_PRESENT,
-        SIFALO_ENV: diagnostics.SIFALO_ENV,
-        APP_BASE_URL_PRESENT: diagnostics.APP_BASE_URL_PRESENT,
-        VERCEL_ENV: diagnostics.VERCEL_ENV,
-        checkoutHostname: diagnostics.checkoutHostname,
-        gatewayHostname: diagnostics.gatewayHostname,
+      configured: true,
+      unlockSystem: {
+        mode: 'sompdf_visit_to_unlock',
+        destinationUrl: SOMPDF_DESTINATION_URL,
+        requiredSeconds: SOMPDF_REQUIRED_VISIT_SECONDS,
       },
       service: 'kycapproved-api',
       timestamp: new Date().toISOString(),
       endpoints: {
         health: '/api/health',
         catalog: '/api/catalog',
+        visitUnlockStatus: '/api/visit-unlock/status',
+        visitUnlockStart: '/api/visit-unlock/start',
+        visitUnlockComplete: '/api/visit-unlock/complete',
         previewProtectionConfig: '/api/preview-protection/config',
         previewProtectionVerify: '/api/preview-protection/verify-access',
         adminAuthStatus: '/api/admin/auth/status',
         customerAuthStatus: '/api/customer/auth/status',
-        sifaloConfig: '/api/payments/sifalo/config',
-        sifaloDiagnostics: '/api/payments/sifalo/diagnostics',
-        sifaloWebhook: '/api/webhooks/sifalo',
-        sifaloWebhookAlias: '/api/sifalo/webhook',
-        sifaloCreateCheckout: '/api/payments/sifalo/create-checkout',
-        sifaloVerifyOrder: '/api/payments/sifalo/verify-order',
-        sifaloAuthorizeUnlock: '/api/payments/sifalo/authorize-unlock',
       },
     });
   });
 
-  app.post('/api/webhooks/sifalo', sifaloPaymentService.handleWebhook);
-  app.post('/api/sifalo/webhook', sifaloPaymentService.handleWebhook);
-  app.use('/api/payments/sifalo', sifaloPaymentService.createRouter());
+  app.use('/api/visit-unlock', sompdfVisitService.createRouter());
   app.use('/api/catalog', kycAdminService.createPublicCatalogRouter());
   app.use('/api/preview-protection', kycAdminService.createPreviewProtectionRouter());
   app.use('/api/admin', kycAdminService.createAdminRouter());

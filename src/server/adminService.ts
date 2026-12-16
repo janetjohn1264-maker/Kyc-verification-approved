@@ -4,13 +4,10 @@ import os from 'os';
 import path from 'path';
 import express, { Request, Response, NextFunction } from 'express';
 import {
-  areEquivalentUnlockProducts,
-  createSifaloPaymentService,
+  type SompdfVisitUnlockService,
   type UnlockProductKey,
-} from './sifaloPayments.js';
+} from './sompdfVisitUnlock.js';
 import type { KycCustomerService } from './customerService.js';
-
-export type SifaloPaymentService = ReturnType<typeof createSifaloPaymentService>;
 
 export type DocTypeKey =
   | 'passport'
@@ -538,7 +535,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'passport',
       name: 'Passport',
       categoryLabel: 'Biometric e-Passport (ICAO Doc 9303)',
-      priceUsd: '2.00',
+      priceUsd: '0.00',
       description: 'Official machine-readable biometric passport data page & full spread specimen.',
       icon: 'fa-solid fa-passport',
       enabled: true,
@@ -550,7 +547,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'nationalIdentity',
       name: 'National Identity Card',
       categoryLabel: 'Government National ID Card',
-      priceUsd: '1.00',
+      priceUsd: '0.00',
       description: 'Polycarbonate dual-sided national identity card with MRZ & biometric chip.',
       icon: 'fa-solid fa-id-card',
       enabled: true,
@@ -562,7 +559,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'nationalIdentity',
       name: 'Kenya National Identity Card',
       categoryLabel: 'Kenya Maisha Namba National ID Card',
-      priceUsd: '1.00',
+      priceUsd: '0.00',
       description: 'Republic of Kenya Maisha Namba dual-sided smart National Identity Card.',
       icon: 'fa-solid fa-id-card',
       enabled: true,
@@ -574,7 +571,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'driverLicense',
       name: 'Driver License',
       categoryLabel: "Government-Issued Driver's License",
-      priceUsd: '0.50',
+      priceUsd: '0.00',
       description: 'Official photocard driver licence specimen for identity & vehicle verification.',
       icon: 'fa-solid fa-id-badge',
       enabled: true,
@@ -586,7 +583,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'proofOfAddress',
       name: 'Proof of Address',
       categoryLabel: 'Utility Bill & Residential Address Verification',
-      priceUsd: '0.50',
+      priceUsd: '0.00',
       description: 'Utility electricity bill & residential proof of address verification document.',
       icon: 'fa-solid fa-bolt',
       enabled: true,
@@ -598,7 +595,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'proofOfAccount',
       name: 'Proof of Account',
       categoryLabel: 'Proof of Address & Account Confirmation',
-      priceUsd: '0.50',
+      priceUsd: '0.00',
       description: 'Official financial institution account confirmation & proof of address statement.',
       icon: 'fa-solid fa-file-invoice-dollar',
       enabled: true,
@@ -609,9 +606,9 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       docType: 'somalicertificate',
       productKey: 'somaliCertificate',
       name: 'Certificates',
-      categoryLabel: 'High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)',
-      priceUsd: '2.00',
-      description: 'Unified Certificates hub: High School Secondary Education Certificate (Front $2.00 / Back FREE), NIRA Certificate of Identity ($0.50 standalone) & PEFA Certificate ($2.00).',
+      categoryLabel: 'High School Certificate, NIRA Certificate & PEFA Certificate',
+      priceUsd: '0.00',
+      description: 'Unified Certificates hub: High School Secondary Education Certificate, NIRA Certificate of Identity & PEFA Certificate (Back side is FREE).',
       icon: 'fa-solid fa-certificate',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.somalicertificate },
@@ -622,8 +619,8 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'niraCertificate',
       name: 'NIRA Certificate',
       categoryLabel: 'NIRA Certificate of Identity (Shahaadada Aqoonsiga)',
-      priceUsd: '0.50',
-      description: 'Federal Republic of Somalia NIRA Certificate of Identity ($0.50 USD · standalone NIRA pricing inside the Certificates hub).',
+      priceUsd: '0.00',
+      description: 'Federal Republic of Somalia NIRA Certificate of Identity (SomPDF Visit-to-Unlock).',
       icon: 'fa-solid fa-file-shield',
       enabled: true,
       previewProtectedArea: { ...DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.niracertificate },
@@ -634,7 +631,7 @@ function createDefaultDocuments(nowIso: string): AdminDocumentTypeConfig[] {
       productKey: 'certificateCard',
       name: 'Certificate Card',
       categoryLabel: 'Official Verification & Qualification Certificate Card',
-      priceUsd: '2.00',
+      priceUsd: '0.00',
       description: 'Official verification & qualification certificate card (included inside the unified Certificates category).',
       icon: 'fa-solid fa-award',
       enabled: true,
@@ -1164,7 +1161,7 @@ export function toPublicAdminUser(user: AdminUserRecord): PublicAdminUserView {
 }
 
 export class KycAdminService {
-  private readonly sifaloService: SifaloPaymentService;
+  private readonly visitUnlockService: SompdfVisitUnlockService;
   private readonly customerService?: KycCustomerService;
   private readonly persistencePath: string;
   private state: PersistedAdminState;
@@ -1173,11 +1170,11 @@ export class KycAdminService {
   private readonly loginFailuresByIp = new Map<string, { count: number; windowStartMs: number }>();
 
   constructor(
-    sifaloService: SifaloPaymentService,
+    visitUnlockService: SompdfVisitUnlockService,
     customPersistencePath?: string,
     customerService?: KycCustomerService
   ) {
-    this.sifaloService = sifaloService;
+    this.visitUnlockService = visitUnlockService;
     this.customerService = customerService;
     this.persistencePath = customPersistencePath || this.resolvePersistencePath();
     this.state = this.loadOrInitializeState();
@@ -1221,17 +1218,6 @@ export class KycAdminService {
               persistedDocMap.set(defDoc.docType, defDoc);
             }
           }
-          const authoritativeDocPriceMap: Record<string, string> = {
-            passport: '2.00',
-            idcard: '1.00',
-            nationalid: '1.00',
-            driverlicense: '0.50',
-            refugeecard: '0.50',
-            proofofaccount: '0.50',
-            somalicertificate: '2.00',
-            niracertificate: '0.50',
-            certificatecard: '2.00',
-          };
           const normalizedDocs = Array.from(persistedDocMap.values()).map((doc) => {
             const isCertDoc =
               doc.docType === 'somalicertificate' ||
@@ -1242,15 +1228,15 @@ export class KycAdminService {
               name: doc.docType === 'somalicertificate' ? 'Certificates' : doc.name,
               categoryLabel:
                 doc.docType === 'somalicertificate'
-                  ? 'High School Certificate (Front $2.00 / Back FREE), NIRA Certificate ($0.50) & PEFA Certificate ($2.00)'
+                  ? 'High School Certificate, NIRA Certificate & PEFA Certificate'
                   : doc.categoryLabel,
               description:
                 doc.docType === 'somalicertificate'
-                  ? 'Unified Certificates hub: High School Secondary Education Certificate (Front $2.00 / Back FREE), NIRA Certificate of Identity ($0.50 standalone) & PEFA Certificate ($2.00).'
+                  ? 'Unified Certificates hub: High School Secondary Education Certificate, NIRA Certificate of Identity & PEFA Certificate (Back side is FREE).'
                   : doc.docType === 'niracertificate'
-                  ? 'Federal Republic of Somalia NIRA Certificate of Identity ($0.50 USD · standalone NIRA pricing inside the Certificates hub).'
+                  ? 'Federal Republic of Somalia NIRA Certificate of Identity (SomPDF Visit-to-Unlock).'
                   : doc.description,
-              priceUsd: authoritativeDocPriceMap[doc.docType] || doc.priceUsd,
+              priceUsd: '0.00',
               previewProtectedArea: isCertDoc
                 ? { ...(DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA[doc.docType] || DOC_TYPE_DEFAULT_PREVIEW_PROTECTED_AREA.somalicertificate) }
                 : doc.previewProtectedArea &&
@@ -1803,7 +1789,7 @@ export class KycAdminService {
   ): {
     fullDocumentAuthorized: boolean;
     previewMode: 'FULL_UNRESTRICTED' | 'PROTECTED_PREVIEW_ONLY';
-    authorizationSource: 'sifalo_verified_payment' | 'admin_test_mode' | 'none';
+    authorizationSource: 'sompdf_verified_visit' | 'admin_test_mode' | 'customer_account' | 'none';
     orderId: string | null;
     productKey: UnlockProductKey;
     docType: DocTypeKey;
@@ -1821,40 +1807,21 @@ export class KycAdminService {
         ? requestedProductRaw
         : resolvedSpec.productKey;
 
-    // 1. Check authoritative server-verified Sifalo payment unlockToken (non-consuming check)
-    const rawUnlockToken = sanitizeText(params.unlockToken, 600);
-    if (rawUnlockToken) {
-      const verifiedPayload = this.sifaloService._internal.verifyUnlockTokenString(rawUnlockToken);
-      if (
-        verifiedPayload &&
-        areEquivalentUnlockProducts(verifiedPayload.productKey, expectedProductKey)
-      ) {
-        const lifecycle = this.sifaloService.inspectAuthorizationLifecycle(verifiedPayload.orderId);
-        const ord = this.sifaloService._internal.orders.get(verifiedPayload.orderId);
-        if (
-          lifecycle.currentlyValid &&
-          lifecycle.status === 'AUTHORIZED' &&
-          ord &&
-          ord.status === 'PAID' &&
-          !ord.revokedAt &&
-          !ord.unlockConsumedAt &&
-          ord.unlockTokenId === verifiedPayload.tid &&
-          ord.unlockTokenExpiresAt &&
-          ord.unlockTokenExpiresAt > Date.now()
-        ) {
-          return {
-            fullDocumentAuthorized: true,
-            previewMode: 'FULL_UNRESTRICTED',
-            authorizationSource: 'sifalo_verified_payment',
-            orderId: ord.orderId,
-            productKey: expectedProductKey,
-            docType: resolvedSpec.docType,
-            templateId: resolvedSpec.templateId,
-            expiresAt: ord.unlockTokenExpiresAt,
-            previewProtectedArea: resolvedSpec.previewProtectedArea,
-          };
-        }
-      }
+    // 1. Check authoritative server-verified SomPDF visit unlock (cookie, header, or explicit unlockToken)
+    const rawUnlockToken = sanitizeText(params.unlockToken, 900);
+    const visitCheck = this.visitUnlockService.verifyVisitUnlockFromRequest(req, rawUnlockToken);
+    if (visitCheck.unlocked) {
+      return {
+        fullDocumentAuthorized: true,
+        previewMode: 'FULL_UNRESTRICTED',
+        authorizationSource: 'sompdf_verified_visit',
+        orderId: visitCheck.visitId,
+        productKey: expectedProductKey,
+        docType: resolvedSpec.docType,
+        templateId: resolvedSpec.templateId,
+        expiresAt: visitCheck.expiresAtMs,
+        previewProtectedArea: resolvedSpec.previewProtectedArea,
+      };
     }
 
     // 2. Check authoritative server-side Admin Test Mode session & permission
@@ -1879,14 +1846,14 @@ export class KycAdminService {
       };
     }
 
-    // 3. Check authoritative server-side authenticated Customer Paid Access (One-Time or non-expired Monthly)
+    // 3. Check authoritative server-side authenticated Customer account entitlement (if present)
     if (this.customerService) {
       const custAccess = this.customerService.evaluateCustomerPaidAccess(req);
       if (custAccess.authorized) {
         return {
           fullDocumentAuthorized: true,
           previewMode: 'FULL_UNRESTRICTED',
-          authorizationSource: 'sifalo_verified_payment',
+          authorizationSource: 'customer_account',
           orderId: custAccess.orderId,
           productKey: expectedProductKey,
           docType: resolvedSpec.docType,
@@ -1932,7 +1899,7 @@ export class KycAdminService {
         ok: true,
         watermarkText: '',
         maskTitle: '',
-        maskMessage: 'Complete the payment to get full document.',
+        maskMessage: 'Visit SomPDF for 10 seconds to get full document.',
         documentProtectedAreas,
         templateProtectedAreas: { ...TEMPLATE_PREVIEW_PROTECTION_CONFIG },
       });
@@ -1994,7 +1961,7 @@ export class KycAdminService {
   <text x="52" y="140" fill="#64748b" font-family="Inter, Arial, sans-serif" font-size="13">Top document section is visible for live verification. Lower ${pct}% verification zone is withheld on server.</text>
   <rect x="0" y="${Math.round((visibleHeight / 100) * 500)}" width="800" height="${Math.round((pct / 100) * 500)}" fill="url(#maskGrad)"/>
   <line x1="0" y1="${Math.round((visibleHeight / 100) * 500)}" x2="800" y2="${Math.round((visibleHeight / 100) * 500)}" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.65"/>
-  <text x="400" y="${Math.round((visibleHeight / 100) * 500) + Math.round(((pct / 100) * 500) / 2) + 5}" text-anchor="middle" fill="#f8fafc" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700">Complete the payment to get full document.</text>
+  <text x="400" y="${Math.round((visibleHeight / 100) * 500) + Math.round(((pct / 100) * 500) / 2) + 5}" text-anchor="middle" fill="#f8fafc" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700">Visit SomPDF for 10 seconds to get full document.</text>
 </svg>`;
         res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
         return res.status(200).send(svg);
@@ -2430,7 +2397,7 @@ export class KycAdminService {
           (acc, c) => acc + (c.enabled ? c.enabledDocs.length : 0),
           0
         );
-        const unlockAuditSummary = this.sifaloService.getUnlockAuditSummary();
+        const unlockAuditSummary = this.visitUnlockService.getUnlockAuditSummary();
         const visibleAuditLogs = ctx.permissions.has('audit.view')
           ? this.getAuditLogsForContext(ctx)
           : [];
@@ -3071,7 +3038,7 @@ export class KycAdminService {
       }
     );
 
-    // Issues a short-lived, single-action admin test authorization token (never touches Sifalo payment state)
+    // Issues a short-lived, single-action admin test authorization token (independent of SomPDF visit unlock state)
     router.post(
       '/test-mode/authorize-action',
       requirePermission(['png_test.use', 'download_test.use'], 'any'),

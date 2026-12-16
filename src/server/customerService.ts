@@ -7,9 +7,8 @@ import {
   AUTHORITATIVE_PRODUCT_PRICING,
   normalizeDocTypeToProductKey,
   resolveAuthoritativeDisplayLabel,
-  type SifaloOrderRecord,
   type UnlockProductKey,
-} from './sifaloPayments.js';
+} from './sompdfVisitUnlock.js';
 
 export type CustomerPlanStatus = 'INACTIVE' | 'ACTIVE' | 'EXPIRED' | 'REVOKED';
 
@@ -153,9 +152,6 @@ const EPHEMERAL_CUSTOMER_SIGNING_SECRET = crypto.randomBytes(32).toString('hex')
 function getCustomerSigningSecret(): Buffer {
   const seed = (
     process.env.KYC_CUSTOMER_SECRET ||
-    process.env.SIFALO_WEBHOOK_SECRET ||
-    process.env.SIFALO_API_KEY ||
-    process.env.SIFALO_API_USER ||
     EPHEMERAL_CUSTOMER_SIGNING_SECRET
   ).trim();
   return crypto.createHash('sha256').update(`kycapproved:customer-auth:${seed}`).digest();
@@ -247,7 +243,7 @@ function buildAuthoritativePendingPlanView(
     amountCents: spec.amountCents,
     amountUsd: spec.amountUsdString,
     formattedPrice: spec.formattedPrice,
-    displayPrice: isPlan ? (isMonthly ? '$9.80/month' : '$20.00') : spec.formattedPrice,
+    displayPrice: spec.formattedPrice,
     currency: 'USD',
     countryKey: resolvedCountryKey,
     providerKey: resolvedProviderKey,
@@ -805,9 +801,9 @@ export class KycCustomerService {
 
     let oneTimeStatusLabel = 'Not Active';
     if (oneTimeActive) {
-      oneTimeStatusLabel = 'Active — Permanent One-Time Access ($20.00 USD)';
+      oneTimeStatusLabel = 'Active — Full Session Access';
     } else if (customer.oneTimeAccess.status === 'REVOKED') {
-      oneTimeStatusLabel = 'Revoked / Refunded';
+      oneTimeStatusLabel = 'Revoked';
     }
 
     let monthlyStatusLabel = 'Not Active';
@@ -828,18 +824,14 @@ export class KycCustomerService {
         : '';
       monthlyStatusLabel = expDate ? `Expired on ${expDate}` : 'Expired';
     } else if (customer.monthlyAccess.status === 'REVOKED') {
-      monthlyStatusLabel = 'Revoked / Refunded';
+      monthlyStatusLabel = 'Revoked';
     }
 
-    let accessStatusLabel = 'Standard Account (No Active Plan)';
-    if (oneTimeActive && monthlyActive) {
-      accessStatusLabel = 'Active — One-Time Access ($20.00) & Monthly Access ($9.80/month)';
-    } else if (oneTimeActive) {
-      accessStatusLabel = 'Active — One-Time Access ($20.00)';
-    } else if (monthlyActive) {
-      accessStatusLabel = 'Active — Monthly Access ($9.80/month)';
+    let accessStatusLabel = 'Standard Account (Visit SomPDF 10s to Download)';
+    if (oneTimeActive || monthlyActive) {
+      accessStatusLabel = 'Active — Unrestricted Downloads';
     } else if (customer.monthlyAccess.status === 'EXPIRED') {
-      accessStatusLabel = 'Expired — Monthly Access Plan Expired';
+      accessStatusLabel = 'Expired — Use SomPDF Visit-to-Unlock to Download';
     }
 
     return {
@@ -855,7 +847,7 @@ export class KycCustomerService {
         status: customer.oneTimeAccess.status,
         active: oneTimeActive,
         statusLabel: oneTimeStatusLabel,
-        priceLabel: '$20.00 USD (One-Time)',
+        priceLabel: 'SomPDF 10s Visit · Free Access',
         activatedAt: customer.oneTimeAccess.activatedAt,
         revokedAt: customer.oneTimeAccess.revokedAt,
         orderId: customer.oneTimeAccess.orderId,
@@ -864,7 +856,7 @@ export class KycCustomerService {
         status: customer.monthlyAccess.status,
         active: monthlyActive,
         statusLabel: monthlyStatusLabel,
-        priceLabel: '$9.80/month USD',
+        priceLabel: 'SomPDF 10s Visit · Free Access',
         activatedAt: customer.monthlyAccess.activatedAt,
         expiresAt: customer.monthlyAccess.expiresAt,
         expiresAtMs: customer.monthlyAccess.expiresAtMs,
@@ -1217,8 +1209,7 @@ export class KycCustomerService {
   }
 
   /**
-   * Evaluates whether the request comes from an authenticated customer with active server-verified
-   * One-Time Access ($20.00) or active, non-expired Monthly Access ($9.80/month).
+   * Evaluates whether the request comes from an authenticated customer with active account-level access.
    */
   public evaluateCustomerPaidAccess(req: Request): {
     authorized: boolean;
@@ -1293,177 +1284,8 @@ export class KycCustomerService {
     };
   }
 
-  /**
-   * Grants a verified Sifalo Pay entitlement (One-Time Access, Monthly Access, or per-document download)
-   * to the authenticated customer account ONLY after strict server-side Sifalo Pay payment verification.
-   */
-  public grantVerifiedSifaloOrderToCustomer(
-    order: SifaloOrderRecord,
-    fallbackCustomerId?: string | null,
-    req?: Request,
-    res?: Response
-  ): {
-    publicView: PublicCustomerAccountView;
-    entitlements: ReturnType<KycCustomerService['toClientEntitlementsPayload']>;
-    sessionToken?: string;
-    customerVaultToken?: string;
-  } | null {
-    this.syncFromDisk();
-    if (req) {
-      this.hydrateCustomersFromRequestVault(req);
-    }
-    if (!order || order.status !== 'PAID' || order.revokedAt) {
-      return null;
-    }
-    if (!order.providerSid || !order.providerSid.trim()) {
-      return null;
-    }
-    if (order.currency !== 'USD') {
-      return null;
-    }
-
-    const expectedSpec = AUTHORITATIVE_PRODUCT_PRICING[order.productKey];
-    if (!expectedSpec || order.amountCents !== expectedSpec.amountCents) {
-      return null;
-    }
-
-    const targetCustomerId = (order.customerId || fallbackCustomerId || '').trim();
-    if (!targetCustomerId) {
-      return null;
-    }
-
-    const customer = this.state.customers.find(
-      (c) => c.customerId === targetCustomerId && c.enabled !== false
-    );
-    if (!customer) {
-      return null;
-    }
-
-    const nowMs = this.now();
-    const nowIso = new Date(nowMs).toISOString();
-
-    if (!Array.isArray(customer.appliedOrderIds)) {
-      customer.appliedOrderIds = [];
-    }
-
-    // Bind order to customer so future refunds/reversals and ownership checks locate it
-    if (!order.customerId) {
-      order.customerId = customer.customerId;
-    }
-
-    // Prevent duplicate application of the same verified order
-    if (!customer.appliedOrderIds.includes(order.orderId)) {
-      if (order.productKey === 'oneTimeAccess') {
-        customer.oneTimeAccess = {
-          status: 'ACTIVE',
-          active: true,
-          orderId: order.orderId,
-          providerSid: order.providerSid,
-          amountCents: order.amountCents,
-          amountUsd: order.amountUsdString,
-          currency: 'USD',
-          activatedAt: nowIso,
-          revokedAt: null,
-          revocationReason: null,
-        };
-      } else if (order.productKey === 'monthlyAccess') {
-        this.refreshCustomerEntitlementExpirations(customer);
-        const baseTimeMs =
-          customer.monthlyAccess.status === 'ACTIVE' &&
-          customer.monthlyAccess.active &&
-          customer.monthlyAccess.expiresAtMs &&
-          customer.monthlyAccess.expiresAtMs > nowMs
-            ? customer.monthlyAccess.expiresAtMs
-            : nowMs;
-        const nextExpiresAtMs = baseTimeMs + MONTHLY_ACCESS_DURATION_MS;
-        customer.monthlyAccess = {
-          status: 'ACTIVE',
-          active: true,
-          orderId: order.orderId,
-          providerSid: order.providerSid,
-          amountCents: order.amountCents,
-          amountUsd: order.amountUsdString,
-          currency: 'USD',
-          activatedAt: nowIso,
-          expiresAt: new Date(nextExpiresAtMs).toISOString(),
-          expiresAtMs: nextExpiresAtMs,
-          revokedAt: null,
-          revocationReason: null,
-        };
-      }
-
-      customer.appliedOrderIds.push(order.orderId);
-      customer.updatedAt = nowIso;
-      this.saveState();
-    }
-
-    const publicView = this.toPublicCustomerView(customer);
-    const entitlements = this.toClientEntitlementsPayload(publicView);
-
-    // Ensure the customer has an active session token & updated vault cookie on return from external Sifalo redirect
-    let sessionToken: string | undefined;
-    let customerVaultToken: string | undefined;
-    if (res) {
-      customerVaultToken = this.setCustomerVaultCookie(res, customer, req);
-    } else {
-      customerVaultToken = this.createCustomerVaultToken(customer);
-    }
-    if (req) {
-      const created = this.createCustomerSession(customer);
-      sessionToken = created.rawToken;
-      if (res) {
-        this.setCustomerSessionCookie(res, created.rawToken, req);
-      }
-    }
-
-    return {
-      publicView,
-      entitlements,
-      sessionToken,
-      customerVaultToken,
-    };
-  }
-
-  /**
-   * Revokes customer entitlement if a Sifalo Pay transaction for One-Time Access or Monthly Access
-   * is later refunded or reversed.
-   */
-  public revokeSifaloOrderEntitlement(order: SifaloOrderRecord, reason: string): void {
-    this.syncFromDisk();
-    if (!order || (order.productKey !== 'oneTimeAccess' && order.productKey !== 'monthlyAccess')) {
-      return;
-    }
-    const nowIso = new Date(this.now()).toISOString();
-    let changed = false;
-
-    for (const customer of this.state.customers) {
-      if (
-        order.productKey === 'oneTimeAccess' &&
-        customer.oneTimeAccess.orderId === order.orderId
-      ) {
-        customer.oneTimeAccess.status = 'REVOKED';
-        customer.oneTimeAccess.active = false;
-        customer.oneTimeAccess.revokedAt = nowIso;
-        customer.oneTimeAccess.revocationReason = reason;
-        customer.updatedAt = nowIso;
-        changed = true;
-      } else if (
-        order.productKey === 'monthlyAccess' &&
-        customer.monthlyAccess.orderId === order.orderId
-      ) {
-        customer.monthlyAccess.status = 'REVOKED';
-        customer.monthlyAccess.active = false;
-        customer.monthlyAccess.revokedAt = nowIso;
-        customer.monthlyAccess.revocationReason = reason;
-        customer.updatedAt = nowIso;
-        changed = true;
-      }
-    }
-
-    if (changed) {
-      this.saveState();
-    }
-  }
+  // Legacy payment order entitlement sync removed alongside legacy checkout.
+  // Downloads now use the SomPDF 10-second Visit-to-Unlock verification flow (/api/visit-unlock).
 
   private getClientIp(req: Request): string {
     const forwarded = req.headers['x-forwarded-for'];
@@ -1592,7 +1414,7 @@ export class KycCustomerService {
       if (!productKey) {
         return res.status(400).json({
           ok: false,
-          error: 'Invalid access plan selected. Please choose One-Time Access ($20.00) or Monthly Access ($9.80/month).',
+          error: 'Invalid document or access selection.',
         });
       }
 
